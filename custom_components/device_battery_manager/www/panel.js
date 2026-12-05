@@ -525,7 +525,9 @@ var X = {
 	availability: "Availability",
 	reading: "Battery sources",
 	summary: "On this page",
-	count: "{count} visible items",
+	countOne: "{count} visible item",
+	countOther: "{count} visible items",
+	home: "Home Assistant home",
 	empty: "No batteries match these filters.",
 	loading: "Loading batteries…",
 	offline: "Battery inventory is unavailable.",
@@ -568,7 +570,9 @@ var X = {
 		availability: "Disponibilidad",
 		reading: "Fuentes de batería",
 		summary: "En esta página",
-		count: "{count} elementos visibles",
+		countOne: "{count} elemento visible",
+		countOther: "{count} elementos visibles",
+		home: "Inicio de Home Assistant",
 		empty: "Ninguna batería coincide con estos filtros.",
 		loading: "Cargando baterías…",
 		offline: "El inventario de baterías no está disponible.",
@@ -595,6 +599,7 @@ var X = {
 }, Q = "device_battery_manager", ge = 100, $ = (e) => e.device_id ?? e.unassigned[0]?.id ?? "", _e = class extends Y {
 	static properties = {
 		hass: { attribute: !1 },
+		narrow: { type: Boolean },
 		snapshot: { state: !0 },
 		failed: { state: !0 },
 		view: { state: !0 },
@@ -615,6 +620,7 @@ var X = {
       color-scheme: light dark;
     }
     main { padding: clamp(1rem, 3vw, 2rem); max-inline-size: 90rem; margin-inline: auto; }
+    a { color: inherit; display: inline-flex; min-block-size: 2.75rem; align-items: center; }
     h1 { margin-block: 0 1rem; font-size: clamp(1.6rem, 3vw, 2.2rem); }
     h2 { font-size: 1.15rem; }
     button, input {
@@ -650,7 +656,7 @@ var X = {
 	generation = 0;
 	unsubscribe;
 	constructor() {
-		super(), this.view = "cards", this.lowOnly = !1, this.search = "", this.descending = !1, this.offset = 0, this.selected = "", this.failed = !1, this.saving = !1, this.saveFailed = !1;
+		super(), this.narrow = !1, this.view = "cards", this.lowOnly = !1, this.search = "", this.descending = !1, this.offset = 0, this.selected = "", this.failed = !1, this.saving = !1, this.saveFailed = !1;
 	}
 	connectedCallback() {
 		super.connectedCallback(), this.hass && this.subscribe();
@@ -775,9 +781,10 @@ var X = {
 			let t = this.area(e), n = a.get(t);
 			n ? n.push(e) : a.set(t, [e]);
 		}
-		let o = t.find((e) => $(e) === this.selected), s = this.t("count").replace("{count}", new Intl.NumberFormat(this.locale).format(i.length));
+		let o = t.find((e) => $(e) === this.selected), s = new Intl.NumberFormat(this.locale).format(i.length), c = new Intl.PluralRules(this.locale).select(i.length), l = this.t(c === "one" ? "countOne" : "countOther").replace("{count}", s);
 		return R`
       <main lang=${this.locale} dir=${e ? "rtl" : "ltr"}>
+        ${this.narrow ? R`<a href="/">${this.t("home")}</a>` : B}
         <h1>${this.t("title")}</h1>
         <div class="controls">
           <button aria-pressed=${this.view === "cards"} @click=${() => this.view = "cards"}>${this.t("cards")}</button>
@@ -785,7 +792,7 @@ var X = {
           <button aria-pressed=${this.lowOnly} @click=${() => this.lowOnly = !this.lowOnly}>${this.t("lowOnly")}</button>
           <button aria-haspopup="dialog" @click=${() => this.showDialog("filters")}>${this.t("filters")}</button>
         </div>
-        <p role="status" class="summary">${this.failed ? this.t("loadError") : this.snapshot ? this.snapshot.available ? i.length ? `${this.t("summary")} · ${s}` : this.t("empty") : this.t("offline") : this.t("loading")}</p>
+        <p role="status" class="summary">${this.failed ? this.t("loadError") : this.snapshot ? this.snapshot.available ? i.length ? `${this.t("summary")} · ${l}` : this.t("empty") : this.t("offline") : this.t("loading")}</p>
         ${this.view === "cards" ? [...a].map(([e, t]) => R`
           <section><h2>${e}</h2><div class="grid">${t.map((e) => R`
             <button class="card" aria-haspopup="dialog" @click=${() => void this.openDetails(e)}>
