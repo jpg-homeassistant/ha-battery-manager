@@ -38,3 +38,5 @@
 
 - CI 47579256546 confirmed Ruff formatting and strict HA adapter typing. The dependency-free matrix followed HA adapters without Core installed. The fixture job then hit the documented respx plugin startup conflict with Core's httpx alias. Isolated import-following for the two adapter modules in the dependency-free suite while keeping the full backend explicit in its strict job. Adopted the official pytest-homeassistant startup option to disable only the independent respx plugin.
 - Reviewed Vehicle Panel's public panel registration and fallback approach. Documented a server-language default, one native language-change listener, fixed technical route, possible Options Flow override, and refresh/reload tests. No third-party code or translation dictionary was copied.
+
+- CI 47579431725 passed the independent matrix and strict typed HA adapter checks. Fixture startup found the known backoff asyncio.iscoroutinefunction deprecation. Added the matching upstream module/message exceptions only to the fixture job. Added a fixture check that Core resolves both sidebar title resources before any future panel work.

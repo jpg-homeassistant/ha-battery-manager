@@ -39,6 +39,8 @@ jobs:
           python -m pytest -p no:respx -o asyncio_mode=auto -o asyncio_default_fixture_loop_scope=function
           -W "ignore:Inheritance class HomeAssistantApplication from web.Application is discouraged:DeprecationWarning"
           -W "ignore:Setting custom ClientSession.close attribute is discouraged:DeprecationWarning:homeassistant.helpers.aiohttp_client"
+          -W "ignore:'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16:DeprecationWarning:backoff._decorator"
+          -W "ignore:'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16:DeprecationWarning:backoff._async"
           ha_tests
   branch-policy:
     runs-on: ubuntu-latest

@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.translation import async_get_translations
 
 from custom_components.device_battery_manager import BatteryConfigEntry
 from custom_components.device_battery_manager.const import DOMAIN
@@ -37,6 +38,15 @@ async def test_singleton_config_flow(hass: HomeAssistant) -> None:
     )
     assert duplicate["type"] is FlowResultType.ABORT
     assert duplicate["reason"] == "already_configured"
+
+
+async def test_core_loads_both_sidebar_catalogs(hass: HomeAssistant) -> None:
+    await _configure(hass)
+    key = f"component.{DOMAIN}.common.sidebar_title"
+    english = await async_get_translations(hass, "en", "common", {DOMAIN})
+    spanish = await async_get_translations(hass, "es", "common", {DOMAIN})
+    assert english[key] == "Batteries"
+    assert spanish[key] == "Baterías"
 
 
 async def test_discovery_rename_removal_and_reload(hass: HomeAssistant) -> None:
