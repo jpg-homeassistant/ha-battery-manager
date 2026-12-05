@@ -55,7 +55,7 @@ gh api repos/jpg-homeassistant/ha-battery-manager/rules/branches/main
 gh api repos/jpg-homeassistant/ha-battery-manager/rules/branches/develop
 ```
 
-Only after authorization, apply and verify:
+After the revised CI has been reviewed and adopted on the protected branches, and only after explicit authorization, apply and verify:
 
 ```sh
 python scripts/github_policy.py --apply main-loose
