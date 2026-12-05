@@ -3,18 +3,22 @@
 from typing import cast
 
 from homeassistant import config_entries
+from homeassistant.auth import EVENT_USER_UPDATED
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.translation import async_get_translations
+from pytest_homeassistant.common import MockConfigEntry, MockGroup, MockUser
+from pytest_homeassistant.typing import WebSocketGenerator
 
 from custom_components.device_battery_manager import BatteryConfigEntry
 from custom_components.device_battery_manager.const import DOMAIN
-from custom_components.device_battery_manager.discovery import BatteryStatus
+from custom_components.device_battery_manager.discovery import BatteryAvailability, BatteryStatus
 
 
 async def _configure(hass: HomeAssistant) -> BatteryConfigEntry:
@@ -52,23 +56,25 @@ async def test_core_loads_both_sidebar_catalogs(hass: HomeAssistant) -> None:
 async def test_discovery_rename_removal_and_reload(hass: HomeAssistant) -> None:
     entry = await _configure(hass)
     entity_registry = er.async_get(hass)
+    origin = MockConfigEntry(domain="mqtt")
+    origin.add_to_hass(hass)
     device = dr.async_get(hass).async_get_or_create(
-        config_entry_id=entry.entry_id, identifiers={(DOMAIN, "fixture-device")}
+        config_entry_id=origin.entry_id, identifiers={("mqtt", "fixture-device")}
     )
     percent = entity_registry.async_get_or_create(
         "sensor",
-        DOMAIN,
+        origin.domain,
         "fixture-percent",
-        config_entry=entry,
+        config_entry=origin,
         device_id=device.id,
         original_device_class=SensorDeviceClass.BATTERY,
         suggested_object_id="fixture_percent",
     )
     binary = entity_registry.async_get_or_create(
         "binary_sensor",
-        DOMAIN,
+        origin.domain,
         "fixture-binary",
-        config_entry=entry,
+        config_entry=origin,
         device_id=device.id,
         original_device_class=BinarySensorDeviceClass.BATTERY,
         suggested_object_id="fixture_binary",
@@ -119,3 +125,174 @@ async def test_discovery_rename_removal_and_reload(hass: HomeAssistant) -> None:
     assert not current_manager.inventory.sets
     assert entity_registry.async_get(new_id) is not None
     assert hass.states.get(new_id) is not None
+
+
+async def test_websocket_permissions_reload_and_disconnect(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator
+) -> None:
+    entry = await _configure(hass)
+    registry = er.async_get(hass)
+    devices = dr.async_get(hass)
+    origin = MockConfigEntry(domain="mqtt")
+    origin.add_to_hass(hass)
+    other = MockConfigEntry(domain="zha")
+    other.add_to_hass(hass)
+    visible_device = devices.async_get_or_create(
+        config_entry_id=origin.entry_id, identifiers={("mqtt", "shared")}, name="Visible device"
+    )
+    hidden_device = devices.async_get_or_create(
+        config_entry_id=other.entry_id, identifiers={("zha", "secret")}, name="Secret device"
+    )
+    percent = registry.async_get_or_create(
+        "sensor",
+        origin.domain,
+        "visible",
+        config_entry=origin,
+        device_id=visible_device.id,
+        original_device_class=SensorDeviceClass.BATTERY,
+    )
+    binary = registry.async_get_or_create(
+        "binary_sensor",
+        origin.domain,
+        "hidden_source",
+        config_entry=origin,
+        device_id=visible_device.id,
+        original_device_class=BinarySensorDeviceClass.BATTERY,
+    )
+    orphan = registry.async_get_or_create(
+        "sensor",
+        other.domain,
+        "unassigned",
+        config_entry=other,
+        original_device_class=SensorDeviceClass.BATTERY,
+    )
+    secret = registry.async_get_or_create(
+        "sensor",
+        other.domain,
+        "secret",
+        config_entry=other,
+        device_id=hidden_device.id,
+        original_device_class=SensorDeviceClass.BATTERY,
+    )
+    hass.states.async_set(percent.entity_id, "70", {ATTR_UNIT_OF_MEASUREMENT: "%"})
+    hass.states.async_set(binary.entity_id, "on")
+    hass.states.async_set(secret.entity_id, "0", {ATTR_UNIT_OF_MEASUREMENT: "%"})
+    await hass.async_block_till_done()
+
+    group = MockGroup(
+        policy={"entities": {"entity_ids": {percent.entity_id: {"read": True}}}}
+    ).add_to_hass(hass)
+    restricted = MockUser(groups=[group]).add_to_hass(hass)
+    refresh_token = await hass.auth.async_create_refresh_token(restricted)
+    token = hass.auth.async_create_access_token(refresh_token)
+    client = await hass_ws_client(access_token=token)
+    admin = await hass_ws_client()
+
+    await admin.send_json({"id": 1, "type": f"{DOMAIN}/inventory"})
+    result = (await admin.receive_json())["result"]
+    by_device = {item["device_id"]: item for item in result["items"]}
+    assert by_device[visible_device.id]["sets"][0]["status"] == "low"
+    assert by_device[None]["unassigned"][0]["id"] == orphan.id
+    assert hidden_device.id in by_device
+
+    listener_count = hass.bus.async_listeners().get(EVENT_USER_UPDATED, 0)
+    await client.send_json({"id": 1, "type": f"{DOMAIN}/subscribe_inventory", "limit": 1})
+    assert (await client.receive_json())["success"]
+    event = (await client.receive_json())["event"]
+    assert event["next_offset"] is None
+    (item,) = event["items"]
+    assert item["device_id"] == visible_device.id
+    assert item["unassigned"] == []
+    (battery_set,) = item["sets"]
+    assert battery_set["status"] == "normal"
+    assert battery_set["availability"] == "complete"
+    assert [source["id"] for source in battery_set["sources"]] == [percent.id]
+
+    hass.states.async_set(binary.entity_id, "off")
+    await hass.async_block_till_done()
+    await client.send_json({"id": 2, "type": "ping"})
+    assert (await client.receive_json())["type"] == "pong"
+
+    await client.send_json({"id": 3, "type": f"{DOMAIN}/inventory", "limit": 201})
+    assert not (await client.receive_json())["success"]
+    await client.send_json({"id": 4, "type": f"{DOMAIN}/inventory", "user_id": "someone_else"})
+    assert not (await client.receive_json())["success"]
+
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert not (await client.receive_json())["event"]["available"]
+    assert (await client.receive_json())["event"]["available"]
+
+    await hass.auth.async_update_user(restricted, group_ids=[])
+    event = (await client.receive_json())["event"]
+    assert event == {"available": True, "items": [], "next_offset": None}
+
+    await client.close()
+    await hass.async_block_till_done()
+    assert hass.bus.async_listeners().get(EVENT_USER_UPDATED, 0) == listener_count
+
+
+async def test_registry_changes_update_association_and_availability(hass: HomeAssistant) -> None:
+    entry = await _configure(hass)
+    devices = dr.async_get(hass)
+    registry = er.async_get(hass)
+    areas = ar.async_get(hass)
+    origin = MockConfigEntry(domain="mqtt")
+    origin.add_to_hass(hass)
+    other = MockConfigEntry(domain="zha")
+    other.add_to_hass(hass)
+    first = devices.async_get_or_create(
+        config_entry_id=origin.entry_id, identifiers={("mqtt", "first")}
+    )
+    second = devices.async_get_or_create(
+        config_entry_id=other.entry_id, identifiers={("zha", "second")}
+    )
+    room = areas.async_create("Living Room")
+    devices.async_update_device(first.id, area_id=room.id)
+
+    level = registry.async_get_or_create(
+        "sensor",
+        origin.domain,
+        "a",
+        config_entry=origin,
+        device_id=first.id,
+        original_device_class=SensorDeviceClass.BATTERY,
+    )
+    binary = registry.async_get_or_create(
+        "binary_sensor",
+        origin.domain,
+        "b",
+        config_entry=origin,
+        device_id=first.id,
+        original_device_class=BinarySensorDeviceClass.BATTERY,
+    )
+    other_level = registry.async_get_or_create(
+        "sensor",
+        other.domain,
+        "c",
+        config_entry=other,
+        device_id=first.id,
+        original_device_class=SensorDeviceClass.BATTERY,
+    )
+    hass.states.async_set(level.entity_id, "50", {ATTR_UNIT_OF_MEASUREMENT: "%"})
+    await hass.async_block_till_done()
+    assert len(entry.runtime_data.inventory.unassigned) == 3
+
+    registry.async_update_entity(other_level.entity_id, device_id=second.id)
+    await hass.async_block_till_done()
+    sets = {battery_set.device_id: battery_set for battery_set in entry.runtime_data.inventory.sets}
+    assert sets[first.id].status is BatteryStatus.NORMAL
+    assert sets[first.id].availability is BatteryAvailability.PARTIAL
+    assert sets[second.id].availability is BatteryAvailability.NO_DATA
+
+    registry.async_update_entity(binary.entity_id, disabled_by=er.RegistryEntryDisabler.USER)
+    await hass.async_block_till_done()
+    sets = {battery_set.device_id: battery_set for battery_set in entry.runtime_data.inventory.sets}
+    assert sets[first.id].availability is BatteryAvailability.COMPLETE
+
+    registry.async_update_entity(binary.entity_id, disabled_by=None, device_class="door")
+    await hass.async_block_till_done()
+    assert len(entry.runtime_data.inventory.sets[0].readings) == 1
+    registry.async_update_entity(binary.entity_id, device_class=None)
+    await hass.async_block_till_done()
+    sets = {battery_set.device_id: battery_set for battery_set in entry.runtime_data.inventory.sets}
+    assert sets[first.id].availability is BatteryAvailability.PARTIAL

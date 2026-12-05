@@ -27,6 +27,14 @@ class BatteryStatus(StrEnum):
     UNAVAILABLE = "unavailable"
 
 
+class BatteryAvailability(StrEnum):
+    """How much of a set's telemetry is currently known."""
+
+    COMPLETE = "complete"
+    PARTIAL = "partial"
+    NO_DATA = "no_data"
+
+
 @dataclass(frozen=True, slots=True)
 class Source:
     """A registry-backed source. Its registry ID survives an entity rename."""
@@ -55,6 +63,17 @@ class BatterySet:
     device_id: str
     assignment_id: str | None
     readings: tuple[Reading, ...]
+
+    @property
+    def availability(self) -> BatteryAvailability:
+        """Describe completeness independently of the reported severity."""
+        missing = {BatteryStatus.UNKNOWN, BatteryStatus.UNAVAILABLE}
+        count = sum(reading.status not in missing for reading in self.readings)
+        if count == 0:
+            return BatteryAvailability.NO_DATA
+        if count != len(self.readings):
+            return BatteryAvailability.PARTIAL
+        return BatteryAvailability.COMPLETE
 
     @property
     def status(self) -> BatteryStatus:

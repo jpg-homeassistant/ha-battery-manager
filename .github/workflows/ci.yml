@@ -42,6 +42,21 @@ jobs:
           -W "ignore:'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16:DeprecationWarning:backoff._decorator"
           -W "ignore:'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16:DeprecationWarning:backoff._async"
           ha_tests
+  frontend:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.22.3'
+      - run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          cat package-lock.json
   branch-policy:
     runs-on: ubuntu-latest
     steps:

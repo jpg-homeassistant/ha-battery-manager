@@ -1,15 +1,19 @@
 """Observe native Home Assistant battery sources for one config entry."""
 
+from asyncio import Handle
 from collections.abc import Callable
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
+from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_state_change_event
 
+from .const import SIGNAL_INVENTORY_CHANGED
 from .discovery import Inventory, Reading, Source, SourceKind, group_readings, read_source
 
 BATTERY_CLASSES = {
@@ -42,23 +46,30 @@ class BatteryManager:
         self.devices = dr.async_get(hass)
         self._readings: dict[str, Reading] = {}
         self._registry_unsubscribers: list[Callable[[], None]] = []
-        self._state_unsubscribe: Callable[[], None] | None = None
+        self._state_unsubscribers: dict[str, Callable[[], None]] = {}
+        self._pending_update: Handle | None = None
 
     @property
     def inventory(self) -> Inventory:
-        """Build the current device-centric projection from tracked readings."""
+        """Build the unfiltered projection for trusted internal consumers."""
         return group_readings(self._readings.values())
+
+    def visible_inventory(self, can_read: Callable[[str], bool]) -> Inventory:
+        """Group only readings the calling user may see."""
+        return group_readings(
+            reading for entity_id, reading in self._readings.items() if can_read(entity_id)
+        )
 
     @callback
     def async_start(self) -> None:
         """Start tracking registry changes and seed the inventory."""
-        self._registry_unsubscribers.append(
-            self.hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, self._entity_changed)
-        )
-        self._registry_unsubscribers.append(
-            self.hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, self._device_changed)
-        )
-        self._rebuild()
+        self._registry_unsubscribers = [
+            self.hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, self._entity_changed),
+            self.hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, self._device_changed),
+            self.hass.bus.async_listen(ar.EVENT_AREA_REGISTRY_UPDATED, self._area_changed),
+        ]
+        for entry in self.entities.entities.values():
+            self._sync_source(entry.entity_id)
 
     @callback
     def async_close(self) -> None:
@@ -66,63 +77,99 @@ class BatteryManager:
         for unsubscribe in self._registry_unsubscribers:
             unsubscribe()
         self._registry_unsubscribers.clear()
-        if self._state_unsubscribe is not None:
-            self._state_unsubscribe()
-            self._state_unsubscribe = None
+        for unsubscribe in self._state_unsubscribers.values():
+            unsubscribe()
+        self._state_unsubscribers.clear()
+        if self._pending_update is not None:
+            self._pending_update.cancel()
+            self._pending_update = None
         self._readings.clear()
 
     @callback
+    def _notify(self) -> None:
+        """Coalesce device and entity events in the same event-loop turn."""
+        if self._pending_update is None and self._registry_unsubscribers:
+            self._pending_update = self.hass.loop.call_soon(self._publish)
+
+    @callback
+    def _publish(self) -> None:
+        self._pending_update = None
+        async_dispatcher_send(self.hass, SIGNAL_INVENTORY_CHANGED)
+
+    @callback
     def _entity_changed(self, event: Event[er.EventEntityRegistryUpdatedData]) -> None:
-        entity_id = event.data["entity_id"]
+        if not self._registry_unsubscribers:
+            return
         data = event.data
+        entity_id = data["entity_id"]
         old_entity_id = data.get("old_entity_id") if data["action"] == "update" else None
-        entry = self.entities.async_get(entity_id)
-        if (
-            entity_id in self._readings
-            or (old_entity_id is not None and old_entity_id in self._readings)
-            or (entry is not None and _source_kind(entry) is not None)
-        ):
-            self._rebuild()
+        was_tracked = entity_id in self._readings
+        if old_entity_id is not None:
+            was_tracked |= old_entity_id in self._readings
+            self._sync_source(old_entity_id)
+        self._sync_source(entity_id)
+        if was_tracked or entity_id in self._readings:
+            self._notify()
 
     @callback
     def _device_changed(self, event: Event[dr.EventDeviceRegistryUpdatedData]) -> None:
-        if event.data["action"] != "update":
-            self._rebuild()
-
-    @callback
-    def _rebuild(self) -> None:
         if not self._registry_unsubscribers:
             return
+        device_id = event.data["device_id"]
+        previously_attached = {
+            reading.source.entity_id
+            for reading in self._readings.values()
+            if reading.source.device_id == device_id
+        }
+        if event.data["action"] == "update":
+            if previously_attached:
+                self._notify()
+            return
+        candidates = previously_attached | {
+            entry.entity_id
+            for entry in er.async_entries_for_device(self.entities, device_id)
+            if _source_kind(entry) is not None
+        }
+        for entity_id in candidates:
+            self._sync_source(entity_id)
+        if candidates:
+            self._notify()
 
-        readings: dict[str, Reading] = {}
-        for entry in self.entities.entities.values():
-            if (kind := _source_kind(entry)) is None:
-                continue
-            device_id = entry.device_id
-            if device_id is not None and self.devices.async_get(device_id) is None:
-                device_id = None
-            source = Source(
-                entry.id,
-                entry.entity_id,
-                device_id,
-                entry.config_entry_id,
-                entry.config_subentry_id,
-                kind,
-            )
-            readings[source.entity_id] = _reading(source, self.hass.states.get(source.entity_id))
+    @callback
+    def _area_changed(self, event: Event[ar.EventAreaRegistryUpdatedData]) -> None:
+        if self._readings:
+            self._notify()
 
-        if readings.keys() != self._readings.keys():
-            if self._state_unsubscribe is not None:
-                self._state_unsubscribe()
-            self._state_unsubscribe = (
-                async_track_state_change_event(self.hass, readings, self._state_changed)
-                if readings
-                else None
+    @callback
+    def _sync_source(self, entity_id: str) -> None:
+        entry = self.entities.async_get(entity_id)
+        if entry is None or (kind := _source_kind(entry)) is None:
+            self._readings.pop(entity_id, None)
+            if (unsubscribe := self._state_unsubscribers.pop(entity_id, None)) is not None:
+                unsubscribe()
+            return
+        device_id = entry.device_id
+        if device_id is not None and self.devices.async_get(device_id) is None:
+            device_id = None
+        source = Source(
+            entry.id,
+            entry.entity_id,
+            device_id,
+            entry.config_entry_id,
+            entry.config_subentry_id,
+            kind,
+        )
+        self._readings[entity_id] = _reading(source, self.hass.states.get(entity_id))
+        if entity_id not in self._state_unsubscribers:
+            self._state_unsubscribers[entity_id] = async_track_state_change_event(
+                self.hass, entity_id, self._state_changed
             )
-        self._readings = readings
 
     @callback
     def _state_changed(self, event: Event[EventStateChangedData]) -> None:
         entity_id = event.data["entity_id"]
         if (previous := self._readings.get(entity_id)) is not None:
-            self._readings[entity_id] = _reading(previous.source, event.data["new_state"])
+            reading = _reading(previous.source, event.data["new_state"])
+            if reading != previous:
+                self._readings[entity_id] = reading
+                self._notify()

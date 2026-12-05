@@ -42,3 +42,8 @@
 - CI 47579431725 passed the independent matrix and strict typed HA adapter checks. Fixture startup found the known backoff asyncio.iscoroutinefunction deprecation. Added the matching upstream module/message exceptions only to the fixture job. Added a fixture check that Core resolves both sidebar title resources before any future panel work.
 
 - CI 47579588513 on 1a2ac1dd6b470e827f1de9127b2ffd311d439e54 passed the independent matrix (27 tests per platform), strict backend typing and 3 official in-memory HA fixture tests: singleton Config Flow, English/Spanish sidebar resource loading, and discovery/event/rename/removal/reload/unload behavior. No local execution, real installation, performance, accessibility or PR-merge validation. The final docs-only checkpoint records this evidence. Verify the newest push separately.
+
+## WebSocket and panel increment · 2026-12-06
+
+- Verified backend checkpoint 0e4cd4c and CI 47579743804, with protected main/develop unchanged at f11d674. Implementing on the existing remote feature branch. Added Critical Evaluation of External References to AGENTS.md.
+- Owner approved Vite 8.3.8, TypeScript 6.0.3 and Lit 3.3.3 in GitHub Actions only. They match stable frontend 20261125.4. Bootstrap the npm lock in Actions, then use npm ci and independent type/production build gates. Review and retain runtime notices.

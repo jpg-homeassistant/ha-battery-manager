@@ -5,8 +5,17 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant
+    from homeassistant.helpers.typing import ConfigType
 
     from .manager import BatteryManager
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register process-wide commands once."""
+    from .websocket import async_setup_commands
+
+    async_setup_commands(hass)
+    return True
 
 
 type BatteryConfigEntry = ConfigEntry[BatteryManager]
@@ -14,15 +23,28 @@ type BatteryConfigEntry = ConfigEntry[BatteryManager]
 
 async def async_setup_entry(hass: HomeAssistant, entry: BatteryConfigEntry) -> bool:
     """Discover battery sources and start listening for changes."""
+    from homeassistant.helpers.dispatcher import async_dispatcher_send
+
+    from .const import SIGNAL_INVENTORY_CHANGED
     from .manager import BatteryManager
+    from .websocket import ACTIVE_MANAGER
 
     manager = BatteryManager(hass)
     entry.async_on_unload(manager.async_close)
     manager.async_start()
     entry.runtime_data = manager
+    hass.data[ACTIVE_MANAGER] = manager
+    async_dispatcher_send(hass, SIGNAL_INVENTORY_CHANGED)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: BatteryConfigEntry) -> bool:
-    """Unload the entry; Home Assistant runs its registered cleanup callback."""
+    """Make the snapshot unavailable while Home Assistant unloads the entry."""
+    from homeassistant.helpers.dispatcher import async_dispatcher_send
+
+    from .const import SIGNAL_INVENTORY_CHANGED
+    from .websocket import ACTIVE_MANAGER
+
+    hass.data.pop(ACTIVE_MANAGER, None)
+    async_dispatcher_send(hass, SIGNAL_INVENTORY_CHANGED)
     return True
