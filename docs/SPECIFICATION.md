@@ -1,6 +1,6 @@
 # Product specification
 
-Device Battery Manager uses the Home Assistant domain `device_battery_manager` and the integration directory `custom_components/device_battery_manager/`. The sidebar requirement is **Batteries** in English and **Baterías** in Spanish, using the active Home Assistant user's language. See the architecture for the stable API limitation.
+Device Battery Manager uses the Home Assistant domain `device_battery_manager` and the integration directory `custom_components/device_battery_manager/`. The sidebar target is **Batteries** in English and **Baterías** in Spanish. Prefer per-user localization if a supported sidebar API becomes available. With the stable custom panel API, default to the general Home Assistant language with an English fallback. The panel contents use the active user's language. See the architecture for the supported refresh and optional administrator override.
 
 ## Approved scope
 

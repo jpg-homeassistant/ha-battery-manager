@@ -40,3 +40,5 @@
 - Reviewed Vehicle Panel's public panel registration and fallback approach. Documented a server-language default, one native language-change listener, fixed technical route, possible Options Flow override, and refresh/reload tests. No third-party code or translation dictionary was copied.
 
 - CI 47579431725 passed the independent matrix and strict typed HA adapter checks. Fixture startup found the known backoff asyncio.iscoroutinefunction deprecation. Added the matching upstream module/message exceptions only to the fixture job. Added a fixture check that Core resolves both sidebar title resources before any future panel work.
+
+- CI 47579588513 on 1a2ac1dd6b470e827f1de9127b2ffd311d439e54 passed the independent matrix (27 tests per platform), strict backend typing and 3 official in-memory HA fixture tests: singleton Config Flow, English/Spanish sidebar resource loading, and discovery/event/rename/removal/reload/unload behavior. No local execution, real installation, performance, accessibility or PR-merge validation. The final docs-only checkpoint records this evidence. Verify the newest push separately.

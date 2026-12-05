@@ -19,3 +19,10 @@ Exercise native percentage and binary entities with 0, 100, NaN, out-of-range, o
 Use admin and non-admin accounts to check hidden source values and names, denied shared edits, per-user preferences, and the behavior of an active subscription after permissions change. For desktop and mobile, cover card and table parity, keyboard sort and filters, focus restoration, screen reader announcements, contrast, zoom/reflow, both themes, English/Spanish catalogs and an RTL test fixture. Record language checks separately from human linguistic review. Measure startup, idle/update work, memory and subscription growth before expanding the matrix.
 
 Validate branch policy on a draft PR and a ready PR, on the synthetic merge commit, and after base/head changes. Verify protected-file diffs manually and inspect the exact workflow run before authorizing a merge. Unit test the GitHub CLI policy planner with mocked API responses before relying on its write mode. Exercise read-only policy verification with an authorized owner account.
+
+
+## Backend CI
+
+The independent Python matrix validates telemetry, model grouping and locale key and parameter parity. The dedicated Linux job uses the matching Home Assistant and official pytest-homeassistant releases with pinned upstream constraints. It type-checks the complete adapter and executes Config Flow, registry events, reload, unload and actual translation loading in memory. The narrowly scoped fixture warning exceptions match the tagged upstream aiohttp and backoff issues. Integration deprecation warnings remain errors. Neither job exercises a container, hardware device or production instance.
+
+When implementing the panel, validate independent user locale versus server sidebar locale, regional fallback, core-language change, optional shared title override and reset, and repeated entry reload. Inspect that the route and command names remain stable, the sidebar contains one panel, and rapid changes or unload do not leave a stale panel or an extra subscription.
