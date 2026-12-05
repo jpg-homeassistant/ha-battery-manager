@@ -1,0 +1,33 @@
+# Agent instructions
+
+Read this file and the linked documentation before work. This repository is the source of truth; never rely on conversation memory. Current state: foundation only. No installation or runtime tests have been performed.
+
+## Engineering principles
+
+Home Assistant First; KISS, YAGNI, DRY; public supported APIs first; local first; minimal dependencies; strict typing; correct async behavior; accessibility and quality by design; measure before optimizing. Prefer explicit readable code. Remove obsolete code rather than accumulating compatibility layers. Justify complexity by a real requirement or measured benefit. Do not reinvent HA functionality. Do not modify original device entities. Consult current official docs and the exact stable source tag before choosing APIs. Report contradictions rather than silently changing approved requirements.
+
+## Communication and authorization
+
+Respond in the language currently used by the user, adapting when it changes. All repository code, identifiers, comments, docstrings, docs, commits, issues, PRs and internal logs are English. UI and notifications are localized. Work autonomously within approved scope. Ask before executing local tests or commands directly; if unavailable, explain purpose, prerequisites, working directory, exact commands, expected result and precisely what output/logs/screenshots to return. Review evidence before passing a gate. Ask permission before installing, updating, reloading, restarting or modifying real HA; explain impact and rollback. Prefer isolated environments. Never request secrets. Ask before adding dependencies, changing architecture/scope, destructive operations, modifying protections, merging or releasing. Do not lower quality gates. Inspect Git state, preserve others' work, never force push. Report assumptions, limitations, decisions without guidance and actual pass/fail/blocked/skipped/not-run results. Never fabricate evidence.
+
+## Branches and continuity
+
+Permanent branches: `main` (stable), `develop` (validated development). Temporary branches originate from develop and squash merge back; only same-repository develop may merge into main, using merge commit. No direct pushes to protected branches. Initial work MUST be in `feature/initial-integration`. No merge until agreed minimum functionality is installed and tested on real HA, CI passes and owner explicitly approves. Draft PRs encouraged. See development and bootstrap docs.
+
+For every AI-led temporary branch, create `.agent/PLAN.md` (ordered tasks, dependencies, acceptance criteria), `PROGRESS.md` (completed work, decisions, commits, sources, tests, blockers), `HANDOVER.md` (current task, last relevant commit, next exact action, pending approvals). English, no secrets or transcripts. Update at meaningful checkpoints, before interruptions, after tests or changes of plan; commit on the temporary branch and push only as authorized. On resume inspect Git and read all three, verify against actual code and continue next task. Transfer lasting knowledge into normal docs/tests. After validation and owner authorization remove `.agent/` before merge; restore from branch history if work resumes. Never merge these files into any parent or package them. Squash merge prevents intermediate tracking commits entering develop. CI must inspect resulting tree. Public branch history is not private.
+
+## References and definition of done
+
+- [Specification](docs/SPECIFICATION.md): approved scope and proposed defaults.
+- [Architecture](docs/ARCHITECTURE.md): native APIs, data and UI boundaries.
+- [Quality](docs/QUALITY.md): Platinum alignment, WCAG, security, performance and localization.
+- [Testing](docs/TESTING.md): evidence and acceptance gates.
+- [Development](docs/DEVELOPMENT.md): workflow, tools and upstream alignment.
+- [Roadmap](docs/ROADMAP.md): order and current status.
+- [Research](docs/RESEARCH.md): external references and verification backlog.
+
+Done means scoped implementation, relevant tests and regression coverage, applicable quality rules, accessibility, translations, documentation, minimal dependencies, compatibility and mandatory CI. Never claim official certification. Do not merge or publish without authorization.
+
+## Container development
+
+Support both Home Assistant OS and Home Assistant Container without Supervisor dependencies. Recommend Docker Engine, Docker Desktop or Rancher Desktop (Moby/dockerd mode with Docker CLI and Compose). If availability is unknown, ask the developer or request permission to check `docker version` and `docker compose version`. If unavailable, recommend installation and offer platform-specific guidance using current official documentation; never install without permission. Suggest isolated container tests and experimental installations when useful. Ask permission before running local commands, pulling images, starting/stopping containers or modifying test data. If unable to execute, give exact steps and request sanitized evidence. See [container development](docs/DEVELOPMENT.md#container-development). Container tests do not replace HA OS validation.

@@ -1,0 +1,54 @@
+name: Foundation CI
+on:
+  push:
+    branches: [main, develop, 'feature/**', 'fix/**', 'refactor/**', 'docs/**', 'test/**', 'perf/**', 'chore/**']
+  pull_request:
+    branches: [main, develop]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/dev.py setup
+      - run: python scripts/dev.py ci
+  branch-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate branch and resulting tree
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+          REF: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -eu
+          if [[ "$EVENT" == pull_request && "$BASE" == main ]]; then
+            [[ "$HEAD" == develop && "$HEAD_REPO" == "$REPO" ]]
+          fi
+          if [[ "$EVENT" == pull_request && "$BASE" == develop ]]; then
+            [[ "$HEAD_REPO" == "$REPO" ]]
+            [[ "$HEAD" =~ ^(feature|fix|refactor|docs|test|perf|chore)/.+$ ]]
+          fi
+          if [[ "$EVENT" == pull_request && "$DRAFT" != true ]] || [[ "$EVENT" == push && ( "$REF" == main || "$REF" == develop ) ]]; then
+            [[ -z "$(git ls-files -- .agent)" ]]
+          fi
+  quality-gate:
+    if: always()
+    needs: [quality, branch-policy]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          QUALITY: ${{ needs.quality.result }}
+          POLICY: ${{ needs.branch-policy.result }}
+        run: test "$QUALITY" = success && test "$POLICY" = success

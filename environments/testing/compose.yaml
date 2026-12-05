@@ -1,0 +1,10 @@
+name: battery-manager-test
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:${HA_VERSION:?Set an exact verified HA release in .env}
+    ports:
+      - "127.0.0.1:${HA_TEST_PORT:-18123}:8123"
+    volumes:
+      - ha_test_config:/config
+volumes:
+  ha_test_config:

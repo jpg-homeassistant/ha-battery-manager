@@ -1,0 +1,3 @@
+# Third-party notices
+
+No third-party source code or catalog is bundled in this foundation. Planned Battery Notes catalog: https://github.com/andrew-codechimp/HA-Battery-Notes (library/library.json). Verify exact upstream revision, license and copyright; preserve original notices alongside the copied dataset, record provenance and checksum, acknowledge author/community, keep local additions separate and use centralized weekly update PRs. Do not fetch upstream from individual installations. Consider contributing fixes upstream. Other projects in docs/RESEARCH.md are inspiration only; audit licenses before copying anything. Development dependencies retain their own licenses.
