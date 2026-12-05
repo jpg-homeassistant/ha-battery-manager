@@ -51,3 +51,6 @@
 - CI 47580866227 generated the npm lock in isolated Actions. It also exposed static typing and fixture-helper integration issues in the first WebSocket commit. The next revision locks the npm dependency graph, builds a production Lit bundle in CI and adds the first contextual assignment write path with versioned HA storage. No installation on a real HA instance.
 
 - CI 47581224765 found that the Lit component's title helper conflicted with HTMLElement.title and flagged import formatting. Renamed the helper and added a WebSocket test for admin persistence across reload and rejection of the same write by a restricted client.
+
+- Locked 54 npm packages including optional platform build dependencies. Registry URLs and integrity entries were checked. The production bundle includes four BSD-3-Clause Lit modules; the native Vite license report is shipped with it. Successful frontend builds independently type-checked and built the bundle. Added package comparison and byte budget to the required gate.
+- CI 47581387234 passed frontend and the independent Python matrix but the native authenticated test needed a real fixture client identifier. Matched the official refresh-token API and added native panel setup/reload/removal coverage. Browser remount and active title refresh are deferred pending browser validation.

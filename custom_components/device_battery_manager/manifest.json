@@ -1,6 +1,10 @@
 {
   "domain": "device_battery_manager",
   "name": "Device Battery Manager",
+  "after_dependencies": [
+    "panel_custom",
+    "frontend"
+  ],
   "codeowners": [
     "@JPG-Consulting"
   ],

@@ -7,6 +7,7 @@ from aiohttp import ClientWebSocketResponse
 from homeassistant import config_entries
 from homeassistant.auth import EVENT_USER_UPDATED
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
+from homeassistant.components.frontend import async_panel_exists
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT
 from homeassistant.core import HomeAssistant
@@ -20,6 +21,7 @@ from pytest_homeassistant.common import MockConfigEntry, MockGroup, MockUser  # 
 from custom_components.device_battery_manager import BatteryConfigEntry
 from custom_components.device_battery_manager.const import DOMAIN
 from custom_components.device_battery_manager.discovery import BatteryAvailability, BatteryStatus
+from custom_components.device_battery_manager.panel import PANEL_PATH
 
 
 async def _configure(hass: HomeAssistant) -> BatteryConfigEntry:
@@ -183,7 +185,9 @@ async def test_websocket_permissions_reload_and_disconnect(
     group = MockGroup().add_to_hass(hass)
     group.policy = {"entities": {"entity_ids": {percent.entity_id: {"read": True}}}}
     restricted = MockUser(groups=[group]).add_to_hass(hass)
-    refresh_token = await hass.auth.async_create_refresh_token(restricted)
+    refresh_token = await hass.auth.async_create_refresh_token(
+        restricted, client_id="https://example.com/"
+    )
     token = hass.auth.async_create_access_token(refresh_token)
     client = await hass_ws_client(access_token=token)
     admin = await hass_ws_client()
@@ -321,3 +325,13 @@ async def test_registry_changes_update_association_and_availability(hass: HomeAs
     await hass.async_block_till_done()
     sets = {battery_set.device_id: battery_set for battery_set in entry.runtime_data.inventory.sets}
     assert sets[first.id].availability is BatteryAvailability.PARTIAL
+
+
+async def test_panel_registration_and_removal(hass: HomeAssistant) -> None:
+    entry = await _configure(hass)
+    assert async_panel_exists(hass, PANEL_PATH)
+    await hass.config.async_update(language="es-MX")
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert async_panel_exists(hass, PANEL_PATH)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert not async_panel_exists(hass, PANEL_PATH)

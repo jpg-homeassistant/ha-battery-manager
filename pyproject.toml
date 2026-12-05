@@ -7,12 +7,13 @@ select = ["E", "F", "I", "UP", "B"]
 python_version = "3.14"
 strict = true
 explicit_package_bases = true
-# The HA job checks both adapters as explicit sources with Core installed.
+# The HA job checks adapters as explicit sources with Core installed.
 # The platform matrix imports the dependency-free projection indirectly.
 [[tool.mypy.overrides]]
 module = [
   "custom_components.device_battery_manager",
   "custom_components.device_battery_manager.manager",
+  "custom_components.device_battery_manager.panel",
   "custom_components.device_battery_manager.websocket",
 ]
 follow_imports = "silent"

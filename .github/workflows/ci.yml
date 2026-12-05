@@ -57,17 +57,22 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run check
       - run: npm run build
-      - name: Inspect first production bundle
+      - name: Verify the shipped bundle and its notices
+        working-directory: .
         run: |
-          find dist -type f -print
-          wc -c dist/panel.js
-          for output in dist/panel.js dist/panel-licenses.md dist/.vite/panel-licenses.md; do
-            if test -f "$output"; then
-              echo "BEGIN:$output"
-              base64 -w76 "$output"
-              echo "END:$output"
-            fi
-          done
+          cmp frontend/dist/panel.js custom_components/device_battery_manager/www/panel.js
+          cmp frontend/dist/panel-licenses.md custom_components/device_battery_manager/www/panel-licenses.md
+          wc -c frontend/dist/panel.js
+          gzip -nc frontend/dist/panel.js | wc -c
+          test "$(wc -c < frontend/dist/panel.js)" -le 45000
+          package="$RUNNER_TEMP/device-battery-manager.zip"
+          git ls-files -z -- custom_components/device_battery_manager |
+            xargs -0 python -m zipfile -c "$package" LICENSE
+          python -m zipfile -t "$package"
+          unzip -p "$package" custom_components/device_battery_manager/www/panel.js |
+            cmp - frontend/dist/panel.js
+          unzip -p "$package" custom_components/device_battery_manager/www/panel-licenses.md |
+            cmp - frontend/dist/panel-licenses.md
   branch-policy:
     runs-on: ubuntu-latest
     steps:

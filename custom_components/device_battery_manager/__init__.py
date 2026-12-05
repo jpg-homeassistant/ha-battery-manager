@@ -12,8 +12,10 @@ if TYPE_CHECKING:
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register process-wide commands once."""
+    from .panel import async_setup_asset
     from .websocket import async_setup_commands
 
+    await async_setup_asset(hass)
     async_setup_commands(hass)
     return True
 
@@ -23,15 +25,21 @@ type BatteryConfigEntry = ConfigEntry[BatteryManager]
 
 async def async_setup_entry(hass: HomeAssistant, entry: BatteryConfigEntry) -> bool:
     """Discover battery sources and start listening for changes."""
+    from functools import partial
+
+    from homeassistant.components.frontend import async_remove_panel
     from homeassistant.helpers.dispatcher import async_dispatcher_send
 
     from .const import SIGNAL_INVENTORY_CHANGED
     from .manager import BatteryManager
+    from .panel import PANEL_PATH, async_register_entry_panel
     from .websocket import ACTIVE_MANAGER
 
     manager = BatteryManager(hass)
     entry.async_on_unload(manager.async_close)
     await manager.async_load_settings()
+    await async_register_entry_panel(hass)
+    entry.async_on_unload(partial(async_remove_panel, hass, PANEL_PATH))
     manager.async_start()
     entry.runtime_data = manager
     hass.data[ACTIVE_MANAGER] = manager

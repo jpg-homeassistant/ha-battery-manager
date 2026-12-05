@@ -26,3 +26,12 @@ Validate branch policy on a draft PR and a ready PR, on the synthetic merge comm
 The independent Python matrix validates telemetry, model grouping and locale key and parameter parity. The dedicated Linux job uses the matching Home Assistant and official pytest-homeassistant releases with pinned upstream constraints. It type-checks the complete adapter and executes Config Flow, registry events, reload, unload and actual translation loading in memory. The narrowly scoped fixture warning exceptions match the tagged upstream aiohttp and backoff issues. Integration deprecation warnings remain errors. Neither job exercises a container, hardware device or production instance.
 
 When implementing the panel, validate independent user locale versus server sidebar locale, regional fallback, core-language change, optional shared title override and reset, and repeated entry reload. Inspect that the route and command names remain stable, the sidebar contains one panel, and rapid changes or unload do not leave a stale panel or an extra subscription.
+
+
+## API and first panel
+
+CI compiles the approved TypeScript/Lit panel with Node.js 24.22.3, `npm ci`, strict independent type checking and a production Vite build. The package check compares the built JavaScript and license notices byte-for-byte with the shipped files, measures raw and compressed size, enforces an initial 45,000-byte raw budget, and verifies both files in a ZIP built from tracked integration files. There is no npm installation in Home Assistant.
+
+The lock records npm registry integrity and licenses for build and runtime transitive packages. The Vite notice file identifies the actual bundled modules (Lit and three Lit modules, all BSD-3-Clause). Vite is MIT and TypeScript is Apache-2.0. Optional build binaries and their licenses are recorded in the lock; they are outside the bundled runtime. See [stable frontend pins](https://github.com/home-assistant/frontend/blob/20261125.4/package.json).
+
+Manual browser validation remains required for keyboard dialogue focus, mobile navigation, screen readers, contrast and themes, RTL, and the behavior of an active view during language change and reload. The first panel reads the title on setup/reload. The browser test for a future automatic refresh should verify continuity before enabling that change.
