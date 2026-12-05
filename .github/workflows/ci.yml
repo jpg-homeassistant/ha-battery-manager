@@ -60,14 +60,20 @@ jobs:
       - name: Verify the shipped bundle and its notices
         working-directory: .
         run: |
-          cmp frontend/dist/panel.js custom_components/device_battery_manager/www/panel.js
-          cmp frontend/dist/panel-licenses.md custom_components/device_battery_manager/www/panel-licenses.md
+          for output in panel.js panel-licenses.md; do
+            if ! cmp "frontend/dist/$output" "custom_components/device_battery_manager/www/$output"; then
+              echo "BEGIN:$output"
+              base64 -w76 "frontend/dist/$output"
+              echo "END:$output"
+              exit 1
+            fi
+          done
           wc -c frontend/dist/panel.js
           gzip -nc frontend/dist/panel.js | wc -c
           test "$(wc -c < frontend/dist/panel.js)" -le 45000
           package="$RUNNER_TEMP/device-battery-manager.zip"
           git ls-files -z -- custom_components/device_battery_manager |
-            xargs -0 python -m zipfile -c "$package" LICENSE
+            xargs -0 zip -q "$package" LICENSE
           python -m zipfile -t "$package"
           unzip -p "$package" custom_components/device_battery_manager/www/panel.js |
             cmp - frontend/dist/panel.js

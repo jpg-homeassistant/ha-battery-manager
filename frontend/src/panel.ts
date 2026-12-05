@@ -49,6 +49,7 @@ const itemKey = (item: Item) => item.device_id ?? item.unassigned[0]?.id ?? "";
 class DeviceBatteryPanel extends LitElement {
   static override properties = {
     hass: { attribute: false },
+    narrow: { type: Boolean },
     snapshot: { state: true },
     failed: { state: true },
     view: { state: true },
@@ -70,6 +71,7 @@ class DeviceBatteryPanel extends LitElement {
       color-scheme: light dark;
     }
     main { padding: clamp(1rem, 3vw, 2rem); max-inline-size: 90rem; margin-inline: auto; }
+    a { color: inherit; display: inline-flex; min-block-size: 2.75rem; align-items: center; }
     h1 { margin-block: 0 1rem; font-size: clamp(1.6rem, 3vw, 2.2rem); }
     h2 { font-size: 1.15rem; }
     button, input {
@@ -103,6 +105,7 @@ class DeviceBatteryPanel extends LitElement {
   `;
 
   declare hass?: Hass;
+  declare narrow: boolean;
   private declare snapshot?: Snapshot;
   private declare failed: boolean;
   private declare view: "cards" | "table";
@@ -119,6 +122,7 @@ class DeviceBatteryPanel extends LitElement {
 
   constructor() {
     super();
+    this.narrow = false;
     this.view = "cards";
     this.lowOnly = false;
     this.search = "";
@@ -294,10 +298,13 @@ class DeviceBatteryPanel extends LitElement {
       else rooms.set(room, [item]);
     }
     const selected = all.find((item) => itemKey(item) === this.selected);
-    const count = this.t("count").replace("{count}", new Intl.NumberFormat(this.locale).format(items.length));
+    const number = new Intl.NumberFormat(this.locale).format(items.length);
+    const plural = new Intl.PluralRules(this.locale).select(items.length);
+    const count = this.t(plural === "one" ? "countOne" : "countOther").replace("{count}", number);
 
     return html`
       <main lang=${this.locale} dir=${rtl ? "rtl" : "ltr"}>
+        ${this.narrow ? html`<a href="/">${this.t("home")}</a>` : nothing}
         <h1>${this.t("title")}</h1>
         <div class="controls">
           <button aria-pressed=${this.view === "cards"} @click=${() => this.view = "cards"}>${this.t("cards")}</button>

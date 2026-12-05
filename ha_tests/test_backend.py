@@ -212,6 +212,13 @@ async def test_websocket_permissions_reload_and_disconnect(
     assert battery_set["availability"] == "complete"
     assert [source["id"] for source in battery_set["sources"]] == [percent.id]
 
+    areas = ar.async_get(hass)
+    room = areas.async_create("Office")
+    devices.async_update_device(visible_device.id, area_id=room.id)
+    assert (await client.receive_json())["event"]["items"][0]["area"]["name"] == "Office"
+    areas.async_update(room.id, name="Study")
+    assert (await client.receive_json())["event"]["items"][0]["area"]["name"] == "Study"
+
     hass.states.async_set(binary.entity_id, "off")
     await hass.async_block_till_done()
     await client.send_json({"id": 2, "type": "ping"})

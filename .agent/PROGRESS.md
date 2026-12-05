@@ -54,3 +54,5 @@
 
 - Locked 54 npm packages including optional platform build dependencies. Registry URLs and integrity entries were checked. The production bundle includes four BSD-3-Clause Lit modules; the native Vite license report is shipped with it. Successful frontend builds independently type-checked and built the bundle. Added package comparison and byte budget to the required gate.
 - CI 47581387234 passed frontend and the independent Python matrix but the native authenticated test needed a real fixture client identifier. Matched the official refresh-token API and added native panel setup/reload/removal coverage. Browser remount and active title refresh are deferred pending browser validation.
+
+- CI 47581729071 confirmed the shipped JavaScript and notices matched the rebuild before detecting that the zipfile CLI flattened member paths. Switched packaging to preserve tracked relative paths. Added localized plural selection through Intl.PluralRules, a narrow-screen link back to Home Assistant and native device/area update assertions. The resulting frontend changes require regenerating the checked-in bundle in CI.

@@ -16,7 +16,8 @@ _ROOT = Path(__file__).parent
 
 def _catalog_for(language: str) -> str:
     """Choose a shipped locale before Core applies its English resource fallback."""
-    available = {path.stem.casefold(): path.stem for path in (_ROOT / "translations").glob("*.json")}
+    paths = (_ROOT / "translations").glob("*.json")
+    available = {path.stem.casefold(): path.stem for path in paths}
     tag = language.casefold()
     return available.get(tag) or available.get(tag.partition("-")[0]) or "en"
 

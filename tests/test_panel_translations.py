@@ -17,5 +17,5 @@ def test_panel_translations_match() -> None:
         return result
 
     english = read_catalog("en")
-    assert english["count"] == {"count"}
+    assert english["countOne"] == english["countOther"] == {"count"}
     assert read_catalog("es") == english
