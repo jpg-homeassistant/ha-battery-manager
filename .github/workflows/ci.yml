@@ -35,7 +35,11 @@ jobs:
       - run: python -m pip install -r requirements/home-assistant-test.txt
       - run: python -m pip check
       - run: python -m mypy custom_components ha_tests
-      - run: python -m pytest -o asyncio_mode=auto ha_tests
+      - run: >-
+          python -m pytest -o asyncio_mode=auto
+          -W "ignore:Inheritance class HomeAssistantApplication from web.Application is discouraged:DeprecationWarning"
+          -W "ignore:Setting custom ClientSession.close attribute is discouraged:DeprecationWarning:homeassistant.helpers.aiohttp_client"
+          ha_tests
   branch-policy:
     runs-on: ubuntu-latest
     steps:

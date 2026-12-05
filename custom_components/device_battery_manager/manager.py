@@ -91,6 +91,9 @@ class BatteryManager:
 
     @callback
     def _rebuild(self) -> None:
+        if not self._registry_unsubscribers:
+            return
+
         readings: dict[str, Reading] = {}
         for entry in self.entities.entities.values():
             if (kind := _source_kind(entry)) is None:
