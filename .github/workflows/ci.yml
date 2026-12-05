@@ -4,27 +4,37 @@ on:
     branches: [main, develop, 'feature/**', 'fix/**', 'refactor/**', 'docs/**', 'test/**', 'perf/**', 'chore/**']
   pull_request:
     branches: [main, develop]
-    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+    types: [opened, synchronize, reopened, edited, ready_for_review, converted_to_draft]
 permissions:
   contents: read
 jobs:
   quality:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: '3.11'
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
       - run: python scripts/dev.py setup
       - run: python scripts/dev.py ci
   branch-policy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Validate branch and resulting tree
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.base_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           HEAD: ${{ github.head_ref }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           REPO: ${{ github.repository }}
@@ -32,7 +42,11 @@ jobs:
           REF: ${{ github.ref_name }}
         shell: bash
         run: |
-          set -eu
+          set -euo pipefail
+          if [[ "$EVENT" == pull_request ]]; then
+            parents=$(git cat-file commit HEAD | awk '/^$/ { body = 1 } !body && /^parent / { print $2 }')
+            [[ "$parents" == "$(printf '%s\n%s' "$BASE_SHA" "$HEAD_SHA")" ]]
+          fi
           if [[ "$EVENT" == pull_request && "$BASE" == main ]]; then
             [[ "$HEAD" == develop && "$HEAD_REPO" == "$REPO" ]]
           fi
@@ -44,6 +58,7 @@ jobs:
             [[ -z "$(git ls-files -- .agent)" ]]
           fi
   quality-gate:
+    name: ${{ github.event_name == 'pull_request' && 'quality-gate' || 'foundation-gate' }}
     if: always()
     needs: [quality, branch-policy]
     runs-on: ubuntu-latest

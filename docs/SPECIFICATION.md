@@ -1,5 +1,7 @@
 # Product specification
 
+Device Battery Manager uses the Home Assistant domain `device_battery_manager` and the integration directory `custom_components/device_battery_manager/`. The sidebar requirement is **Batteries** in English and **Baterías** in Spanish, using the active Home Assistant user's language. See the architecture for the stable API limitation.
+
 ## Approved scope
 
 Centralized battery-only dashboard, automatic detection, room/floor/label grouping, editable battery type and quantity, manual devices and entity mapping. Device/physical battery set is the unit, not entity. Support multiple independent batteries, rechargeable devices, percentage, binary battery low (on=low/off=normal), attributes and no telemetry. Never invent percentage for binary, treat valid zero as zero, distinguish unknown/unavailable/silent from normal or low. Deduplicate sources including Battery Notes; allow manual source selection. A low binary signal can mark a shared battery low even if numeric source disagrees. Do not assume silence means depleted battery.

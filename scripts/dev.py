@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON = ROOT / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+MIN_PYTHON = (3, 14, 2)
 
 
 def run(*args: str) -> None:
@@ -28,10 +29,13 @@ def main() -> None:
     )
     command = parser.parse_args().command
     if command == "setup":
+        if sys.version_info[:2] != MIN_PYTHON[:2] or sys.version_info[:3] < MIN_PYTHON:
+            raise SystemExit("Use Python 3.14.2 or newer in the 3.14 series.")
         run(sys.executable, "-m", "venv", str(ROOT / ".venv"))
         module("pip", "install", "-r", "requirements/development.txt")
     elif command == "doctor":
         print(f"Host Python: {sys.version}")
+        run(str(PYTHON), "--version")
         module("pip", "check")
     elif command == "lint":
         module("ruff", "check", ".")
@@ -45,7 +49,7 @@ def main() -> None:
     elif command == "coverage":
         module("pytest", "--cov=scripts", "--cov-report=term-missing")
     else:
-        for check in ("lint", "typing", "test"):
+        for check in ("doctor", "lint", "typing", "test"):
             run(sys.executable, str(Path(__file__).resolve()), check)
 
 

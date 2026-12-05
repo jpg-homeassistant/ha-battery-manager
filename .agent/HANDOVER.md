@@ -1,9 +1,9 @@
 # Handover
 
-Branch: feature/initial-integration. Last baseline commit: f11d674d63ccaa071ee34323a820a29c2ff148e1. Last relevant change: the branch checkpoint commit, docs: record initial integration audit and plan.
+Branch: feature/initial-integration. Permanent-branch baseline: f11d674d63ccaa071ee34323a820a29c2ff148e1. Previous checkpoint: 704b836e219dcace95248b862b62190ff2c4fc51. Current checkpoint is the technical preparation commit and any immediately following validation fixes. Inspect the branch tip and Actions jobs for precise commit and final CI evidence.
 
-Current task: owner review of initial audit and plan. Read AGENTS.md, PLAN.md and PROGRESS.md, inspect branch head and ensure only tracking files differ from baseline. Report actual CI and runtime status separately.
+Current task: owner review of technical preparation, approved identity, initial design and pending security decisions. Read AGENTS.md, PLAN.md and PROGRESS.md, inspect the branch and permanent tips, and do not overwrite existing work.
 
-Next action: obtain owner decision on the domain collision and review the initial slice. Once approved, verify the chosen domain against stable Core and Marketplace repositories, then prepare the Python and CI alignment in PLAN.md. Keep the existing Rulesets untouched. Authorization remains required for architecture or scope changes, new dependencies, direct local commands and tests, environment installs, container operations, real HA changes, destructive actions, administration, merging and publication.
+Next action after review: confirm the sidebar title fallback and authorized tooling, then implement the typed config entry and native discovery slice in PLAN.md. The stable public sidebar API lacks per-user titles. Keep the current Rulesets until explicit owner authorization. Validate the read-only policy tool with an owner account, and require successful CI from the exact synthetic merge tree before any separately authorized promotion.
 
-Keep this directory on the temporary branch, exclude it from any distributable, and remove it from the final PR tree only after validation and owner authorization.
+Authorization remains required for changes of scope/architecture, new dependencies, local commands/tests, software/environment changes, container operations, actual HA changes, destructive actions, administration, merging and publication. Keep the tracking files on the temporary branch until authorized final PR preparation.
