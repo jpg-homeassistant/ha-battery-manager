@@ -93,6 +93,8 @@ class BatteryManager:
                 updated[source_id] = assignment
             if updated != self._assignments:
                 await self._store.async_save(updated)
+                if await self._store.async_load() != updated:
+                    return False
                 self._assignments = updated
                 self._notify()
             return True

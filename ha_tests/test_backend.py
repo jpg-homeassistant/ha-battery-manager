@@ -4,7 +4,6 @@ from collections.abc import Awaitable, Callable
 from typing import cast
 
 from aiohttp import ClientWebSocketResponse
-
 from homeassistant import config_entries
 from homeassistant.auth import EVENT_USER_UPDATED
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
@@ -218,10 +217,35 @@ async def test_websocket_permissions_reload_and_disconnect(
     assert not (await client.receive_json())["success"]
     await client.send_json({"id": 4, "type": f"{DOMAIN}/inventory", "user_id": "someone_else"})
     assert not (await client.receive_json())["success"]
+    await client.send_json(
+        {
+            "id": 5,
+            "type": f"{DOMAIN}/assign_source",
+            "source_id": percent.id,
+            "assignment": "Remote battery",
+        }
+    )
+    assert not (await client.receive_json())["success"]
+    await admin.send_json(
+        {
+            "id": 2,
+            "type": f"{DOMAIN}/assign_source",
+            "source_id": binary.id,
+            "assignment": "Backup battery",
+        }
+    )
+    assert (await admin.receive_json())["success"]
 
     assert await hass.config_entries.async_reload(entry.entry_id)
     assert not (await client.receive_json())["event"]["available"]
     assert (await client.receive_json())["event"]["available"]
+    await admin.send_json({"id": 3, "type": f"{DOMAIN}/inventory"})
+    result = (await admin.receive_json())["result"]
+    by_device = {item["device_id"]: item for item in result["items"]}
+    assert {item["assignment_id"] for item in by_device[visible_device.id]["sets"]} == {
+        None,
+        "Backup battery",
+    }
 
     await hass.auth.async_update_user(restricted, group_ids=[])
     event = (await client.receive_json())["event"]

@@ -185,7 +185,7 @@ class DeviceBatteryPanel extends LitElement {
     return (catalogs[this.locale] ?? catalogs[this.locale.split("-")[0]] ?? english)[key];
   }
 
-  private title(item: Item): string {
+  private itemTitle(item: Item): string {
     return item.name || item.unassigned[0]?.name || item.unassigned[0]?.entity_id || this.t("device");
   }
 
@@ -266,8 +266,8 @@ class DeviceBatteryPanel extends LitElement {
     const collator = new Intl.Collator(this.locale, { numeric: true });
     const items = all.filter((item) =>
       (!this.lowOnly || this.isLow(item)) &&
-      (!query || `${this.title(item)} ${this.area(item)}`.toLocaleLowerCase(this.locale).includes(query)),
-    ).sort((left, right) => (this.descending ? -1 : 1) * collator.compare(this.title(left), this.title(right)));
+      (!query || `${this.itemTitle(item)} ${this.area(item)}`.toLocaleLowerCase(this.locale).includes(query)),
+    ).sort((left, right) => (this.descending ? -1 : 1) * collator.compare(this.itemTitle(left), this.itemTitle(right)));
     const rooms = new Map<string, Item[]>();
     for (const item of items) {
       const room = this.area(item);
@@ -293,7 +293,7 @@ class DeviceBatteryPanel extends LitElement {
         ${this.view === "cards" ? [...rooms].map(([room, list]) => html`
           <section><h2>${room}</h2><div class="grid">${list.map((item) => html`
             <button class="card" aria-haspopup="dialog" @click=${() => this.openDetails(item)}>
-              <strong>${this.title(item)}</strong><span>${this.describe(item)}</span>
+              <strong>${this.itemTitle(item)}</strong><span>${this.describe(item)}</span>
             </button>`)}</div></section>`) : items.length ? html`
           <div class="table"><table>
             <thead><tr>
@@ -304,7 +304,7 @@ class DeviceBatteryPanel extends LitElement {
             </tr></thead>
             <tbody>${items.map((item) => html`<tr>
               <th scope="row"><button aria-haspopup="dialog" @click=${() => this.openDetails(item)}>
-                ${this.title(item)}</button></th><td>${this.area(item)}</td><td>${this.describe(item)}</td>
+                ${this.itemTitle(item)}</button></th><td>${this.area(item)}</td><td>${this.describe(item)}</td>
             </tr>`)}</tbody>
           </table></div>` : nothing}
         ${this.offset || this.snapshot?.next_offset != null ? html`
@@ -321,7 +321,7 @@ class DeviceBatteryPanel extends LitElement {
           <form method="dialog"><button>${this.t("close")}</button></form>
         </dialog>
         <dialog id="details" aria-labelledby="device-title">
-          <h2 id="device-title">${selected ? this.title(selected) : this.t("details")}</h2>
+          <h2 id="device-title">${selected ? this.itemTitle(selected) : this.t("details")}</h2>
           ${selected ? html`
             ${this.hass?.user?.is_admin && selected.device_id
               ? html`<p id="assignment-help">${this.t("assignHelp")}</p>` : nothing}
