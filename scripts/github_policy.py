@@ -4,6 +4,7 @@ import argparse
 import difflib
 import json
 import subprocess
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
@@ -121,7 +122,7 @@ def check(mode: str | None) -> int:
         expected = managed_fields(desired, desired)
         if mode and name == "main-protection":
             set_strict_main(expected, mode == "main-strict")
-            allowed_current = managed_fields(json.loads(json.dumps(details)), desired)
+            allowed_current = managed_fields(deepcopy(details), desired)
             set_strict_main(allowed_current, strict_main(expected))
             if allowed_current != expected:
                 compare(name, current, expected)
@@ -140,7 +141,9 @@ def check(mode: str | None) -> int:
     if api(endpoint) != original:
         raise ValueError("Main Ruleset changed during review. Run verification again.")
     # GitHub requires a complete rule list when updating a Ruleset.
-    api(endpoint, expected)
+    payload = {key: deepcopy(original[key]) for key in expected}
+    set_strict_main(payload, mode == "main-strict")
+    api(endpoint, payload)
     if not compare("Updated main Ruleset", managed_fields(api(endpoint), expected), expected):
         return 1
     return 0
