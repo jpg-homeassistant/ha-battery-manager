@@ -1,6 +1,6 @@
 """Observe native Home Assistant battery sources for one config entry."""
 
-from asyncio import Handle
+from asyncio import Handle, Lock
 from collections.abc import Callable
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
@@ -12,8 +12,9 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.storage import Store
 
-from .const import SIGNAL_INVENTORY_CHANGED
+from .const import DOMAIN, SIGNAL_INVENTORY_CHANGED
 from .discovery import Inventory, Reading, Source, SourceKind, group_readings, read_source
 
 BATTERY_CLASSES = {
@@ -48,17 +49,59 @@ class BatteryManager:
         self._registry_unsubscribers: list[Callable[[], None]] = []
         self._state_unsubscribers: dict[str, Callable[[], None]] = {}
         self._pending_update: Handle | None = None
+        self._assignments: dict[str, str] = {}
+        self._store: Store[dict[str, str]] = Store(
+            hass, 1, f"{DOMAIN}.assignments", atomic_writes=True
+        )
+        self._settings_lock = Lock()
+        self._accept_updates = True
 
     @property
     def inventory(self) -> Inventory:
         """Build the unfiltered projection for trusted internal consumers."""
-        return group_readings(self._readings.values())
+        return group_readings(self._readings.values(), self._assignments)
 
     def visible_inventory(self, can_read: Callable[[str], bool]) -> Inventory:
         """Group only readings the calling user may see."""
         return group_readings(
-            reading for entity_id, reading in self._readings.items() if can_read(entity_id)
+            (reading for entity_id, reading in self._readings.items() if can_read(entity_id)),
+            self._assignments,
         )
+
+    async def async_load_settings(self) -> None:
+        """Load the user-provided physical set assignments."""
+        self._assignments = await self._store.async_load() or {}
+
+    async def async_assign(
+        self, source_id: str, assignment: str | None, can_edit: Callable[[str], bool]
+    ) -> bool:
+        """Write one authorized assignment atomically."""
+        async with self._settings_lock:
+            entry = self.entities.async_get(source_id)
+            if (
+                not self._accept_updates
+                or entry is None
+                or (reading := self._readings.get(entry.entity_id)) is None
+                or reading.source.device_id is None
+                or not can_edit(entry.entity_id)
+            ):
+                return False
+            updated = self._assignments.copy()
+            if assignment is None:
+                updated.pop(source_id, None)
+            else:
+                updated[source_id] = assignment
+            if updated != self._assignments:
+                await self._store.async_save(updated)
+                self._assignments = updated
+                self._notify()
+            return True
+
+    async def async_stop_settings(self) -> None:
+        """Wait for an active settings write and reject new writes."""
+        self._accept_updates = False
+        async with self._settings_lock:
+            pass
 
     @callback
     def async_start(self) -> None:

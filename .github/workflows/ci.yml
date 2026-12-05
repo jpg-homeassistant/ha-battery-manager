@@ -54,9 +54,20 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.22.3'
-      - run: |
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          cat package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - run: npm run build
+      - name: Inspect first production bundle
+        run: |
+          find dist -type f -print
+          wc -c dist/panel.js
+          for output in dist/panel.js dist/panel-licenses.md dist/.vite/panel-licenses.md; do
+            if test -f "$output"; then
+              echo "BEGIN:$output"
+              base64 -w76 "$output"
+              echo "END:$output"
+            fi
+          done
   branch-policy:
     runs-on: ubuntu-latest
     steps:
@@ -94,11 +105,12 @@ jobs:
   quality-gate:
     name: ${{ github.event_name == 'pull_request' && 'quality-gate' || 'foundation-gate' }}
     if: always()
-    needs: [quality, home-assistant, branch-policy]
+    needs: [quality, home-assistant, frontend, branch-policy]
     runs-on: ubuntu-latest
     steps:
       - env:
           QUALITY: ${{ needs.quality.result }}
           POLICY: ${{ needs.branch-policy.result }}
           HOME_ASSISTANT: ${{ needs.home-assistant.result }}
-        run: test "$QUALITY" = success && test "$POLICY" = success && test "$HOME_ASSISTANT" = success
+          FRONTEND: ${{ needs.frontend.result }}
+        run: test "$QUALITY" = success && test "$POLICY" = success && test "$HOME_ASSISTANT" = success && test "$FRONTEND" = success

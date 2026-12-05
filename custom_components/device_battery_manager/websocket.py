@@ -4,13 +4,13 @@ from collections.abc import Callable
 from typing import Any
 
 import probatio
-
 from homeassistant.auth import EVENT_USER_UPDATED
 from homeassistant.auth.permissions.const import POLICY_READ
 from homeassistant.components import websocket_api
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
+from homeassistant.helpers.typing import VolDictType
 from homeassistant.util.hass_dict import HassKey
 
 from .const import DOMAIN, SIGNAL_INVENTORY_CHANGED
@@ -18,7 +18,7 @@ from .discovery import Reading
 from .manager import BatteryManager
 
 ACTIVE_MANAGER: HassKey[BatteryManager] = HassKey(DOMAIN)
-_PAGE = {
+_PAGE: VolDictType = {
     probatio.Optional("limit", default=100): probatio.All(int, probatio.Range(min=1, max=200)),
     probatio.Optional("offset", default=0): probatio.All(int, probatio.Range(min=0, max=1_000_000)),
 }
@@ -29,6 +29,7 @@ def async_setup_commands(hass: HomeAssistant) -> None:
     """Register process-wide commands before the config entry is loaded."""
     websocket_api.async_register_command(hass, _get_inventory)
     websocket_api.async_register_command(hass, _subscribe_inventory)
+    websocket_api.async_register_command(hass, _assign_source)
 
 
 def _source(manager: BatteryManager, reading: Reading) -> dict[str, Any]:
@@ -66,7 +67,7 @@ def _snapshot(
             if device is not None and device.area_id is not None
             else None
         )
-        item = {
+        item: dict[str, Any] = {
             "device_id": device_id,
             "name": device.name_by_user or device.name if device is not None else None,
             "area": {"id": area.id, "name": area.name} if area is not None else None,
@@ -157,3 +158,35 @@ def _subscribe_inventory(
     connection.subscriptions[msg_id] = close
     connection.send_result(msg_id)
     publish()
+
+
+@websocket_api.websocket_command(
+    {
+        "type": f"{DOMAIN}/assign_source",
+        probatio.Required("source_id"): probatio.All(str, probatio.Length(min=1, max=64)),
+        probatio.Required("assignment"): probatio.Any(
+            None, probatio.All(str, str.strip, probatio.Length(min=1, max=48))
+        ),
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _assign_source(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    manager = hass.data.get(ACTIVE_MANAGER)
+    if manager is None:
+        connection.send_error(msg["id"], "unavailable", "Inventory is unavailable")
+        return
+
+    def can_edit(entity_id: str) -> bool:
+        return (
+            connection.user.is_active
+            and connection.user.is_admin
+            and connection.user.permissions.check_entity(entity_id, POLICY_READ)
+        )
+
+    if not await manager.async_assign(msg["source_id"], msg["assignment"], can_edit):
+        connection.send_error(msg["id"], "source_unavailable", "Battery source is unavailable")
+        return
+    connection.send_result(msg["id"])

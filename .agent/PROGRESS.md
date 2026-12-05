@@ -47,3 +47,5 @@
 
 - Verified backend checkpoint 0e4cd4c and CI 47579743804, with protected main/develop unchanged at f11d674. Implementing on the existing remote feature branch. Added Critical Evaluation of External References to AGENTS.md.
 - Owner approved Vite 8.3.8, TypeScript 6.0.3 and Lit 3.3.3 in GitHub Actions only. They match stable frontend 20261125.4. Bootstrap the npm lock in Actions, then use npm ci and independent type/production build gates. Review and retain runtime notices.
+
+- CI 47580866227 generated the npm lock in isolated Actions. It also exposed static typing and fixture-helper integration issues in the first WebSocket commit. The next revision locks the npm dependency graph, builds a production Lit bundle in CI and adds the first contextual assignment write path with versioned HA storage. No installation on a real HA instance.

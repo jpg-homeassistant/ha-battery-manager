@@ -1,6 +1,9 @@
 """Exercise the integration with the official in-memory Home Assistant fixtures."""
 
+from collections.abc import Awaitable, Callable
 from typing import cast
+
+from aiohttp import ClientWebSocketResponse
 
 from homeassistant import config_entries
 from homeassistant.auth import EVENT_USER_UPDATED
@@ -13,8 +16,7 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.translation import async_get_translations
-from pytest_homeassistant.common import MockConfigEntry, MockGroup, MockUser
-from pytest_homeassistant.typing import WebSocketGenerator
+from pytest_homeassistant.common import MockConfigEntry, MockGroup, MockUser  # type: ignore[import-untyped]
 
 from custom_components.device_battery_manager import BatteryConfigEntry
 from custom_components.device_battery_manager.const import DOMAIN
@@ -128,7 +130,7 @@ async def test_discovery_rename_removal_and_reload(hass: HomeAssistant) -> None:
 
 
 async def test_websocket_permissions_reload_and_disconnect(
-    hass: HomeAssistant, hass_ws_client: WebSocketGenerator
+    hass: HomeAssistant, hass_ws_client: Callable[..., Awaitable[ClientWebSocketResponse]]
 ) -> None:
     entry = await _configure(hass)
     registry = er.async_get(hass)
@@ -179,9 +181,8 @@ async def test_websocket_permissions_reload_and_disconnect(
     hass.states.async_set(secret.entity_id, "0", {ATTR_UNIT_OF_MEASUREMENT: "%"})
     await hass.async_block_till_done()
 
-    group = MockGroup(
-        policy={"entities": {"entity_ids": {percent.entity_id: {"read": True}}}}
-    ).add_to_hass(hass)
+    group = MockGroup().add_to_hass(hass)
+    group.policy = {"entities": {"entity_ids": {percent.entity_id: {"read": True}}}}
     restricted = MockUser(groups=[group]).add_to_hass(hass)
     refresh_token = await hass.auth.async_create_refresh_token(restricted)
     token = hass.auth.async_create_access_token(refresh_token)

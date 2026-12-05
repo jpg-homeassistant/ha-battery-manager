@@ -31,6 +31,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: BatteryConfigEntry) -> b
 
     manager = BatteryManager(hass)
     entry.async_on_unload(manager.async_close)
+    await manager.async_load_settings()
     manager.async_start()
     entry.runtime_data = manager
     hass.data[ACTIVE_MANAGER] = manager
@@ -47,4 +48,15 @@ async def async_unload_entry(hass: HomeAssistant, entry: BatteryConfigEntry) -> 
 
     hass.data.pop(ACTIVE_MANAGER, None)
     async_dispatcher_send(hass, SIGNAL_INVENTORY_CHANGED)
+    await entry.runtime_data.async_stop_settings()
     return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: BatteryConfigEntry) -> None:
+    """Remove only the integration's own assignment storage."""
+    from homeassistant.helpers.storage import Store
+
+    from .const import DOMAIN
+
+    store: Store[dict[str, str]] = Store(hass, 1, f"{DOMAIN}.assignments")
+    await store.async_remove()
