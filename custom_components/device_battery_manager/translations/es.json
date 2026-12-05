@@ -1,0 +1,17 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurar Device Battery Manager",
+        "description": "Detecta los sensores de batería y los indicadores de batería baja compatibles de esta instancia de Home Assistant."
+      }
+    },
+    "abort": {
+      "already_configured": "Device Battery Manager ya está configurado.",
+      "already_in_progress": "Ya se está configurando Device Battery Manager."
+    }
+  },
+  "common": {
+    "sidebar_title": "Baterías"
+  }
+}

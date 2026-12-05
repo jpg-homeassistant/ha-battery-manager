@@ -25,3 +25,11 @@
 - Preparation commit 51a5b1a2e47859a9910909eefc765469e326eccb ran Foundation CI 47576682168. The push branch-policy check passed. The first matrix run failed because Mypy mapped the tested policy script to two module names. Enabled explicit package bases and submitted a fresh run; inspect its result for the latest evidence.
 
 - Mypy passed after the explicit package-base fix in f79519855d0443141c025866a179955b8b02720c. CI 47576763646 then found that the policy update reordered the Ruleset list despite changing only one flag semantically. Commit c4a79ff14ab4a0c2fdb73c865117e7a5a037d372 preserves the original ordering in the write payload and normalizes only for comparison. Follow run 47576832544 and the latest branch push before claiming success. The policy tests use a mocked API and never call GitHub CLI or change administration.
+
+
+## Backend increment · 2026-12-05
+
+- Verified the previous checkpoint head 8a287d67eda8d98d092ad08ffea932c23d993916, successful CI 47576873094, and protected permanent branch tips f11d674. Used only the remote feature branch for work. Local repository status and installation were not checked.
+- The owner approved functional development and pytest-homeassistant 2026.12.0 in isolated GitHub Actions only. Independent unit tests cover grouping, edge states and translation parity. The dedicated job uses Core 2026.12.0 and requires actual in-memory fixture tests and strict integration typing.
+- Implemented native Config Flow, typed entry and unload hooks, registry-based discovery, targeted state observation, conservative grouping, source rename continuity and a model for separate sets. Defer Store until settings need persistence and defer HTTP/WebSocket until the panel increment.
+- Sidebar: stable frontend sources confirm the per-user sidebar lookup is limited to core panel keys. The public custom panel API can register one title resolved using the server language and the backend translation helper. English and Spanish sidebar strings are available. Admin override is a later option if needed. No sidebar has been registered in this increment.

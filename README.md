@@ -1,8 +1,8 @@
 # Device Battery Manager
 
-A planned local-first Home Assistant integration for centralized battery management.
+A local-first Home Assistant integration for centralized battery management.
 
-**Status: repository foundation only. Not installable yet.** Target domain: `device_battery_manager` (`custom_components/device_battery_manager/`); target distribution: Home Assistant Marketplace. No integration code, catalog or release package is included yet.
+**Status: backend development preview.** The custom integration includes UI setup and native battery discovery. The dashboard, catalog, notifications and release package are planned. The target distribution is Home Assistant Marketplace.
 
 Start with [AGENTS.md](AGENTS.md), [specification](docs/SPECIFICATION.md), [development guide](docs/DEVELOPMENT.md) and [repository bootstrap](docs/BOOTSTRAP.md).
 
@@ -14,4 +14,4 @@ We acknowledge Home Assistant, Battery Notes and the open-source projects listed
 
 ## Development environment
 
-Home Assistant OS and Home Assistant Container are supported targets. Docker or Rancher Desktop is recommended for isolated development tests. See [container development](docs/DEVELOPMENT.md#container-development). The foundation is not yet an installable integration.
+Home Assistant OS and Home Assistant Container are supported targets. Docker or Rancher Desktop is recommended for isolated development tests. See [container development](docs/DEVELOPMENT.md#container-development). Real Home Assistant OS and Container installation verification is pending.

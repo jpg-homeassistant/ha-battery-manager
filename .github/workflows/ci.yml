@@ -23,6 +23,19 @@ jobs:
           python-version-file: .python-version
       - run: python scripts/dev.py setup
       - run: python scripts/dev.py ci
+  home-assistant:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - run: python -m pip install -r requirements/home-assistant-test.txt
+      - run: python -m pip check
+      - run: python -m mypy custom_components ha_tests
+      - run: python -m pytest -o asyncio_mode=auto ha_tests
   branch-policy:
     runs-on: ubuntu-latest
     steps:
@@ -60,10 +73,11 @@ jobs:
   quality-gate:
     name: ${{ github.event_name == 'pull_request' && 'quality-gate' || 'foundation-gate' }}
     if: always()
-    needs: [quality, branch-policy]
+    needs: [quality, home-assistant, branch-policy]
     runs-on: ubuntu-latest
     steps:
       - env:
           QUALITY: ${{ needs.quality.result }}
           POLICY: ${{ needs.branch-policy.result }}
-        run: test "$QUALITY" = success && test "$POLICY" = success
+          HOME_ASSISTANT: ${{ needs.home-assistant.result }}
+        run: test "$QUALITY" = success && test "$POLICY" = success && test "$HOME_ASSISTANT" = success

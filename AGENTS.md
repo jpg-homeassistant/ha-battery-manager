@@ -1,6 +1,6 @@
 # Agent instructions
 
-Read this file and the linked documentation before work. This repository is the source of truth; never rely on conversation memory. Current state: foundation only. No installation or runtime tests have been performed.
+Read this file and the linked documentation before work. This repository is the source of truth; never rely on conversation memory. Current state: follow the roadmap and the active branch checkpoint for implementation and verification evidence.
 
 ## Engineering principles
 
