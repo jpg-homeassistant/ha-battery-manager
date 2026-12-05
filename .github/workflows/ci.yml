@@ -36,7 +36,7 @@ jobs:
       - run: python -m pip check
       - run: python -m mypy custom_components ha_tests
       - run: >-
-          python -m pytest -o asyncio_mode=auto
+          python -m pytest -p no:respx -o asyncio_mode=auto -o asyncio_default_fixture_loop_scope=function
           -W "ignore:Inheritance class HomeAssistantApplication from web.Application is discouraged:DeprecationWarning"
           -W "ignore:Setting custom ClientSession.close attribute is discouraged:DeprecationWarning:homeassistant.helpers.aiohttp_client"
           ha_tests
