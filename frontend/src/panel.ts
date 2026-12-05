@@ -1,4 +1,5 @@
 import { css, html, LitElement, nothing } from "lit";
+import type { PropertyValues } from "lit";
 import english from "./en.json";
 import spanish from "./es.json";
 
@@ -140,6 +141,14 @@ class DeviceBatteryPanel extends LitElement {
     this.connection = undefined;
   }
 
+  protected override shouldUpdate(changed: PropertyValues<this>): boolean {
+    if (changed.size !== 1 || !changed.has("hass")) return true;
+    const previous = changed.get("hass");
+    return previous?.connection !== this.hass?.connection ||
+      (previous?.locale?.language || previous?.language) !== this.locale ||
+      previous?.user?.is_admin !== this.hass?.user?.is_admin;
+  }
+
   protected override updated(): void {
     if (this.hass && this.connection !== this.hass.connection) this.subscribe();
   }
@@ -204,8 +213,16 @@ class DeviceBatteryPanel extends LitElement {
 
   private describe(item: Item): string {
     return [
-      ...item.sets.map((set) => set.availability === "complete"
-        ? this.t(set.status) : `${this.t(set.status)} · ${this.t(set.availability)}`),
+      ...item.sets.map((set) => {
+        const readings = set.sources.filter((source) => source.percent !== null);
+        const format = new Intl.NumberFormat(this.locale, { style: "percent", maximumFractionDigits: 1 });
+        const percent = readings.length === 1 ? readings[0].percent : null;
+        return [
+          percent === null ? null : format.format(percent / 100),
+          this.t(set.status),
+          set.availability === "complete" ? null : this.t(set.availability),
+        ].filter((part) => part !== null).join(" · ");
+      }),
       ...(item.unassigned.length ? [this.t("unassigned")] : []),
     ].join(" · ");
   }
@@ -214,9 +231,10 @@ class DeviceBatteryPanel extends LitElement {
     this.renderRoot.querySelector<HTMLDialogElement>(`#${id}`)?.showModal();
   }
 
-  private openDetails(item: Item): void {
+  private async openDetails(item: Item): Promise<void> {
     this.selected = itemKey(item);
     this.saveFailed = false;
+    await this.updateComplete;
     this.showDialog("details");
   }
 
@@ -292,7 +310,7 @@ class DeviceBatteryPanel extends LitElement {
           : items.length ? `${this.t("summary")} · ${count}` : this.t("empty")}</p>
         ${this.view === "cards" ? [...rooms].map(([room, list]) => html`
           <section><h2>${room}</h2><div class="grid">${list.map((item) => html`
-            <button class="card" aria-haspopup="dialog" @click=${() => this.openDetails(item)}>
+            <button class="card" aria-haspopup="dialog" @click=${() => void this.openDetails(item)}>
               <strong>${this.itemTitle(item)}</strong><span>${this.describe(item)}</span>
             </button>`)}</div></section>`) : items.length ? html`
           <div class="table"><table>
@@ -303,7 +321,7 @@ class DeviceBatteryPanel extends LitElement {
               </th><th scope="col">${this.t("room")}</th><th scope="col">${this.t("status")}</th>
             </tr></thead>
             <tbody>${items.map((item) => html`<tr>
-              <th scope="row"><button aria-haspopup="dialog" @click=${() => this.openDetails(item)}>
+              <th scope="row"><button aria-haspopup="dialog" @click=${() => void this.openDetails(item)}>
                 ${this.itemTitle(item)}</button></th><td>${this.area(item)}</td><td>${this.describe(item)}</td>
             </tr>`)}</tbody>
           </table></div>` : nothing}
