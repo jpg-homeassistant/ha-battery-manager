@@ -17,3 +17,8 @@ locally. Next: programmer runs setup, the negative browser control and
 one full validation in this candidate worktree. Share only summary.md
 first. Coverage, package, browser, Core and lab results are not established
 for this candidate. No push or final publication is authorized.
+
+The recovery push of 7b672ce was confirmed. A focused local correction
+requires separate fast-forward approval before publication. Obtain the exact
+new SHA in a fresh directory outside the laboratory, then have the programmer
+run the negative browser control and one full validation. E2E is separate.

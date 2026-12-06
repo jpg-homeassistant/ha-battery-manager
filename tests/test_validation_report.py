@@ -2,8 +2,10 @@
 
 import json
 import subprocess
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import pytest
 from pytest import MonkeyPatch
 
 from scripts import dev
@@ -66,3 +68,41 @@ def test_execution_failure_or_changed_candidate_cannot_pass(
         for path in (tmp_path / "test-results").glob("*/results.json")
     }
     assert statuses == {"failed", "stale"}
+
+
+def test_synthetic_requires_exact_completed_scope(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
+    identity = {"sha": "a" * 40, "dirty": False, "fingerprint": "b" * 64}
+    monkeypatch.setattr("scripts.validation_report.candidate", lambda _: identity)
+    manifest = Path(__file__).resolve().parents[1] / "frontend/tests/fixtures.json"
+    target = tmp_path / "frontend/tests/fixtures.json"
+    target.parent.mkdir(parents=True)
+    target.write_bytes(manifest.read_bytes())
+    expected = json.loads(target.read_text(encoding="utf-8"))
+    report = Report(tmp_path, "synthetic", ("synthetic",))
+    junit = report.path / "frontend/junit.xml"
+    junit.parent.mkdir()
+
+    def write(names: list[str], *, assertions: bool = True, outcome: str = "") -> None:
+        suite = ET.Element("testsuite")
+        for name in names:
+            test = ET.SubElement(suite, "testcase", classname="synthetic", name=name)
+            if assertions:
+                test.set("assertions", str(expected[name]))
+            if outcome:
+                ET.SubElement(test, outcome)
+        ET.ElementTree(suite).write(junit)
+
+    names = list(expected)
+    for subset in ([], names[:-1], [*names[:-1], names[0]]):
+        write(subset)
+        with pytest.raises(ValueError):
+            report.verify_step("synthetic")
+    write(names, assertions=False)
+    with pytest.raises(ValueError):
+        report.verify_step("synthetic")
+    for outcome in ("failure", "error", "skipped"):
+        write(names, outcome=outcome)
+        with pytest.raises(ValueError):
+            report.verify_step("synthetic")
+    write(names)
+    report.verify_step("synthetic")

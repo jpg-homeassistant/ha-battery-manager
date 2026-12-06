@@ -43,7 +43,10 @@ Expect one failed fixture and a nonzero exit; unset the variable before
 the normal run. The server modifies only the served assertion for that
 run. It does not modify the source. Never count the canary as passing
 validation. Use `frontend-ci` or `full` to establish that synthetic
-checks use a bundle that matches the candidate source.
+checks use a bundle that matches the candidate source. The gate requires
+one successful case for each fixture in the manifest, with its exact
+assertion count. Empty, duplicate, skipped, failed or partial evidence
+cannot pass.
 
 ## Evidence contract
 
@@ -68,13 +71,26 @@ stale required result cannot pass a gate. Diagnostic output may survive a
 failed run. Match SHA and fingerprint before citing evidence from multiple
 suites. Keep real-lab evidence separate from Core and synthetic checks.
 
-The fingerprint hashes the path and content of tracked validation inputs
-and relevant untracked sources, using stable relative paths. Ignored build
-output, local environment and auth files are excluded. Review untracked
-files before providing any evidence. Never track a credential. The hash is
-rechecked at run completion. A paused or interrupted process does not
-publish a success marker. An older success applies only to its own
-candidate. Do not use a previous report to fill a missing check.
+The fingerprint covers the current on-disk bytes at tracked paths in
+`scripts/`, `tests/`, `ha_tests/`, `custom_components/`, `frontend/`,
+`requirements/`, `environments/testing/` and `.github/`, plus root
+`.gitattributes`, `.gitignore`, `pyproject.toml`, `.python-version` and
+`LICENSE`. This includes the package lockfile, fixture manifest, Core
+requirements, workflows, lab configuration, and distributed assets.
+Staged and unstaged edits affect the hash through their working-copy bytes.
+A missing tracked path changes the fingerprint; a symbolic link contributes
+its link target string. Untracked inputs count only in these paths, with
+extensions .py, .ts, .js, .mjs, .json, .yaml, .yml, .html, .txt or .toml,
+and only when Git does not ignore them and the local/private-name filter
+allows them. The browser negative control also gets its own fingerprint.
+
+This is validation-input identity. The separate Git dirty flag describes
+the wider worktree. Root documentation, private lab data and authentication,
+ignored output, installed dependencies and machine settings fall outside
+the input hash. Never track a credential. The hash is rechecked at run
+completion. A paused or interrupted process does not publish success.
+An older success applies only to its own candidate. Do not use a previous
+report to fill a missing check.
 
 Coverage combines executed line/branch datasets for the same run using
 coverage.py. Reports distinguish scripts, integration, and ConfigFlow
@@ -88,8 +104,10 @@ the baseline and adoption decision are reviewed.
 Use the existing disposable test environment in `environments/testing`
 with its deterministic `sensor.battery_test_level` fixture and a dedicated
 local test account. The test expects an untouched orphan, automatic mode,
-and a known UI layout. Do not point the command at production. This command
-does not start containers, restart Home Assistant or save a change.
+and a known UI layout. Do not point the command at production. The check fills a draft in the panel, clicks the localized Cancel button,
+reopens settings and verifies Automatic mode. It intercepts and rejects
+persistent panel writes. It does not start containers or restart
+Home Assistant.
 
 In the isolated lab only, choose a unique random 32-character lowercase
 hex marker. Put a file named `dbm-lab-<marker>.txt` under that instance's
@@ -106,7 +124,6 @@ From `frontend/`, run
 log in directly to your lab and close the capture. Use the same origin
 in both commands. Files in `.auth` stay local and ignored. Keep them out of
 uploads and remove them when finished. If marker or authentication fails,
-check the selected lab and stop. No data restoration should be necessary
-because the check cancels every draft. Persistence across save/restart and
+check the selected lab and stop. The temporary draft is deliberately changed and then discarded. Persistence across save/restart and
 real permission, accessibility, theme, locale and performance checks remain
 separate owner validation.

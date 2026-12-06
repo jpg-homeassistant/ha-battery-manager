@@ -18,12 +18,16 @@ panel.hass = {
   },
 };
 document.body.append(panel);
-const check = (condition, message) => { if (!condition) throw new Error(message); };
+let assertions = 0;
+const check = (condition, message) => {
+  if (!condition) throw new Error(message);
+  assertions++;
+};
 
 try {
   const deadline = performance.now() + 4000;
   while (!panel.shadowRoot?.querySelector("#presentation")) {
-    check(performance.now() < deadline, "Panel translations did not load");
+    if (performance.now() >= deadline) throw new Error("Panel translations did not load");
     await new Promise(requestAnimationFrame);
   }
   const dialog = panel.shadowRoot.querySelector("#presentation");
@@ -56,6 +60,7 @@ try {
   check(input.checked !== wasChecked && changes === 1, "Row must toggle exactly once");
   input.focus();
   check(panel.shadowRoot.activeElement === input, "Switch must accept keyboard focus");
+  output.dataset.assertions = String(assertions);
   output.textContent = "Passed";
 } catch (error) {
   output.textContent = String(error);

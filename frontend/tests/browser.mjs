@@ -9,7 +9,9 @@ import { chromium } from "playwright";
 const canary = process.env.DBM_SYNTHETIC_NEGATIVE_CONTROL === "1";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const [mode, results] = process.argv.slice(2);
-const fixtures = ["grouping.html", "lab-corrections.html", "localization.html", "preference-switches.html"];
+const expected = JSON.parse(await readFile(new URL("./fixtures.json", import.meta.url), "utf8"));
+const fixtures = Object.keys(expected);
+const labCase = "UX-011_FUNC-001_FUNC-002_read_only_lab";
 const panel = "/custom_components/device_battery_manager/www/";
 const routes = new Map([
   ...fixtures.map((file) => ["/frontend/tests/" + file, "text/html; charset=utf-8"]),
@@ -51,6 +53,10 @@ async function synthetic(browser) {
       const page = await context.newPage();
       const errors = [];
       const start = Date.now();
+      page.on("requestfailed", (request) => errors.push(request.url()));
+      page.on("response", (response) => {
+        if (!response.ok()) errors.push(`${response.status()} ${response.url()}`);
+      });
       page.on("pageerror", (error) => errors.push(error.message));
       page.on("console", (message) => {
         if (message.type() === "error") errors.push(message.text());
@@ -61,9 +67,12 @@ async function synthetic(browser) {
           const output = document.querySelector("output")?.textContent?.trim();
           return output && output !== "Running";
         }, null, {timeout});
-        assert.equal(await page.locator("output").textContent(), "Passed");
+        const output = page.locator("output");
+        assert.equal(await output.textContent(), "Passed");
+        const assertions = Number(await output.getAttribute("data-assertions"));
+        assert.equal(assertions, expected[file], "Fixture assertion count differs");
         assert.deepEqual(errors, [], "Browser reported errors");
-        records.push({name: file, seconds: (Date.now() - start) / 1000});
+        records.push({name: file, assertions, seconds: (Date.now() - start) / 1000});
       } catch (error) {
         records.push({name: file, seconds: (Date.now() - start) / 1000, failure: error.message});
         await page.screenshot({path: resolve(results, file + ".png"), timeout: 2_000}).catch(() => {});
@@ -93,6 +102,21 @@ async function lab(browser) {
   try {
     await context.route("**/*", (route) => new URL(route.request().url()).origin === origin.origin
       ? route.continue() : route.abort());
+    let writes = 0;
+    let subscribed = false;
+    await context.routeWebSocket("**/api/websocket", (socket) => {
+      const server = socket.connectToServer();
+      socket.onMessage((message) => {
+        const { type } = JSON.parse(message.toString());
+        if (type === "device_battery_manager/subscribe_inventory") subscribed = true;
+        if (type === "call_service" || (type?.startsWith("device_battery_manager/") &&
+          !["device_battery_manager/subscribe_inventory", "device_battery_manager/information_options"].includes(type))) {
+          writes++;
+          return;
+        }
+        server.send(message);
+      });
+    });
     const page = await context.newPage();
     page.setDefaultTimeout(timeout);
     await page.goto(new URL("/device-battery-manager", origin).href);
@@ -119,9 +143,13 @@ async function lab(browser) {
     await inputs.nth(0).fill("AAA");
     await inputs.nth(1).fill("2");
     assert(await save.isEnabled(), "Save disabled with valid parts");
-    await dialog.locator("footer button").first().click();
+    const cancel = dialog.getByRole("button", {name: /^(Cancel|Cancelar)$/});
+    await cancel.click();
+    await settings.waitFor();
     await settings.click();
-    assert.equal(await orphanMode.inputValue(), "automatic", "Cancel persisted the draft");
+    assert.equal(await orphanMode.inputValue(), "automatic", "Cancel did not discard the draft");
+    assert(subscribed, "The lab subscription was not observed on the guarded socket");
+    assert.equal(writes, 0, "Cancellation attempted a persistent write");
   } finally { await context.close(); }
 }
 
@@ -132,7 +160,7 @@ try {
   if (mode === "synthetic") await synthetic(browser);
   else {
     await lab(browser);
-    records.push({name: "UX-011_FUNC-001_FUNC-002_read_only_lab", seconds: 0});
+    records.push({name: labCase, seconds: 0});
   }
 } catch (error) {
   records.push({
@@ -143,9 +171,12 @@ try {
   await browser?.close();
 }
 const failed = records.filter((row) => row.failure).length;
-const cases = records.map(({name, failure, seconds}) =>
-  '<testcase classname="' + xml(mode) + '" name="' + xml(name) + '" time="' + seconds + '">' +
+const cases = records.map(({name, failure, seconds, assertions}) =>
+  '<testcase classname="' + xml(mode) + '" name="' + xml(name) + '" time="' + seconds + '" assertions="' + (assertions ?? 0) + '">' +
   (failure ? '<failure message="' + xml(failure.slice(0, 1000)) + '"/>' : "") + "</testcase>");
 await writeFile(resolve(results, "junit.xml"), '<testsuite tests="' + records.length + '" failures="' +
   failed + '">' + cases.join("") + "</testsuite>\n", "utf8");
-process.exitCode = Number(failed > 0);
+const planned = mode === "synthetic" ? fixtures : [labCase];
+process.exitCode = Number(canary && mode === "synthetic" || failed > 0 ||
+  records.length !== planned.length || planned.some((name) =>
+    records.filter((row) => row.name === name).length !== 1));

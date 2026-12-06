@@ -161,3 +161,12 @@ separate. No testing tools installed or executed by the agent.
 - Prepared controlled validation instructions, exact file handoff and a
   deliberate browser failure canary. P0 documentary closure is recorded.
   Testing tools, coverage, builds and browsers have not been run in Codex.
+
+## Focused review after recovery push
+
+Remote 7b672ce was independently reviewed by the owner. The correction fixes
+exact browser fixture and assertion scope, targets the localized Cancel button
+and guards writes in the lab, defines the validation-input fingerprint, and
+rejects local-only packaging entries. The old CI is historical. No tools were
+installed or validation executed for this correction. Coverage remains a
+measurement without a new gate.

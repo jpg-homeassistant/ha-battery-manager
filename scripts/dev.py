@@ -160,6 +160,12 @@ def verify_package(report: Report) -> None:
     ).decode().split("\0")
     with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in ("LICENSE", *(entry for entry in tracked if entry)):
+            parts = Path(path).parts
+            if (ROOT / path).is_symlink() or any(
+                part.startswith(".") or part in {"node_modules", "test-results", "__pycache__"}
+                for part in parts
+            ) or path.endswith(".storage-state.json"):
+                raise ValueError("Local-only or linked file in package inputs.")
             archive.write(ROOT / path, path)
     required = [
         ROOT / "LICENSE",

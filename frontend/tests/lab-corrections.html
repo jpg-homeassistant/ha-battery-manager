@@ -41,11 +41,15 @@ panel.hass = {
 };
 document.body.append(panel);
 const root = () => panel.shadowRoot;
-const check = (condition, message) => { if (!condition) throw new Error(message); };
+let assertions = 0;
+const check = (condition, message) => {
+  if (!condition) throw new Error(message);
+  assertions++;
+};
 const until = async (condition, message) => {
   const deadline = performance.now() + 4000;
   while (!condition()) {
-    check(performance.now() < deadline, message);
+    if (performance.now() >= deadline) throw new Error(message);
     await new Promise(requestAnimationFrame);
   }
 };
@@ -90,6 +94,7 @@ try {
     messages[2].type.endsWith("/save_battery_parts"), "Orphan identity or retry scope was incorrect");
   check(root().querySelector("#details h2").textContent.trim() === "Window", "Effective title not displayed");
   check(root().querySelector("#details").textContent.includes("Original name: Original"), "Original name missing");
+  output.dataset.assertions = String(assertions);
   output.textContent = "Passed";
 } catch (error) {
   output.textContent = String(error);

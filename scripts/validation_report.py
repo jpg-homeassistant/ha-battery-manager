@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import platform
 import re
 import subprocess
@@ -21,6 +22,7 @@ INPUTS = (
     "requirements",
     "environments/testing",
     ".github",
+    ".gitattributes",
     ".gitignore",
     "pyproject.toml",
     ".python-version",
@@ -59,6 +61,8 @@ def candidate(root: Path) -> dict[str, Any]:
         ):
             paths.add(path)
     digest = hashlib.sha256()
+    if os.environ.get("DBM_SYNTHETIC_NEGATIVE_CONTROL") == "1":
+        digest.update(b"browser-negative-control\0")
     for path in sorted(paths, key=lambda entry: entry.as_posix()):
         file = root / path
         content = (
@@ -107,6 +111,16 @@ class Report:
             raise ValueError(f"{step} did not produce readable JUnit evidence.") from error
         if not tests or any(test.find(key) is not None for test in tests for key, _ in OUTCOMES):
             raise ValueError(f"{step} did not complete every required test successfully.")
+        if step == "synthetic":
+            manifest = self.root / "frontend/tests/fixtures.json"
+            expected = json.loads(manifest.read_text(encoding="utf-8"))
+            actual = {test.get("name"): test.get("assertions") for test in tests}
+            if (
+                len(tests) != len(expected)
+                or actual != {name: str(count) for name, count in expected.items()}
+                or any(test.get("classname") != "synthetic" for test in tests)
+            ):
+                raise ValueError("Synthetic JUnit does not match the planned fixtures and assertions.")
 
     def write(self, status: str) -> None:
         totals = dict.fromkeys(("passed", "failed", "skipped", "blocked", "not_run"), 0)
