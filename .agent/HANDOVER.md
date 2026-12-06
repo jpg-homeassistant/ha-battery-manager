@@ -1,7 +1,5 @@
 # Handover
 
-Branch: `feature/initial-integration`. Last functional baseline: `22e2acb92a9946ab6797f97d025c6b6d328d9d2e` with green CI 47650086880. The owner's isolated manual review rejected the panel experience.
+Branch: `feature/initial-integration`. The owner approved implementation after reviewing prototype `9a48754496802681bd06324b122fe63ca1c292b5`. The raw frontend limit is now 60,000 bytes by explicit authorization. All other release and feature restrictions remain in force.
 
-Await owner's visual approval of [the offline prototype](battery-prototype.html). The next slice is limited to the redesign, general and individual card presentation, informational links and corrections to existing source assignments. All other features remain frozen. No change to the bundle budget, integration code or distributed assets is approved by this checkpoint. Continue to follow the existing validation, branch and release restrictions.
-
-The owner approved the visual direction and requested a persistent grouping selector. The revised prototype is ready for final approval. Preserve both the read-only information versus monitoring distinction and the personal versus administrative permission boundary. For the future implementation, apply grouping across the complete authorized filtered result, even if the UI retrieves it in pages.
+The next gate is independent code review and the owner's isolated Rancher Desktop review. Recheck the latest branch commit and CI. The earlier functional baseline is `22e2acb92a9946ab6797f97d025c6b6d328d9d2e`. Reuse the existing test project and configuration volume. Verify compact area layout, grouping, filters, names, personal card fields, read-only informational links, administrative source correction, and persistence. Home Assistant OS, assistive technology and real-device validation are still separate gates.

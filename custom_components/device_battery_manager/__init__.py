@@ -61,10 +61,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: BatteryConfigEntry) -> 
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: BatteryConfigEntry) -> None:
-    """Remove only the integration's own assignment storage."""
+    """Remove only this integration's configuration storage."""
     from homeassistant.helpers.storage import Store
 
     from .const import DOMAIN
 
-    store: Store[dict[str, str]] = Store(hass, 1, f"{DOMAIN}.assignments")
-    await store.async_remove()
+    for suffix in ("assignments", "information"):
+        store: Store[dict[str, str]] = Store(hass, 1, f"{DOMAIN}.{suffix}")
+        await store.async_remove()

@@ -20,8 +20,10 @@ from .manager import BatteryManager
 
 ACTIVE_MANAGER: HassKey[BatteryManager] = HassKey(DOMAIN)
 _SEVERITY = {"critical": 0, "low": 1, "normal": 2, "unknown": 3, "unavailable": 4}
+_LEVEL_BOUNDS = (20, 50, 80, 100)
 _FACETS = ("states", "availability", "rooms", "kinds", "origins", "assignments")
 _SELECTION = probatio.All([probatio.All(str, probatio.Length(max=128))], probatio.Length(max=100))
+_PERCENTAGE = probatio.All(probatio.Any(int, float), probatio.Range(min=0, max=100))
 _PAGE: VolDictType = {
     probatio.Optional("limit", default=100): probatio.All(int, probatio.Range(min=1, max=200)),
     probatio.Optional("search", default=""): probatio.All(str, probatio.Length(max=128)),
@@ -33,10 +35,11 @@ _PAGE: VolDictType = {
     probatio.Optional("filters", default={}): probatio.Schema(
         {
             **{probatio.Optional(key): _SELECTION for key in _FACETS},
-            probatio.Optional("minimum"): probatio.All(int, probatio.Range(min=0, max=100)),
-            probatio.Optional("maximum"): probatio.All(int, probatio.Range(min=0, max=100)),
+            probatio.Optional("minimum"): _PERCENTAGE,
+            probatio.Optional("maximum"): _PERCENTAGE,
         }
     ),
+    probatio.Optional("group_by", default="none"): probatio.In(("none", "room", "status", "level")),
     probatio.Optional("summary", default=False): bool,
     probatio.Optional("offset", default=0): probatio.All(int, probatio.Range(min=0, max=1_000_000)),
 }
@@ -48,6 +51,8 @@ def async_setup_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, _get_inventory)
     websocket_api.async_register_command(hass, _subscribe_inventory)
     websocket_api.async_register_command(hass, _assign_source)
+    websocket_api.async_register_command(hass, _information_options)
+    websocket_api.async_register_command(hass, _save_information)
 
 
 def _source(manager: BatteryManager, reading: Reading) -> dict[str, Any]:
@@ -122,7 +127,13 @@ def _snapshot(
                 }
             )
 
-    return _query_rows([*devices.values(), *orphans], query)
+    result = _query_rows([*devices.values(), *orphans], query)
+    for item in result["items"]:
+        if (device_id := item["device_id"]) is not None:
+            item["information"] = manager.information(
+                device_id, lambda entity_id: permissions.check_entity(entity_id, POLICY_READ)
+            )
+    return result
 
 
 def _describe_row(item: dict[str, Any]) -> dict[str, set[str]]:
@@ -131,17 +142,12 @@ def _describe_row(item: dict[str, Any]) -> dict[str, set[str]]:
     sources = pending + [source for group in sets for source in group["sources"]]
     statuses = {source["status"] for source in sources}
     known = statuses & {"normal", "low", "critical"}
-    availability = statuses & {"unknown", "unavailable"}
-    if known:
-        availability.add("complete")
-        if statuses - known:
-            availability.add("partial")
     kinds = {source["kind"] for source in sources}
     item["level"] = min(
         (source["percent"] for source in sources if source["percent"] is not None), default=None
     )
     item["status"] = min(statuses, key=_SEVERITY.__getitem__, default="unknown")
-    if "partial" in availability:
+    if known and statuses - known:
         item["availability"] = "partial"
     elif known:
         item["availability"] = "complete"
@@ -149,8 +155,8 @@ def _describe_row(item: dict[str, Any]) -> dict[str, set[str]]:
         item["availability"] = "unknown" if "unknown" in statuses else "unavailable"
     item["kind"] = "combined" if len(kinds) > 1 else next(iter(kinds), "percent")
     return {
-        "states": known,
-        "availability": availability,
+        "states": statuses,
+        "availability": {item["availability"]},
         "rooms": {item["area"]["id"] if item["area"] else ""},
         "kinds": {item["kind"]},
         "origins": {source["origin"] for source in sources if source["origin"]},
@@ -166,6 +172,7 @@ def _query_rows(rows: list[dict[str, Any]], query: dict[str, Any]) -> dict[str, 
     counts = dict.fromkeys(
         ("low", "critical", "devices", "sets", "pending", "pending_attention"), 0
     )
+    attention = dict.fromkeys(("critical", "low", "no_data"), 0)
     items = []
     for item in rows:
         values = _describe_row(item)
@@ -174,6 +181,9 @@ def _query_rows(rows: list[dict[str, Any]], query: dict[str, Any]) -> dict[str, 
                 facets[key].update(options)
             if item["area"]:
                 rooms[item["area"]["id"]] = item["area"]["name"]
+            for status in ("low", "critical"):
+                attention[status] += int(status in values["states"])
+            attention["no_data"] += int(item["availability"] in {"unknown", "unavailable"})
             counts["devices"] += int(item["device_id"] is not None)
             counts["sets"] += len(item["sets"])
             counts["pending"] += len(item["unassigned"])
@@ -223,6 +233,40 @@ def _query_rows(rows: list[dict[str, Any]], query: dict[str, Any]) -> dict[str, 
     items.sort(key=sort_key, reverse=query["sort"] == "desc")
     if query["order_by"] == "level":
         items.sort(key=lambda item: item["level"] is None)
+    grouping = query.get("group_by", "none")
+    groups: dict[str, int] = {}
+    if grouping != "none":
+        for item in items:
+            key: str
+            match grouping:
+                case "room":
+                    key = item["area"]["id"] if item["area"] else ""
+                case "status":
+                    key = item["status"]
+                case _:
+                    level = item["level"]
+                    key = (
+                        str(next(bound for bound in _LEVEL_BOUNDS if level <= bound))
+                        if level is not None
+                        else "noLevel"
+                    )
+            item["group"] = key
+            groups[key] = groups.get(key, 0) + 1
+        if grouping == "room":
+            area_order = {
+                item["group"]: (
+                    item["area"] is None,
+                    item["area"]["name"].casefold() if item["area"] else "",
+                    item["group"],
+                )
+                for item in items
+            }
+            items.sort(key=lambda item: area_order[item["group"]])
+        elif grouping == "status":
+            items.sort(key=lambda item: _SEVERITY[item["group"]])
+        else:
+            level_order = {"20": 0, "50": 1, "80": 2, "100": 3, "noLevel": 4}
+            items.sort(key=lambda item: level_order[item["group"]])
     offset = query["offset"]
     end = offset + query["limit"]
     result = {
@@ -235,6 +279,8 @@ def _query_rows(rows: list[dict[str, Any]], query: dict[str, Any]) -> dict[str, 
         result["summary"] = {
             "inventory": len(rows),
             "counts": counts,
+            "attention": attention,
+            "groups": groups,
             "options": {key: sorted(options) for key, options in facets.items()},
             "rooms": rooms,
         }
@@ -318,5 +364,67 @@ async def _assign_source(
 
     if not await manager.async_assign(msg["source_id"], msg["assignment"], can_edit):
         connection.send_error(msg["id"], "source_unavailable", "Battery source is unavailable")
+        return
+    connection.send_result(msg["id"])
+
+_DEVICE_ID = probatio.All(str, probatio.Length(min=1, max=64))
+
+
+@websocket_api.websocket_command({
+    "type": f"{DOMAIN}/information_options",
+    probatio.Required("device_id"): _DEVICE_ID,
+})
+@websocket_api.require_admin
+@callback
+def _information_options(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    manager = hass.data.get(ACTIVE_MANAGER)
+
+    def can_read(entity_id: str) -> bool:
+        return connection.user.is_active and connection.user.permissions.check_entity(
+            entity_id, POLICY_READ
+        )
+
+    device_id = msg["device_id"]
+    if manager is None or not manager.has_readable_battery(device_id, can_read):
+        connection.send_error(msg["id"], "unavailable", "Device information is unavailable")
+        return
+    connection.send_result(msg["id"], manager.information(device_id, can_read, candidates=True))
+
+
+_INFORMATION_FIELDS = probatio.All(
+    [{
+        probatio.Required("id"): _DEVICE_ID,
+        probatio.Required("label"): probatio.All(str, str.strip, probatio.Length(max=60)),
+    }],
+    probatio.Length(max=16),
+)
+
+
+@websocket_api.websocket_command({
+    "type": f"{DOMAIN}/save_information",
+    probatio.Required("device_id"): _DEVICE_ID,
+    probatio.Required("fields"): _INFORMATION_FIELDS,
+    probatio.Required("expected"): _INFORMATION_FIELDS,
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _save_information(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    manager = hass.data.get(ACTIVE_MANAGER)
+
+    def can_edit(entity_id: str) -> bool:
+        return (
+            connection.user.is_active
+            and connection.user.is_admin
+            and connection.user.permissions.check_entity(entity_id, POLICY_READ)
+        )
+
+    if manager is None or not await manager.async_save_information(
+        msg["device_id"], msg["fields"], msg["expected"], can_edit
+    ):
+        connection.send_error(msg["id"], "unavailable", "Information could not be saved")
         return
     connection.send_result(msg["id"])

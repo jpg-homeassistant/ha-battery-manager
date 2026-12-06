@@ -2,6 +2,7 @@
 
 from asyncio import Handle, Lock
 from collections.abc import Callable
+from typing import TypedDict
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass
@@ -16,6 +17,13 @@ from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN, SIGNAL_INVENTORY_CHANGED
 from .discovery import Inventory, Reading, Source, SourceKind, group_readings, read_source
+
+class InformationField(TypedDict):
+    """A read-only registry link and its optional user label."""
+
+    id: str
+    label: str
+
 
 BATTERY_CLASSES = {
     "sensor": SensorDeviceClass.BATTERY,
@@ -53,6 +61,12 @@ class BatteryManager:
         self._store: Store[dict[str, str]] = Store(
             hass, 1, f"{DOMAIN}.assignments", atomic_writes=True
         )
+        self._information: dict[str, list[InformationField]] = {}
+        self._information_store: Store[dict[str, list[InformationField]]] = Store(
+            hass, 1, f"{DOMAIN}.information", atomic_writes=True
+        )
+        self._information_ids: set[str] = set()
+        self._information_unsubscribe: Callable[[], None] | None = None
         self._settings_lock = Lock()
         self._accept_updates = True
 
@@ -71,6 +85,113 @@ class BatteryManager:
     async def async_load_settings(self) -> None:
         """Load the user-provided physical set assignments."""
         self._assignments = await self._store.async_load() or {}
+        self._information = await self._information_store.async_load() or {}
+
+    def has_readable_battery(self, device_id: str, can_read: Callable[[str], bool]) -> bool:
+        """Check access to the battery-bearing device via its visible sources."""
+        return any(
+            row.source.device_id == device_id and can_read(row.source.entity_id)
+            for row in self._readings.values()
+        )
+
+    def information(
+        self, device_id: str, can_read: Callable[[str], bool], *, candidates: bool = False
+    ) -> list[dict[str, str]]:
+        """Project only eligible registered entities on this battery-bearing device."""
+        saved = self._information.get(device_id, [])
+        entries: list[tuple[er.RegistryEntry | None, str]]
+        if candidates:
+            labels = {row["id"]: row["label"] for row in saved}
+            entries = [
+                (entry, labels.get(entry.id, ""))
+                for entry in er.async_entries_for_device(self.entities, device_id)
+            ]
+        else:
+            entries = [(self.entities.async_get(row["id"]), row["label"]) for row in saved]
+        result = []
+        for entry, label in entries:
+            if (
+                entry is None or entry.device_id != device_id or entry.disabled
+                or entry.domain not in {"sensor", "binary_sensor"}
+                or _source_kind(entry) is not None or not can_read(entry.entity_id)
+            ):
+                continue
+            state = self.hass.states.get(entry.entity_id)
+            unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) if state else None
+            result.append({
+                "id": entry.id,
+                "entity_id": entry.entity_id,
+                "label": label,
+                "name": (
+                    entry.name or entry.original_name or state and state.name or entry.entity_id
+                ),
+                "value": state.state if state else "unavailable",
+                "unit": unit if isinstance(unit, str) else "",
+            })
+        return result
+
+    async def async_save_information(
+        self,
+        device_id: str,
+        fields: list[InformationField],
+        expected: list[InformationField],
+        can_edit: Callable[[str], bool],
+    ) -> bool:
+        """Replace the visible set of links, keeping links outside the caller's access."""
+        async with self._settings_lock:
+            if not self._accept_updates or not self.has_readable_battery(device_id, can_edit):
+                return False
+            options = self.information(device_id, can_edit, candidates=True)
+            available = {row["id"] for row in options}
+            current = [
+                row for row in self._information.get(device_id, []) if row["id"] in available
+            ]
+            if current != expected:
+                return False
+            ids = {row["id"] for row in fields}
+            if len(ids) != len(fields) or not ids <= available:
+                return False
+            hidden = [
+                row for row in self._information.get(device_id, [])
+                if (entry := self.entities.async_get(row["id"])) is not None
+                and entry.device_id == device_id and not can_edit(entry.entity_id)
+            ]
+            if len(fields) + len(hidden) > 16:
+                return False
+            updated = self._information.copy()
+            if fields or hidden:
+                updated[device_id] = [*fields, *hidden]
+            else:
+                updated.pop(device_id, None)
+            if updated != self._information:
+                await self._information_store.async_save(updated)
+                if await self._information_store.async_load() != updated:
+                    return False
+                self._information = updated
+                self._sync_information()
+                self._notify()
+            return True
+
+    @callback
+    def _sync_information(self) -> None:
+        if self._information_unsubscribe:
+            self._information_unsubscribe()
+            self._information_unsubscribe = None
+        self._information_ids = {
+            row["id"] for fields in self._information.values() for row in fields
+        }
+        entity_ids = {
+            entry.entity_id for registry_id in self._information_ids
+            if (entry := self.entities.async_get(registry_id)) is not None and not entry.disabled
+        }
+        if entity_ids:
+            self._information_unsubscribe = async_track_state_change_event(
+                self.hass, entity_ids, self._information_changed
+            )
+
+    @callback
+    def _information_changed(self, event: Event[EventStateChangedData]) -> None:
+        self._notify()
 
     async def async_assign(
         self, source_id: str, assignment: str | None, can_edit: Callable[[str], bool]
@@ -113,6 +234,7 @@ class BatteryManager:
             self.hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, self._device_changed),
             self.hass.bus.async_listen(ar.EVENT_AREA_REGISTRY_UPDATED, self._area_changed),
         ]
+        self._sync_information()
         for entry in self.entities.entities.values():
             self._sync_source(entry.entity_id)
 
@@ -125,6 +247,9 @@ class BatteryManager:
         for unsubscribe in self._state_unsubscribers.values():
             unsubscribe()
         self._state_unsubscribers.clear()
+        if self._information_unsubscribe:
+            self._information_unsubscribe()
+            self._information_unsubscribe = None
         if self._pending_update is not None:
             self._pending_update.cancel()
             self._pending_update = None
@@ -153,6 +278,12 @@ class BatteryManager:
             was_tracked |= old_entity_id in self._readings
             self._sync_source(old_entity_id)
         self._sync_source(entity_id)
+        entry = self.entities.async_get(entity_id)
+        if self._information_ids and (
+            data["action"] == "remove" or entry is not None and entry.id in self._information_ids
+        ):
+            self._sync_information()
+            self._notify()
         if was_tracked or entity_id in self._readings:
             self._notify()
 

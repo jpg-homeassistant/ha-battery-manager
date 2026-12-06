@@ -23,7 +23,12 @@ type BatterySet = {
   availability: Availability;
   sources: Source[];
 };
+type Grouping = "none" | "room" | "status" | "level";
+type Information = { id: string; entity_id: string; label: string; name: string; value: string; unit: string };
+type CardDraft = { inherit: boolean; fields: string[]; information: Information[]; original: string };
 type Item = {
+  information?: Information[];
+  group?: string;
   device_id: string | null;
   name: string | null;
   area: { id: string; name: string } | null;
@@ -40,13 +45,14 @@ type Column = "device" | "room" | "level" | "status";
 type Facet = "states" | "availability" | "rooms" | "kinds" | "origins" | "assignments";
 type Filters = Partial<Record<Facet, string[]> & { minimum: number; maximum: number }>;
 type Preferences = {
-  view: "cards" | "table"; columns: Column[]; dense: boolean; grouped: boolean; indicators: boolean;
+  view: "cards" | "table"; columns: Column[]; dense: boolean; grouped?: boolean; grouping: Grouping; fullNames: boolean; fields: string[]; customized: Record<string, string[]>; indicators: boolean;
   cards: Column; cardDescending: boolean; table: Column; tableDescending: boolean;
 };
 type Snapshot = {
   available: boolean; items: Item[]; next_offset: number | null; total: number;
   summary?: {
     inventory: number; options: Record<Facet, string[]>; rooms: Record<string, string>;
+    attention?: Record<"critical" | "low" | "no_data", number>; groups?: Record<string, number>;
     counts: { low: number; critical: number; devices: number; sets: number; pending: number; pending_attention: number };
   };
 };
@@ -66,9 +72,10 @@ const DOMAIN = "device_battery_manager";
 const LIMIT = 100;
 const COLUMNS: Column[] = ["device", "room", "level", "status"];
 const DEFAULTS: Preferences = {
-  view: "cards", columns: COLUMNS, dense: false, grouped: true, indicators: true,
+  view: "cards", columns: COLUMNS, dense: false, grouping: "room", fullNames: false, fields: ["level", "room"], customized: {}, indicators: true,
   cards: "device", cardDescending: false, table: "device", tableDescending: false,
 };
+const GROUPINGS: Grouping[] = ["room", "status", "level", "none"];
 const FACETS: Facet[] = ["states", "rooms", "availability", "kinds", "origins", "assignments"];
 // Material Design Icons v7.4.47. See mdi-license.md in the distributed assets.
 const GLYPHS = {
@@ -78,7 +85,6 @@ const GLYPHS = {
   "search": "M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z",
   "close": "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z",
   "settings": "M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z",
-  "device": "M3 6H21V4H3C1.9 4 1 4.9 1 6V18C1 19.1 1.9 20 3 20H7V18H3V6M13 12H9V13.78C8.39 14.33 8 15.11 8 16C8 16.89 8.39 17.67 9 18.22V20H13V18.22C13.61 17.67 14 16.88 14 16S13.61 14.33 13 13.78V12M11 17.5C10.17 17.5 9.5 16.83 9.5 16S10.17 14.5 11 14.5 12.5 15.17 12.5 16 11.83 17.5 11 17.5M22 8H16C15.5 8 15 8.5 15 9V19C15 19.5 15.5 20 16 20H22C22.5 20 23 19.5 23 19V9C23 8.5 22.5 8 22 8M21 18H17V10H21V18Z",
   "battery": "M16,20H8V6H16M16.67,4H15V2H9V4H7.33A1.33,1.33 0 0,0 6,5.33V20.67C6,21.4 6.6,22 7.33,22H16.67A1.33,1.33 0 0,0 18,20.67V5.33C18,4.6 17.4,4 16.67,4Z",
   "low": "M13 14H11V9H13M13 18H11V16H13M1 21H23L12 2L1 21Z",
   "critical": "M13 13H11V7H13M11 15H13V17H11M15.73 3H8.27L3 8.27V15.73L8.27 21H15.73L21 15.73V8.27L15.73 3Z",
@@ -89,10 +95,10 @@ const GLYPHS = {
   "binaryLow": "M14 20H6V6H14M14.67 4H13V2H7V4H5.33C4.6 4 4 4.6 4 5.33V20.67C4 21.4 4.6 22 5.33 22H14.67C15.4 22 16 21.4 16 20.67V5.33C16 4.6 15.4 4 14.67 4M21 7H19V13H21V8M21 15H19V17H21V15Z"
 };
 const icon = (name: keyof typeof GLYPHS, percent?: number) => html`
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
     <path d=${GLYPHS[name]}></path>
-    ${percent == null ? nothing : html`<rect x="9" y=${19 - percent * .12}
-      width="6" height=${percent * .12}></rect>`}
+    ${percent == null ? nothing : html`<rect x="8" y=${20 - percent * .14}
+      width="8" height=${percent * .14}></rect>`}
   </svg>`;
 const itemKey = (item: Item) => item.device_id ?? item.unassigned[0]?.id ?? "";
 
@@ -106,6 +112,10 @@ class DeviceBatteryPanel extends LitElement {
     filters: { state: true },
     searchDraft: { state: true },
     editing: { state: true },
+    cardDraft: { state: true },
+    informationOptions: { state: true },
+    informationSearch: { state: true },
+    saved: { state: true },
     configuring: { state: true },
     editorChoice: { state: true },
     offset: { state: true },
@@ -138,9 +148,33 @@ class DeviceBatteryPanel extends LitElement {
     .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
     .summary, .meta { color: var(--secondary-text-color, GrayText); }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); gap: .65rem; }
-    .card { text-align: start; padding: .65rem; max-inline-size: 21rem; display: grid; gap: .4rem; overflow-wrap: anywhere; }
+    .areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; align-items: start; }
+    .area { min-inline-size: 0; border: 1px solid var(--divider-color, GrayText); border-radius: .75rem; padding: .55rem; background: var(--secondary-background-color, Canvas); }
+    .area h2 { margin: .2rem .25rem .55rem; }
+    .area .grid { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+    .card { text-align: start; padding: .55rem; min-inline-size: 0; display: flex; align-items: flex-start; gap: .45rem; overflow-wrap: anywhere; }
+    .card-body small { display: block; }
+    .card > svg { width: 2rem; height: 2rem; }
+    .card-body { min-inline-size: 0; flex: 1; }
+    .name { display: block; min-inline-size: 0; overflow-wrap: anywhere; }
+    .range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+    .field-row { display: flex; align-items: center; gap: .35rem; }
+    .field-row label { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+    .field-row input { min-inline-size: 1rem; }
+    .dialog-body select, .dialog-body input:not([type=checkbox]) { max-inline-size: 100%; }
+    .dialog-header h2 { min-inline-size: 0; overflow-wrap: anywhere; }
+    .detail-level { padding: .7rem; border-radius: .6rem; background: var(--secondary-background-color, Canvas); }
+    .detail-level svg { width: 3rem; height: 3rem; }
+    #name-tip { color: var(--primary-text-color); background: var(--card-background-color, Canvas); position: fixed; inset: auto; margin: 0; padding: .4rem .6rem; max-width: min(24rem, calc(100vw - 20px)); box-sizing: border-box; overflow-wrap: anywhere; }
+    .range input { min-inline-size: 0; inline-size: 100%; box-sizing: border-box; }
+    .summary button { border-radius: 2rem; }
+    @media (min-width: 601px) and (hover: hover) {
+      .compact .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    }
     .table { overflow: auto; max-block-size: 72vh; }
     thead th { position: sticky; inset-block-start: 0; z-index: 1; background: var(--secondary-background-color, Canvas); }
+    td, th { max-inline-size: 22rem; }
+    th .link { max-inline-size: 100%; }
     tbody tr:hover { background: var(--secondary-background-color, Canvas); }
     .dense th, .dense td { padding-block: .1rem; }
     .dense .card { padding: .35rem; gap: .2rem; }
@@ -202,6 +236,12 @@ class DeviceBatteryPanel extends LitElement {
   private declare filters: Filters;
   private declare searchDraft: string;
   private declare editing?: Source;
+  private declare cardDraft?: CardDraft;
+  private declare informationOptions?: Information[];
+  private declare informationSearch?: string;
+  private declare saved?: string;
+  private tipTarget?: HTMLElement;
+  private tipTimer?: ReturnType<typeof setTimeout>;
   private declare configuring: boolean;
   private declare editorChoice: string;
   private search = "";
@@ -239,6 +279,7 @@ class DeviceBatteryPanel extends LitElement {
     super.disconnectedCallback();
     this.stop();
     clearTimeout(this.debounce);
+    this.hideNameTip();
     this.connection = undefined;
   }
 
@@ -255,6 +296,10 @@ class DeviceBatteryPanel extends LitElement {
     const user = this.hass?.user?.id;
     const userChanged = this.preferencesUser !== user;
     if (userChanged) {
+      this.closeDialog();
+      this.selected = "";
+      this.informationOptions = undefined;
+      this.exitCardSettings();
       this.preferencesUser = user;
       this.preferences = this.readPreferences();
     }
@@ -277,11 +322,17 @@ class DeviceBatteryPanel extends LitElement {
       (snapshot) => {
         if (generation !== this.generation) return;
         this.snapshot = snapshot;
+        const item = snapshot.items.find((row) => itemKey(row) === this.selected);
+        if (!item && this.selected) {
+          this.selected = "";
+          this.closeDialog();
+        }
         if (snapshot.available && !snapshot.items.length && this.offset > 0) this.go(-LIMIT);
       },
       {
         type: `${DOMAIN}/subscribe_inventory`, offset: this.offset, limit: LIMIT,
         search: this.search, filters: this.filters, summary: true, order_by: this.orderBy,
+        group_by: this.preferences.view === "cards" ? this.preferences.grouping : "none",
         sort: this.descending ? "desc" : "asc",
       },
     ).then((unsubscribe) => {
@@ -326,7 +377,11 @@ class DeviceBatteryPanel extends LitElement {
         columns: [...columns, ...COLUMNS.filter(
           (column) => (column === "device" || column === "status") && !columns.includes(column),
         )],
-        dense: data.dense === true, grouped: data.grouped !== false, indicators: data.indicators !== false,
+        dense: data.dense === true, fullNames: data.fullNames === true,
+        fields: Array.isArray(data.fields) ? data.fields.filter((key) => ["level", "status", "room"].includes(key)) : DEFAULTS.fields,
+        customized: data.customized && typeof data.customized === "object" ? data.customized : {},
+        grouping: data.grouping && GROUPINGS.includes(data.grouping) ? data.grouping
+          : data.grouped === false ? "none" : "room", indicators: data.indicators !== false,
         cards: data.cards && COLUMNS.includes(data.cards) ? data.cards : "device",
         table: data.table && COLUMNS.includes(data.table) ? data.table : "device",
         cardDescending: data.cardDescending === true, tableDescending: data.tableDescending === true,
@@ -343,7 +398,7 @@ class DeviceBatteryPanel extends LitElement {
         localStorage.setItem(`${DOMAIN}:view:${this.preferencesUser}`, JSON.stringify(this.preferences));
       } catch { /* The current session still keeps the preferences. */ }
     }
-    if (order !== this.orderBy || descending !== this.descending) this.refreshQuery();
+    if (order !== this.orderBy || descending !== this.descending || patch.grouping || patch.view) this.refreshQuery();
   }
 
   private setOrder(column: Column): void {
@@ -367,8 +422,6 @@ class DeviceBatteryPanel extends LitElement {
   }
 
   private clearFilters(): void {
-    clearTimeout(this.debounce);
-    this.search = this.searchDraft = "";
     this.filters = {};
     this.refreshQuery();
     this.renderRoot.querySelector<HTMLInputElement>("input[type=search]")?.focus();
@@ -394,13 +447,17 @@ class DeviceBatteryPanel extends LitElement {
     return source.name || source.entity_id;
   }
 
+  private formatPercent(percent: number): string {
+    return new Intl.NumberFormat(this.locale, {
+      style: "percent", maximumFractionDigits: 1,
+    }).format(percent / 100);
+  }
+
   private level(percent: number | null | undefined, status: Status) {
     const known = percent != null;
     const glyph = known ? "battery" : status === "normal" ? "binaryNormal"
       : status === "low" || status === "critical" ? "binaryLow" : status;
-    const label = known ? new Intl.NumberFormat(this.locale, {
-      style: "percent", maximumFractionDigits: 1,
-    }).format(percent / 100) : this.t("noLevel");
+    const label = known ? this.formatPercent(percent) : this.t("noLevel");
     return html`<span class="level status" data-status=${status}>
       ${icon(glyph, percent ?? undefined)}${label}</span>`;
   }
@@ -421,12 +478,12 @@ class DeviceBatteryPanel extends LitElement {
   }
 
   private dialogHeader(title: string, extra: TemplateResult | typeof nothing = nothing) {
-    return html`<header class="dialog-header"><h2>${title}</h2><span>${extra}</span>
+    return html`<header class="dialog-header"><h2 tabindex="-1">${title}</h2><span>${extra}</span>
       ${this.iconButton("close", this.t("close"), () => this.closeDialog())}</header>`;
   }
 
   private closeDialog(): void {
-    this.renderRoot.querySelector<HTMLDialogElement>("dialog[open]")?.close();
+    if (!this.saving) this.renderRoot.querySelector<HTMLDialogElement>("dialog[open]")?.close();
   }
 
   private filterLabel(facet: Facet, value: string): string {
@@ -497,9 +554,9 @@ class DeviceBatteryPanel extends LitElement {
         <div class="dialog-body">
         ${this.filterGroup("states")}
         ${this.filterGroup("rooms")}
-        <fieldset><legend>${this.t("range")}</legend><div class="controls">
+        <fieldset><legend>${this.t("range")}</legend><div class="range">
           ${(["minimum", "maximum"] as const).map((field) => html`
-            <label>${this.t(field)}<input name=${field} type="number" min="0" max="100"
+            <label>${this.t(field)}<input name=${field} type="number" min="0" max="100" step="any"
               .value=${String(this.filters[field] ?? "")}
               @input=${(event: Event) => {
                 const form = (event.currentTarget as HTMLInputElement).form;
@@ -507,8 +564,9 @@ class DeviceBatteryPanel extends LitElement {
                 if (maximum instanceof HTMLInputElement) maximum.setCustomValidity("");
               }}></label>`)}
         </div></fieldset>
+        ${this.filterGroup("availability")}
         <details><summary>${this.t("moreFilters")}</summary>
-          <div class="facets">${FACETS.slice(2).map((facet) => this.filterGroup(facet))}</div>
+          <div class="facets">${FACETS.slice(3).map((facet) => this.filterGroup(facet))}</div>
         </details></div>
         <footer class="controls">
           <button class="link" type="button" @click=${(event: Event) => {
@@ -534,10 +592,13 @@ class DeviceBatteryPanel extends LitElement {
   }
 
   private async openDetails(item: Item): Promise<void> {
+    this.hideNameTip();
     this.selected = itemKey(item);
     this.configuring = false;
+    this.cardDraft = undefined;
     this.editing = undefined;
     this.saveFailed = false;
+    this.saved = undefined;
     await this.updateComplete;
     this.showDialog("details");
   }
@@ -548,6 +609,7 @@ class DeviceBatteryPanel extends LitElement {
     try {
       await this.hass?.callWS({ type: `${DOMAIN}/assign_source`, source_id: source.id, assignment });
       this.editing = undefined;
+      this.saved = this.t("saved");
     } catch {
       this.saveFailed = true;
     } finally {
@@ -575,15 +637,155 @@ class DeviceBatteryPanel extends LitElement {
     return html`<li><strong>${this.sourceName(source)}</strong>
       <small>${this.t(source.kind)}${source.origin ? ` · ${source.origin}` : ""}</small>
       ${source.kind === "percent" ? this.level(source.percent, source.status) : nothing} ${this.status(source.status)}
-      ${this.configuring && this.hass?.user?.is_admin && item.device_id ? this.iconButton(
-        "settings", `${this.t("configure")}: ${this.sourceName(source)}`, () => {
+      ${this.configuring && this.hass?.user?.is_admin && item.device_id ? html`<button type="button" class="link"
+        @click=${() => {
           this.editing = source;
           this.editorChoice = assignment !== null ? `existing:${assignment}`
             : item.unassigned.includes(source) ? "pending" : "automatic";
           void this.updateComplete.then(() =>
             this.renderRoot.querySelector<HTMLSelectElement>("#assignment-choice")?.focus());
-        },
-      ) : nothing}</li>`;
+        }}>${this.t("configure")}</button>` : nothing}</li>`;
+  }
+
+  private startCardSettings(item: Item): void {
+    const customized = this.preferences.customized[itemKey(item)];
+    const information = (item.information ?? []).map((row) => ({ ...row }));
+    this.informationOptions = undefined;
+    this.informationSearch = "";
+    this.cardDraft = {
+      inherit: !Array.isArray(customized),
+      fields: [...(Array.isArray(customized) ? customized : this.preferences.fields)],
+      information,
+      original: JSON.stringify(information.map(({ id, label }) => ({ id, label }))),
+    };
+    this.configuring = true;
+    this.saved = undefined;
+    this.saveFailed = false;
+    this.focusSettings();
+  }
+
+  private focusSettings(): void {
+    void this.updateComplete.then(() =>
+      this.renderRoot.querySelector<HTMLElement>("#details h2")?.focus());
+  }
+
+  private exitCardSettings(): void {
+    this.configuring = false;
+    this.cardDraft = undefined;
+    this.editing = undefined;
+    this.informationOptions = undefined;
+    this.saveFailed = false;
+    void this.updateComplete.then(() =>
+      this.renderRoot.querySelector<HTMLButtonElement>("#details[open] button")?.focus());
+  }
+
+  private async saveCardSettings(item: Item): Promise<void> {
+    const draft = this.cardDraft;
+    if (!draft || this.saving) return;
+    const user = this.hass?.user?.id;
+    const selected = this.selected;
+    this.saving = true;
+    this.saveFailed = false;
+    try {
+      const fields = draft.information.map(({ id, label }) => ({ id, label: label.trim() }));
+      if (JSON.stringify(fields) !== draft.original) {
+        if (!item.device_id || !this.hass?.user?.is_admin) throw new Error();
+        await this.hass.callWS({
+          type: `${DOMAIN}/save_information`, device_id: item.device_id, fields,
+          expected: JSON.parse(draft.original),
+        });
+      }
+      if (this.hass?.user?.id !== user || this.selected !== selected) return;
+      const customized = { ...this.preferences.customized };
+      if (draft.inherit) delete customized[itemKey(item)];
+      else customized[itemKey(item)] = draft.fields;
+      this.setPreferences({ customized });
+      this.exitCardSettings();
+      this.saved = this.t("saved");
+    } catch {
+      this.saveFailed = true;
+    } finally { this.saving = false; }
+  }
+
+  private async loadInformation(item: Item): Promise<void> {
+    const selected = this.selected;
+    const user = this.hass?.user?.id;
+    this.saveFailed = false;
+    try {
+      const options = await this.hass?.callWS<Information[]>({
+        type: `${DOMAIN}/information_options`, device_id: item.device_id,
+      });
+      if (this.configuring && this.selected === selected && this.hass?.user?.id === user && this.hass?.user?.is_admin) this.informationOptions = options;
+    } catch {
+      if (this.configuring && this.selected === selected && this.hass?.user?.id === user) this.saveFailed = true;
+    }
+  }
+
+  private fieldList(labels: Record<string, string>, fields: string[], update: (next: string[]) => void, disabled = false) {
+    return [...new Set([...fields, ...Object.keys(labels)])].filter((key) => key in labels)
+      .map((key) => {
+        const index = fields.indexOf(key);
+        return html`<div class="field-row"><label class="checkbox"><input type="checkbox"
+          ?disabled=${disabled} .checked=${index >= 0}
+          @change=${() => update(index < 0 ? [...fields, key] : fields.filter((field) => field !== key))}>
+          ${labels[key]}</label>${index > 0 && !disabled ? html`<button type="button"
+            aria-label=${this.t("moveEarlier") + " " + labels[key]} @click=${() => {
+              const next = [...fields];
+              [next[index - 1], next[index]] = [next[index], next[index - 1]];
+              update(next);
+            }}>↑</button>` : nothing}</div>`;
+      });
+  }
+
+  private infoValue(row: Information): string {
+    return row.value === "unknown" || row.value === "unavailable"
+      ? this.t(row.value) : [row.value, row.unit].filter(Boolean).join(" ");
+  }
+
+  private renderCardSettings(item: Item, draft: CardDraft) {
+    const update = (patch: Partial<CardDraft>) => this.cardDraft = { ...draft, ...patch };
+    const visible = new Map((item.information ?? []).map((row) => [row.id, row]));
+    const original = new Set((JSON.parse(draft.original) as Information[]).map((row) => row.id));
+    const information = draft.information.filter((row) =>
+      original.has(row.id) ? visible.has(row.id) : this.hass?.user?.is_admin);
+    const previewRows = information.map((row) => ({ ...(visible.get(row.id) ?? row), label: row.label }));
+    const labels = {
+      level: this.t("level"), status: this.t("status"), room: this.t("room"),
+      ...Object.fromEntries(previewRows.map((row) => [row.id, row.label || row.name])),
+    };
+    const query = this.informationSearch?.trim().toLocaleLowerCase(this.locale) ?? "";
+    return html`<h3>${this.t("customizeCard")}</h3>
+      <label class="checkbox"><input type="checkbox" .checked=${draft.inherit}
+        @change=${() => update({ inherit: !draft.inherit })}>${this.t("useDefaults")}</label>
+      ${this.fieldList(labels, draft.inherit ? this.preferences.fields : draft.fields,
+        (fields) => update({ fields }), draft.inherit)}
+      <h3>${this.t("additionalInfo")}</h3>
+      ${information.map((row) => html`<div class="field-row">
+        <label>${row.name} · ${this.infoValue(visible.get(row.id) ?? row)}${this.hass?.user?.is_admin ? html`
+          <input maxlength="60" aria-label=${this.t("customLabel") + " " + row.name}
+            .value=${row.label} @input=${(event: Event) => { row.label = (event.target as HTMLInputElement).value; this.requestUpdate(); }}>` : nothing}</label>
+        ${this.hass?.user?.is_admin ? html`<button type="button" @click=${() => update({
+          information: draft.information.filter((field) => field.id !== row.id),
+          fields: draft.fields.filter((key) => key !== row.id),
+        })}>${this.t("remove")}</button>` : nothing}
+      </div>`)}
+      ${this.hass?.user?.is_admin && item.device_id ? this.informationOptions ? html`
+        <label>${this.t("searchInfo")}<input type="search" .value=${this.informationSearch ?? ""}
+          @input=${(event: Event) => this.informationSearch = (event.target as HTMLInputElement).value}></label>
+        <div class="area-options">${this.informationOptions.filter((row) =>
+          !draft.information.some(({ id }) => id === row.id) &&
+          row.name.toLocaleLowerCase(this.locale).includes(query)).map((row) => html`
+            <button type="button" class="link" ?disabled=${draft.information.length >= 16} @click=${() => update({
+              information: [...draft.information, { ...row }],
+            })}>${row.name} · ${this.infoValue(row)}</button>`)}</div>`
+        : html`<button type="button" @click=${() => void this.loadInformation(item)}>${this.t("addInfo")}</button>` : nothing}
+      <h3>${this.t("preview")}</h3>
+      ${this.card({ ...item, information: previewRows },
+        draft.inherit ? this.preferences.fields : draft.fields, true)}
+      <details ?open=${!!item.unassigned.length}><summary>${this.t("batteryOrigin")}</summary>
+        <p>${this.t(item.unassigned.length ? "ambiguousReading" : "originHelp")}</p>
+        ${this.renderReadings(item)}
+      </details>`;
   }
 
   private renderDetails(item: Item | undefined) {
@@ -595,18 +797,20 @@ class DeviceBatteryPanel extends LitElement {
       (set) => set.assignment_id ? [set.assignment_id] : [],
     ) ?? [])];
     return html`<dialog id="details" aria-label=${item ? this.itemTitle(item) : this.t("details")}
-      @close=${() => { this.editing = undefined; this.configuring = false; }}>
-      ${this.dialogHeader(item ? this.itemTitle(item) : this.t("details"), html`
-        ${this.hass?.user?.is_admin && item?.device_id
-          ? this.iconButton("settings", this.t(this.configuring ? "back" : "configureDevice"), () => {
-            this.configuring = !this.configuring;
-            this.editing = undefined;
-          }) : nothing}
-      `)}
+      @cancel=${(event: Event) => {
+        if (this.saving || this.configuring) {
+          event.preventDefault();
+          if (!this.saving) this.exitCardSettings();
+        }
+      }} @close=${() => this.exitCardSettings()}>
+      ${this.dialogHeader(this.configuring ? this.t("configureDevice") : item ? this.itemTitle(item) : this.t("details"),
+        item && !this.configuring ? this.iconButton("settings", this.t("configureDevice"),
+          () => this.startCardSettings(item)) : this.configuring ? html`<button type="button"
+            aria-label=${this.t("back")} ?disabled=${this.saving} @click=${() => this.exitCardSettings()}>↩</button>` : nothing)}
       <div class="dialog-body">
       ${item ? html`
-        <p class="meta status">${icon("device")}
-          ${[this.area(item), item.manufacturer, item.model].filter(Boolean).join(" · ")}</p>
+        <p class="meta">${this.configuring ? html`<strong>${this.itemTitle(item)}</strong>` : nothing}
+          ${this.area(item)}</p>
         ${source && this.hass?.user?.is_admin && item.device_id ? html`
           <form id="source-editor" @submit=${(event: SubmitEvent) => {
             event.preventDefault();
@@ -630,17 +834,23 @@ class DeviceBatteryPanel extends LitElement {
               : nothing}
 
           </form>` : html`
-          ${this.configuring ? html`<h3>${this.t("configureDevice")}</h3>` : html`
+          ${this.configuring && this.cardDraft ? this.renderCardSettings(item, this.cardDraft) : html`
             <div class="detail-level">${this.level(item.level, item.status)} ${this.statusFor(item)}</div>
-            <p>${this.t(item.kind)} · ${this.t(item.availability)}</p>`}
-          ${this.configuring ? this.renderReadings(item) : html`<details>
-            <summary>${this.t("reading")}</summary>${this.renderReadings(item)}</details>`}
+            ${item.information?.map((row) => html`<p><strong>${row.label || row.name}</strong> ${this.infoValue(row)}</p>`)}
+            ${item.unassigned.length + item.sets.reduce((sum, set) => sum + set.sources.length, 0) > 1
+              ? html`<details><summary>${this.t("reading")}</summary>${this.renderReadings(item)}</details>` : nothing}
+          `}
         `}
       ` : nothing}
+      ${this.saved ? html`<p role="status">${this.saved}</p>` : nothing}
       ${this.saveFailed ? html`<p role="alert">${this.t("saveError")}</p>` : nothing}
       </div><footer class="controls">
         ${source && this.hass?.user?.is_admin && item?.device_id ? html`<button type="button" @click=${() => this.editing = undefined}>${this.t("back")}</button>
-          <button class="primary" form="source-editor" ?disabled=${this.saving}>${this.t("save")}</button>` : this.closeButton()}
+          <button class="primary" form="source-editor" ?disabled=${this.saving}>${this.t("save")}</button>` :
+          item && this.cardDraft ? html`<button type="button" ?disabled=${this.saving}
+            @click=${() => this.exitCardSettings()}>${this.t("cancel")}</button>
+            <button type="button" class="primary" ?disabled=${this.saving}
+              @click=${() => void this.saveCardSettings(item)}>${this.t("save")}</button>` : this.closeButton()}
       </footer>
     </dialog>`;
   }
@@ -662,10 +872,14 @@ class DeviceBatteryPanel extends LitElement {
   private renderPreferences() {
     return html`<dialog id="presentation" aria-label=${this.t("presentation")}>
       ${this.dialogHeader(this.t("presentation"))}
-      <div class="dialog-body">${(["grouped", "dense", "indicators"] as const).map((field) => html`<label class="checkbox">
+      <div class="dialog-body">${(["fullNames", "dense", "indicators"] as const).map((field) => html`<label class="checkbox">
         <input type="checkbox" .checked=${this.preferences[field]} @change=${(event: Event) =>
           this.setPreferences({ [field]: (event.target as HTMLInputElement).checked })}>
         ${this.t(field)}</label>`)}
+      <fieldset><legend>${this.t("cardFields")}</legend>
+        ${this.fieldList({ level: this.t("level"), status: this.t("status"), room: this.t("room") },
+          this.preferences.fields, (fields) => this.setPreferences({ fields }))}
+      </fieldset>
       <label>${this.t("cardsOrder")}<select
         @change=${(event: Event) => this.setPreferences({
           cards: (event.target as HTMLSelectElement).value as Column,
@@ -699,23 +913,98 @@ class DeviceBatteryPanel extends LitElement {
 
   private cell(item: Item, column: Column) {
     switch (column) {
-      case "device": return html`<th scope="row"><button class="link" aria-haspopup="dialog"
-        @click=${() => void this.openDetails(item)}>${icon("device")}${this.itemTitle(item)}</button></th>`;
+      case "device": return html`<th scope="row"><button class="link" data-name-tip=${this.area(item)} aria-haspopup="dialog"
+        @click=${() => void this.openDetails(item)}><span class="name" dir="auto">${this.itemTitle(item)}</span></button></th>`;
       case "room": return html`<td>${this.area(item)}</td>`;
       case "level": return html`<td>${this.level(item.level, item.status)}</td>`;
       case "status": return html`<td>${this.statusFor(item)}</td>`;
     }
   }
 
+  private changeFilter(facet: Facet, keys: string[], add: boolean): void {
+    const current = this.filters[facet] ?? [];
+    const next = add ? [...new Set([...current, ...keys])] : current.filter((key) => !keys.includes(key));
+    const filters = { ...this.filters };
+    if (next.length) filters[facet] = next;
+    else delete filters[facet];
+    this.filters = filters;
+    this.refreshQuery();
+  }
+
+  private groupLabel(key: string, item: Item): string {
+    if (this.preferences.grouping === "room") return this.area(item);
+    if (this.preferences.grouping === "status") return this.t(item.status);
+    if (key === "noLevel") return this.t("noLevel");
+    const lower = ({ "20": 0, "50": 20, "80": 50, "100": 80 }[key] ?? 0);
+    return this.t(lower ? "levelBandAbove" : "levelBand")
+      .replace("{low}", this.formatPercent(lower)).replace("{high}", this.formatPercent(Number(key)));
+  }
+
+  private card(item: Item, fields = this.preferences.customized[itemKey(item)] ?? this.preferences.fields, preview = false) {
+    const status = item.status;
+    const glyph = item.level != null ? "battery" : status === "normal" ? "binaryNormal"
+      : status === "critical" || status === "low" ? "binaryLow" : status;
+    const percent = item.level == null ? this.t(status) : this.formatPercent(item.level);
+    const body = html`${icon(glyph, item.level ?? undefined)}<span class="card-body">
+      <strong class="name" dir="auto">${this.itemTitle(item)}</strong>
+      ${fields.map((key) => {
+        if (key === "level") return html`<span>${percent} </span>`;
+        if (key === "status") return item.level == null && fields.includes("level") ? nothing : html`<small>${this.t(status)}</small>`;
+        if (key === "room") return this.preferences.grouping === "room" ? nothing : html`<small>${this.area(item)}</small>`;
+        const row = item.information?.find(({ id }) => key === id);
+        return row ? html`<small>${row.label || row.name} · ${this.infoValue(row)}</small>` : nothing;
+      })}
+      ${status !== "normal" && !fields.includes("status") && (item.level != null || !fields.includes("level"))
+        ? html`<small>${this.t(status)}</small>` : nothing}
+      ${item.availability === "partial" ? html`<small>${this.t("partial")}</small>` : nothing}
+      </span>`;
+    return preview ? html`<div class="card status" data-status=${status}>${body}</div>`
+      : html`<button class="card status" data-status=${status} data-name-tip=${this.area(item)}
+        aria-haspopup="dialog" @click=${() => void this.openDetails(item)}>${body}</button>`;
+  }
+
+  private hideNameTip(): void {
+    clearTimeout(this.tipTimer);
+    this.renderRoot.querySelector<HTMLElement>("#name-tip:popover-open")?.hidePopover();
+    this.tipTarget = undefined;
+  }
+
+  private showNameTip(event: Event): void {
+    const button = (event.target as HTMLElement).closest<HTMLElement>("[data-name-tip]");
+    if (!button || button === this.tipTarget ||
+        (event.type === "focusin" && !button.matches(":focus-visible")) ||
+        (event instanceof PointerEvent && event.pointerType !== "mouse")) return;
+    const name = button.querySelector<HTMLElement>(".name");
+    this.hideNameTip();
+    if (!name || name.scrollWidth <= name.clientWidth + 1) return;
+    const tip = this.renderRoot.querySelector<HTMLElement>("#name-tip");
+    if (!tip) return;
+    this.tipTarget = button;
+    tip.textContent = `${name.textContent} · ${button.dataset.nameTip}`;
+    tip.showPopover();
+    const rect = button.getBoundingClientRect();
+    tip.style.left = `${Math.max(8, Math.min(rect.left, innerWidth - tip.offsetWidth - 8))}px`;
+    tip.style.top = `${Math.max(8, rect.bottom + tip.offsetHeight > innerHeight - 8
+      ? rect.top - tip.offsetHeight : rect.bottom)}px`;
+  }
+
+  private leaveNameTip(): void {
+    clearTimeout(this.tipTimer);
+    this.tipTimer = setTimeout(() => {
+      if (!this.tipTarget?.matches(":hover,:focus-visible") &&
+          !this.renderRoot.querySelector("#name-tip:hover")) this.hideNameTip();
+    }, 140);
+  }
+
   protected override render() {
     const rtl = /^(ar|fa|he|ur|yi|ps|sd)(-|$)/i.test(this.locale);
     const items = this.snapshot?.items ?? [];
-    const rooms = new Map<string, { name: string; items: Item[] }>();
+    const rooms = new Map<string, Item[]>();
     for (const item of items) {
-      const key = this.preferences.grouped ? item.area?.id ?? "" : "";
+      const key = item.group ?? "";
       const group = rooms.get(key);
-      if (group) group.items.push(item);
-      else rooms.set(key, { name: this.area(item), items: [item] });
+      if (group) group.push(item);
+      else rooms.set(key, [item]);
     }
     const selected = items.find((item) => itemKey(item) === this.selected);
     const total = this.snapshot?.total ?? 0;
@@ -727,7 +1016,10 @@ class DeviceBatteryPanel extends LitElement {
     const summary = this.snapshot?.summary;
 
     return html`
-      <main lang=${this.locale} dir=${rtl ? "rtl" : "ltr"} class=${this.preferences.dense ? "dense" : ""}>
+      <main @pointerover=${this.showNameTip} @pointerout=${this.leaveNameTip}
+        @focusin=${this.showNameTip} @focusout=${this.leaveNameTip}
+        @keydown=${(event: KeyboardEvent) => { if (event.key === "Escape") this.hideNameTip(); }}
+        lang=${this.locale} dir=${rtl ? "rtl" : "ltr"} class=${[this.preferences.dense ? "dense" : "", this.preferences.fullNames ? "" : "compact"].join(" ")}>
         ${this.narrow ? html`<a href="/">${this.t("home")}</a>` : nothing}
         <header class="controls top">
           <h1>${this.t("title")}</h1>
@@ -742,35 +1034,52 @@ class DeviceBatteryPanel extends LitElement {
           ${(["cards", "table"] as const).map((view) => html`<button class="icon" type="button"
             aria-label=${this.t(view)} title=${this.t(view)} aria-pressed=${this.preferences.view === view}
             @click=${() => this.setPreferences({ view })}>${icon(view)}</button>`)}
+          ${this.preferences.view === "cards" ? html`<select aria-label=${this.t("groupCards")}
+            .value=${this.preferences.grouping} @change=${(event: Event) => this.setPreferences({
+              grouping: (event.target as HTMLSelectElement).value as Grouping,
+            })}>${GROUPINGS.map((grouping) => html`<option value=${grouping}>
+              ${this.t(grouping === "none" ? "noGrouping" : grouping)}</option>`)}</select>` : nothing}
           <button type="button" class="icon" aria-haspopup="dialog"
             aria-label=${active ? `${this.t("filters")} (${number.format(active)})` : this.t("filters")}
             title=${this.t("filters")} @click=${() => this.openFilters()}>
             ${icon("filters")}${active ? number.format(active) : nothing}</button>
           ${this.iconButton("settings", this.t("presentation"), () => this.showDialog("presentation"))}
-          ${active || this.searchDraft ? html`<button class="link" type="button"
+          ${active ? html`<button class="link" type="button"
             @click=${() => this.clearFilters()}>${this.t("clearFilters")}</button>` : nothing}
         </header>
         <div class="controls summary">
           <p role="status">${this.failed ? this.t("loadError") : !this.snapshot
             ? this.t("loading") : !this.snapshot.available ? this.t("offline")
             : total ? count : summary?.inventory ? this.t("empty") : this.t("noInventory")}</p>
-          ${this.preferences.indicators && summary ? html`
-            ${(["critical", "low"] as const).map((status) => summary.counts[status] ? html`
-              <span class="status" data-status=${status}>${icon(status)}
-                ${this.t(status === "low" ? "lowSets" : "criticalSets")} ${number.format(summary.counts[status])}</span>` : nothing)}
-            ${summary.counts.pending_attention ? html`<span class="status" data-status="low">${icon("low")}
-              ${this.t("pendingAttention")} ${number.format(summary.counts.pending_attention)}</span>` : nothing}
+          ${this.preferences.indicators && summary?.attention ? html`
+            <span>${this.t("allReadings")}</span>
+            ${(["critical", "low", "no_data"] as const).map((status) => {
+              const facet = status === "no_data" ? "availability" : "states";
+              const keys = status === "no_data" ? ["unknown", "unavailable"] : [status];
+              const pressed = keys.every((key) => this.filters[facet]?.includes(key));
+              return summary.attention?.[status] ? html`<button type="button"
+                aria-pressed=${pressed} @click=${() => this.changeFilter(facet, keys, !pressed)}>
+                ${this.t(status)} ${number.format(summary.attention[status])}</button>` : nothing;
+            })}
           ` : nothing}
         </div>
-        ${this.preferences.view === "cards" ? [...rooms.values()].map(({ name, items: group }) => html`
-          <section>${this.preferences.grouped ? html`<h2>${name}</h2>` : nothing}
-            <div class="grid">${group.map((item) => html`
-              <button class="card" aria-haspopup="dialog" @click=${() => void this.openDetails(item)}>
-                <strong>${icon("device")}${this.itemTitle(item)}</strong>
-                ${this.preferences.grouped ? nothing : html`<small>${this.area(item)}</small>`}
-                ${this.level(item.level, item.status)}
-                ${this.statusFor(item)}
-              </button>`)}</div></section>`) : items.length ? html`
+        <div class="controls">${FACETS.flatMap((facet) => (this.filters[facet] ?? []).map((value) =>
+          html`<button type="button" aria-label=${this.t("removeFilter") + " " + this.filterLabel(facet, value)}
+            @click=${() => this.changeFilter(facet, [value], false)}>${this.filterLabel(facet, value)} ×</button>`))}
+          ${this.filters.minimum != null || this.filters.maximum != null ? html`<button type="button"
+            aria-label=${this.t("removeFilter") + " " + this.t("range")} @click=${() => {
+              const filters = { ...this.filters };
+              delete filters.minimum;
+              delete filters.maximum;
+              this.filters = filters;
+              this.refreshQuery();
+            }}>${number.format(this.filters.minimum ?? 0)}–${number.format(this.filters.maximum ?? 100)} % ×</button>` : nothing}
+        </div>
+        ${this.preferences.view === "cards" ? this.preferences.grouping === "none" ? html`
+          <div class="grid">${items.map((item) => this.card(item))}</div>` : html`
+          <div class="areas">${[...rooms].map(([key, group]) => html`<section class="area">
+            <h2>${this.groupLabel(key, group[0])} ${number.format(summary?.groups?.[key] ?? group.length)}</h2>
+            <div class="grid">${group.map((item) => this.card(item))}</div></section>`)}</div>` : items.length ? html`
           <div class="table"><table>
             <thead><tr>${this.preferences.columns.map((column) => html`
               <th scope="col" aria-sort=${this.orderBy === column
@@ -788,6 +1097,7 @@ class DeviceBatteryPanel extends LitElement {
             <button ?disabled=${this.offset === 0} @click=${() => this.go(-LIMIT)}>${this.t("previous")}</button>
             <button ?disabled=${this.snapshot?.next_offset == null} @click=${() => this.go(LIMIT)}>${this.t("next")}</button>
           </nav>` : nothing}
+        <div id="name-tip" popover="manual" aria-hidden="true"></div>
         ${this.renderFilters()}${this.renderPreferences()}${this.renderDetails(selected)}
       </main>`;
   }

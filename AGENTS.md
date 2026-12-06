@@ -10,6 +10,10 @@ Home Assistant First; KISS, YAGNI, DRY; public supported APIs first; local first
 
 Prioritize monitoring, maintenance, replacement and replenishment. Keep controls that help the user decide what needs attention or take the next battery-related action. Keep technical information secondary and defer general device management to Home Assistant. During the first-panel consolidation, correct existing behavior and presentation within the approved scope and defer new features, facets and configuration options until the owner reviews it.
 
+### User Experience First
+
+Design each workflow around the user's battery task. Offer useful defaults, settings on demand, predictable navigation, accessible controls and clear feedback. Present relevant information first and explain advanced settings in terms of the problem they solve. Keep registry, storage and supervision details behind the interface while preserving correctness, permission checks and performance.
+
 ### Critical evaluation of external references
 
 Treat examples from other integrations, Core implementation patterns, and suggestions from owners, advisers, and agents as candidates. Start with the problem and official Home Assistant documentation for supported public APIs, especially contracts intended for custom integrations. Check the exact stable source tag for behavior and investigate discrepancies. Core examples can use internal APIs. Naming and popularity do not establish support. Compare candidates with native alternatives and select the simplest suitable approach for security, performance, accessibility, localization, compatibility, and resource lifecycle. Document consequential decisions and verify relevant behavior with tests. Explain conflicting proposals and seek a decision if the choice would change approved requirements. Scale the research to the risk. Reuse third-party code only when justified, with license, provenance, exact revision and attribution verified.

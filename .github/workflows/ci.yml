@@ -64,7 +64,7 @@ jobs:
           cmp frontend/dist/panel-licenses.md custom_components/device_battery_manager/www/panel-licenses.md
           wc -c frontend/dist/panel.js
           gzip -nc frontend/dist/panel.js | wc -c
-          test "$(wc -c < frontend/dist/panel.js)" -le 45000
+          test "$(wc -c < frontend/dist/panel.js)" -le 60000
           package="$RUNNER_TEMP/device-battery-manager.zip"
           git ls-files -z -- custom_components/device_battery_manager |
             xargs -0 zip -q "$package" LICENSE

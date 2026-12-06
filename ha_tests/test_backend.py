@@ -461,6 +461,16 @@ async def test_inventory_query_precedes_pagination_and_excludes_hidden_sources(
     page = (await client.receive_json())["result"]
     assert [item["name"] for item in page["items"]] == ["Zulu"]
 
+    await client.send_json({
+        "id": 9, **command, "group_by": "level", "limit": 1, "summary": True,
+        "filters": {"maximum": 80.5},
+    })
+    page = (await client.receive_json())["result"]
+    assert [item["name"] for item in page["items"]] == ["Zulu"]
+    assert page["items"][0]["group"] == "20"
+    assert page["summary"]["groups"] == {"20": 1, "80": 2}
+    assert page["summary"]["attention"] == {"critical": 1, "low": 0, "no_data": 0}
+
     await client.send_json(
         {"id": 8, "type": f"{DOMAIN}/subscribe_inventory", "limit": 1, "low_only": True}
     )

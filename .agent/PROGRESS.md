@@ -94,3 +94,10 @@ The functional gear is gated on admin and a registry device ID. The manager reje
 The owner approved the compact layout and per-card customization direction and requested a grouping selector before granting final implementation approval. The prototype retains area as the default, shows the area by default in other modes, and sorts status groups with critical and low first. Percentage bands use inclusive upper bounds at 20, 50, 80 and 100. Readings without a known percentage have their own group. This categorization is presentation-only and partial availability does not change severity.
 
 Chromium checks covered independent search and filters, all four modes, decimal boundaries, the 90% low case, migrating the previous browser preference, reload persistence, mobile reflow and table access. Personalization checks covered a custom label, adding an entity while hidden, showing it later, field reordering, saved removal, cancellation, inheritance and persistence. The entity selection and its unsaved label and visibility survive further searches within the picker. No functional code or build budget changes.
+
+
+## Approved design implementation
+
+The owner authorized functional implementation of the approved prototype and the usability refinements, followed by a 60,000-byte raw frontend budget. The measurable production build remains gated by strict TypeScript, artifact parity and package tests. Local prevalidation used only the locked frontend dependencies in the isolated Codex workspace and synthetic browser messages. No local or cloud Home Assistant execution was performed.
+
+The inventory query now groups before slicing, exposes separate authorized attention totals, and preserves independent search and multi-facet filters. Personal card settings retain stable IDs in browser storage, while shared informational associations are written to a separate versioned HA Store under administrator and entity-read checks. Source-assignment storage and battery evaluation semantics are retained.
