@@ -14,6 +14,7 @@ services:
       - isolated
 networks:
   isolated:
-    internal: true
+    driver: bridge
+    internal: false
 volumes:
   ha_test_config:

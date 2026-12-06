@@ -27,8 +27,9 @@ Use the transfer inventory in Development for all four known temporary files and
 
 - Automated Ubuntu/WSL2 validation and repository-only documentation cold
   start are complete for a7628da. See [STATUS](../docs/STATUS.md).
-- Next priority: owner functional acceptance and real E2E in the isolated
-  Home Assistant lab, under separate authorization.
+- Next: owner verifies the LAB-001 Compose correction with the existing
+  named volume and image. Then resume functional acceptance and real E2E
+  in the isolated Home Assistant lab under separate authorization.
 - Preserve actual interrupted-execution recovery, final continuity transfer,
   risk-based coverage and TypeScript coverage, compatibility floors and
   constraints, remaining translations and secure unattended automation

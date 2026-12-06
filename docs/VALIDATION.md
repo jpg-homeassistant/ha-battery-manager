@@ -1,6 +1,6 @@
 # Isolated Home Assistant validation
 
-Use a separate clone at the commit under test and a dedicated Docker Engine or disposable VM. Obtain explicit authorization before running commands, downloading images, starting or stopping containers, or creating test users. Docker Engine and the Compose v2 plugin, Git, an available loopback port, and a browser are prerequisites. Confirm the Docker context points at the authorized isolated engine. The procedure assumes a Bash-compatible shell. The Compose file uses Home Assistant Container 2026.12.0 with a fresh project volume, a read-only test configuration and integration source, an internal network and port 18123 on IPv4 loopback. It does not mount host devices, a Docker socket, or any production directories. Image pulling uses the Docker host's network. Budget 5 GB of disk and 2 GB of RAM for Home Assistant, plus browser and host overhead. Compose caps the container at 2 CPUs and 2 GB. These estimates are not measurements.
+Use a separate clone at the commit under test and a dedicated Docker Engine or disposable VM. Obtain explicit authorization before running commands, downloading images, starting or stopping containers, or creating test users. Docker Engine and Docker Compose, Git, an available loopback port, and a browser are prerequisites. Confirm the Docker context points at the authorized isolated engine. The procedure assumes a Bash-compatible shell. The Compose file uses Home Assistant Container 2026.12.0 with a dedicated named project volume, a read-only test configuration and integration source, a dedicated non-internal bridge and port 18123 on IPv4 loopback. It does not mount host devices, a Docker socket, or any production directories. The lab is separate from production through its checkout, configuration, project volume and loopback ingress. The bridge permits outbound networking, including access to the Internet or LAN where host policy allows it. Image pulling uses the Docker host's network. Budget 5 GB of disk and 2 GB of RAM for Home Assistant, plus browser and host overhead. Compose caps the container at 2 CPUs and 2 GB. These estimates are not measurements.
 
 From the isolated clone root, after authorization:
 
@@ -41,6 +41,56 @@ docker compose -f environments/testing/compose.yaml down
 ```
 
 `down` retains `battery-manager-test_ha_test_config` with demo accounts and local assignments. Reuse it for recovery by starting the same project again. Delete only the named test volume under separate destructive authorization. The image remains in the engine cache and may be shared. Return the command results and sanitized visual evidence without credentials, tokens or unrelated records.
+
+## Laboratory startup findings
+
+- **LAB-001 — Loopback port unpublished.** On clean
+  `176064d7cc831c825df70233986b3cabc4c0a3fe`, the owner used Windows,
+  Rancher Desktop, Docker context `default` and Compose v5.7.0. The local
+  Home Assistant Container 2026.12.0 image was Linux amd64, digest
+  `sha256:c9919da0a62f34530d1c640e15c4ec145e86360e22c30d6c55fb59304824f6b6`.
+  Rendered Compose configuration had the correct mounts, volume, limits
+  and `127.0.0.1:18123` binding. `up -d --pull never` created the lab and
+  Core detected the custom integration, but `ps` showed only `8123/tcp`,
+  inspect reported `{"8123/tcp":null}`, and `Test-NetConnection` failed.
+  The internal-only network prevented publication in this environment.
+  The owner approved a dedicated non-internal bridge with outbound access.
+  The Compose correction awaits owner verification. [Moby discussion](https://github.com/moby/moby/discussions/53256)
+- **LAB-002 — Demo tracker warning.** Core warned that the legacy
+  `demo.device_tracker` platform will be removed in 2027.5. Track for a
+  later review of the lab fixtures. Demo entities are unchanged.
+- **LAB-003 — Swap-limit warning.** The host kernel reported missing
+  swap-limit support. Informational for this lab run. No host changes
+  were made or are needed for LAB-001.
+
+### Recreate only the existing lab project
+
+Use the corrected SHA in the independent checkout, with the same Docker
+context, Compose project and lab port as before. Stop if the project or
+named volume differs from the original lab. In PowerShell, from the lab
+checkout root:
+
+```powershell
+docker context show
+docker compose -f environments/testing/compose.yaml config
+docker volume inspect battery-manager-test_ha_test_config
+docker image inspect ghcr.io/home-assistant/home-assistant:2026.12.0 --format '{{.Os}}/{{.Architecture}} {{json .RepoDigests}}'
+docker compose -f environments/testing/compose.yaml down
+docker compose -f environments/testing/compose.yaml up -d --pull never
+docker compose -f environments/testing/compose.yaml ps
+$id = docker compose -f environments/testing/compose.yaml ps -q homeassistant
+docker inspect $id --format '{{json .NetworkSettings.Ports}}'
+Test-NetConnection 127.0.0.1 -Port 18123
+```
+
+Check each command before continuing. `down` without `-v` or `--rmi`
+removes the lab container and its project network while preserving the
+named volume and cached image. `--pull never` reuses that image. No
+prune or explicit volume removal is needed. With a custom `HA_TEST_PORT`,
+check the rendered port and use it in the connection test. Confirmation
+requires a loopback-only host binding in inspect, a successful TCP check,
+the Home Assistant page opening at that port, and the existing lab
+configuration still present. Then resume owner-led acceptance.
 
 ## Automated evidence and known Core warnings
 

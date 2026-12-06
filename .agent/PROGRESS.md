@@ -226,3 +226,9 @@ leads with WSL2 alone on Windows for full automation. Next priority is
 owner-led isolated laboratory acceptance; interrupted-run recovery and
 final continuity transfer are still open. Documentation-only follow-up;
 no suites, installations, builds, CI or push.
+
+- Owner lab run at 176064d found LAB-001: Core started on Rancher
+  Desktop, but the internal-only bridge left the loopback port unpublished.
+  Owner approved a dedicated non-internal bridge. The local correction
+  has static review only; the owner must verify it using the same volume
+  and image. LAB-002 and LAB-003 are recorded in VALIDATION.

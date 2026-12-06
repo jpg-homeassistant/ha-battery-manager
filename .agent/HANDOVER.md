@@ -32,8 +32,10 @@ does not extend to later documentation or code commits.
 
 ## Next safe action
 
-Resume owner-led acceptance in the isolated Home Assistant lab using the
-[validation notes](../docs/VALIDATION.md) and [roadmap](../docs/ROADMAP.md).
-Identify the exact candidate and lab versions. No lab test, installation,
-promotion or publication is authorized by this handover. See [PLAN](PLAN.md)
-for additional pending gates.
+After publication of the exact reviewed SHA, the owner should recreate
+the lab container and network using the
+[LAB-001 recovery procedure](../docs/VALIDATION.md#recreate-only-the-existing-lab-project).
+Preserve the named volume and cached image. Confirm the loopback binding,
+TCP connection and existing configuration before resuming functional
+acceptance. LAB-002 and LAB-003 are recorded separately. No lab test,
+installation, promotion or publication is authorized by this handover.
