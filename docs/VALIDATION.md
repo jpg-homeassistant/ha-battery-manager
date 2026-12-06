@@ -117,3 +117,24 @@ Earlier audit of 98a9c7d used a different ID namespace: H-01 real lab, H-02 fron
 Independent follow-up must verify each correction, repeat cold repo+branch recovery, and distinguish documented readiness from actual interrupted-work recovery, hotfix execution and final tree without .agent. No new execution evidence is claimed by this documentation change.
 
 P0 documentary continuity and context-free repository recovery are closed per owner review at the a21f68a checkpoint. Actual interruption recovery and final continuity transfer remain pending. The tooling candidate has not been run by the agent. Follow [Validation tooling](VALIDATION_TOOLING.md) for controlled validation.
+
+## Repository-only documentation cold start at a7628da
+
+The owner began a fresh conversation outside the project context and
+provided only the repository URL, branch and goal of preparing Windows
+for development and all tests using the repository documentation.
+The agent correctly found the project, branch and a7628da SHA, required
+versions, the native Windows fcntl limitation, WSL2 for full suites,
+platform separation, official scripts, Chromium host dependencies,
+report interpretation and negative control, lab boundaries, and safety
+and authorization constraints. It distinguished historical evidence
+from validation of the candidate that had not yet been recorded.
+
+The review passed with a minor observation. The first recommendation
+included native Windows and WSL2 setups. When asked to minimize duplicate
+installations, the agent recommended WSL2 as the single complete
+development environment, Windows as host, separate Python virtual
+environments inside Linux, checking existing tools first, and deferring
+container tooling until real laboratory work. The guide now leads with
+that path. The exercise did not execute a fresh installation or recover
+an interrupted run. It does not establish lab E2E or product acceptance.

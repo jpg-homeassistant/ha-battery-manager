@@ -10,6 +10,7 @@ The authoritative current implementation/evidence is [Status](STATUS.md); the br
 6. **Further first-stable features, each separately authorized:** manual registered/standalone battery inclusion, explicit entity/attribute mappings, configurable native notification policy, integrated quality/security/compatibility verification. Deferred stock/shopping/predictions remain excluded.
 7. **Promotion/release/experimental production are distinct owner decisions.** Initial merge requires real HA evidence, branch rules/CI, knowledge transfer and no `.agent/` in final tree. Do not activate compatibility schedules, change minimum versions or release automatically. Production requires exact HA/SHA, backup/rollback and separate express authorization.
 
-The former documentation audit found the prior snapshot documentarily suitable; it does not substitute for independent cold recovery of the latest candidate.
-
-Run the owner-controlled validation candidate before resuming product development. P0 documentary cold recovery is closed; interrupted execution and final transfer remain separately tracked.
+The owner completed consolidated automated validation and a repository-only
+documentation cold start at `a7628da`. Resume with isolated laboratory
+acceptance. Actual interrupted-execution recovery and permanent continuity
+transfer remain open. See [Status](STATUS.md) for the evidence boundaries.

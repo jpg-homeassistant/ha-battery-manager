@@ -2,10 +2,23 @@
 
 ## Choose a platform
 
+**On Windows, Ubuntu on WSL2 is sufficient and preferred when you want one
+environment for all automated suites.** Use Windows as the host and reuse
+working Linux Git, Python, Node.js and dependencies before installing
+anything. Native Windows setup is optional for partial or complementary
+checks. There is no need to duplicate the Linux tools in Windows or install
+a container engine for this workflow.
+
+Keep day-to-day development, the independent checkout used to record
+validation evidence, and the isolated real Home Assistant laboratory
+separate. In the Linux validation checkout, keep `.venv` and `.venv-ha`
+separate while reusing compatible installations across candidates.
+Reserve laboratory infrastructure for separately authorized real tests.
+
 | Platform | Recommended scope | Evidence |
 | --- | --- | --- |
-| Native Linux | All checks, including Core fixtures and combined coverage | Reference platform; consolidated candidate validation is pending |
-| Ubuntu on WSL2 | Same Linux workflow in an independent Linux checkout | Owner ran setup and validation at f1f68e4. Browser recovery and self-test passed; full failed static checks |
+| Native Linux | All checks, including Core fixtures and combined coverage | Reference platform; owner completed full validation on Ubuntu/WSL2 |
+| Ubuntu on WSL2 | Same Linux workflow in an independent Linux checkout | Owner verified setup reuse, self-test and full at a7628da; see [STATUS](STATUS.md#first-successful-full-ubuntuwsl2-validation) |
 | Native Windows | Independent Python, frontend, packaging and browser checks | Owner verified 44 independent cases, Vite build, four browser fixtures and the self-test on the prior SHA; packaging did not run |
 | macOS | Independent Python and frontend commands; Core is exploratory | Prior CI covered independent Python; complete native Core validation is unverified |
 

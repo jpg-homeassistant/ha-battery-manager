@@ -1,11 +1,11 @@
-# Active handover — Ubuntu/WSL2 validation
+# Active handover — isolated laboratory acceptance
 
-Published evidence checkpoint: `d780447e9898068d6857766859b903ecc678be65`.
-The owner verified setup reuse and self-test on the existing Ubuntu/WSL2
-installation. Full ran 76 successful cases but failed the lint and typing
-steps. See [STATUS](../docs/STATUS.md#owner-validation-of-d780447).
-The follow-up addresses TOOL-007 through TOOL-011. Recheck live local and
-remote state before describing publication or taking action.
+Published evidence checkpoint: `a7628dac1dbab796b0cbe2686605b9f25eb6da2e`.
+The owner verified setup reuse, self-test and full on Ubuntu/WSL2. The
+repository-only documentation cold start passed with a minor platform
+recommendation observation. See [STATUS](../docs/STATUS.md) and
+[Validation](../docs/VALIDATION.md#repository-only-documentation-cold-start-at-a7628da).
+Use the live Git comparison below for publication state.
 
 ## Recover current state
 
@@ -32,11 +32,8 @@ does not extend to later documentation or code commits.
 
 ## Next safe action
 
-After specific publication approval, the owner should fetch and select the
-exact reviewed SHA in the existing Linux checkout. Preserve its environments,
-then run `setup-all`, `self-test` and `full` as described in
-[Validation tooling](../docs/VALIDATION_TOOLING.md). Collect `summary.md`
-first; inspect `errors.md` and `coverage-summary.json` as indicated.
-See [STATUS](../docs/STATUS.md) for historical Windows evidence and [PLAN](PLAN.md)
-for remaining gates. No manual CI, tests, installation, product changes or
-publication is authorized by this handover.
+Resume owner-led acceptance in the isolated Home Assistant lab using the
+[validation notes](../docs/VALIDATION.md) and [roadmap](../docs/ROADMAP.md).
+Identify the exact candidate and lab versions. No lab test, installation,
+promotion or publication is authorized by this handover. See [PLAN](PLAN.md)
+for additional pending gates.

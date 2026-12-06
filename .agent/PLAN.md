@@ -23,28 +23,15 @@ Maintain `.agent/` **during** each authorized execution, at meaningful decisions
 
 Use the transfer inventory in Development for all four known temporary files and any later additions. Preserve permanent decisions and evidence, not transcripts or obsolete prototype markup. Independent follow-up must check H-01–H-11 in Validation. Actual removal and final-tree review remain separately authorized pre-promotion work.
 
-## Tooling consolidation and remaining gates
+## Remaining validation gates
 
-- Completed implementation and static review of platform/runtime preflight,
-  step dependencies, bounded diagnostics, regressions and the WSL2 guide.
-  The authorized publication of aa29fba is recorded in [PROGRESS](PROGRESS.md).
-- Next: owner-run `setup-all`, `self-test` and `full` on the exact reviewed
-  SHA in a clean Ubuntu/WSL2 checkout. Review Ruff, Mypy, Core, packaging,
-  synthetic fixtures and the first combined coverage baseline.
-- Recheck publication state using [HANDOVER](HANDOVER.md). Obtain separate
-  explicit approval for each future commit and destination before any push.
-- Pending separate work: real laboratory E2E, actual interrupted-execution
-  recovery, final continuity transfer and review of the minimum Python,
-  exact Core constraints and declared Home Assistant minimum even outside
-  the rolling window. See [Compatibility](../docs/COMPATIBILITY.md).
-  No matrix expansion or new coverage gate is approved.
-
-## Final tooling consolidation from f1f68e4
-
-- Retain the owner's WSL2 recovery, self-test and partial full-run evidence.
-- Address TOOL-001 through TOOL-006 and DOC-001 in one local candidate.
-- After publication approval, verify setup reuse in the existing checkout,
-  then run self-test and full. Do not reinstall system libraries or Chromium
-  unless the probes report them missing.
-- Separately review cold guide recovery, actual interruption recovery, lab
-  E2E, coverage gaps, compatibility and final continuity transfer.
+- Automated Ubuntu/WSL2 validation and repository-only documentation cold
+  start are complete for a7628da. See [STATUS](../docs/STATUS.md).
+- Next priority: owner functional acceptance and real E2E in the isolated
+  Home Assistant lab, under separate authorization.
+- Preserve actual interrupted-execution recovery, final continuity transfer,
+  risk-based coverage and TypeScript coverage, compatibility floors and
+  constraints, remaining translations and secure unattended automation
+  authorization as separate work.
+- Recheck publication state using [HANDOVER](HANDOVER.md). Obtain explicit
+  approval for each future commit and destination before any push.

@@ -113,3 +113,20 @@ tooling previously measured 541/817 lines and 188/334 branches.
 `websocket.py` remain below the informative module objective. Risk-based
 coverage review and TypeScript source coverage remain pending. No new gate
 or product test expansion was introduced.
+
+## Ubuntu/WSL2 coverage at a7628da
+
+Owner run `3bd7df5cb6a44929b775db5d2cb15c20` passed on clean
+`a7628dac1dbab796b0cbe2686605b9f25eb6da2e`.
+
+| Scope | Lines | Branches |
+| --- | ---: | ---: |
+| Integration | 866/945 | 264/332 |
+| Development tooling | 658/962 | 232/392 |
+| ConfigFlow | 11/11 | 2/2 |
+
+`__init__.py`, `actions.py`, `battery_catalog.py`, `manager.py` and
+`websocket.py` are below the existing informative module objective.
+Manager and WebSocket account for 58 of 79 uncovered integration lines.
+Risk-based coverage review and TypeScript source coverage remain pending.
+No new coverage gate applies.

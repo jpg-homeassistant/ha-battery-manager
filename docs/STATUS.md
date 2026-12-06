@@ -17,9 +17,14 @@
 | Compatibility | Matrix/workflows prepared but not activated; exact Core 2026.10.4 fixture still pending; declared minimum 2026.12.0 unchanged; technical floor not independently established |
 | Initial merge, Marketplace, release, production | Not authorized; real HA and owner gates remain |
 
-**Current priority:** validate the consolidated tooling on Ubuntu/WSL2. Documentary cold recovery is closed; interrupted execution and final transfer remain pending. A generic "resume repo X, branch Y" request does **not** authorize implementation or promotion. Next seek owner lab acceptance for the latest candidate, then separately resolve the unattended authorization design and complete all supported locales **before** the intended prolonged functional-development pause. See [Roadmap](ROADMAP.md), [Testing](TESTING.md), [Validation](VALIDATION.md) and [Traceability](TRACEABILITY.md).
+**Current priority:** resume owner-led functional acceptance in the isolated
+Home Assistant laboratory. The owner completed automated Ubuntu/WSL2
+validation and a repository-only documentation cold start at `a7628da`;
+see the evidence below. Real E2E, interrupted-execution recovery and final
+continuity transfer remain open. No promotion or lab execution by an agent
+is authorized by this status. See [Roadmap](ROADMAP.md) and [Validation](VALIDATION.md).
 
-**Evidence and limitations:** Codex reported 40 quality tests per platform, 12 Core in-memory tests, strict frontend compilation and synthetic Chromium scenarios. The seven GitHub jobs were checked separately, but the latest functionality was **not** independently exercised in real Home Assistant. The previous [focused documentation audit](VALIDATION.md#independent-documentation-audit--2026-12-06) found the former document set suitable; it does not certify the newer code or this continuity correction. Permanent knowledge transfer, a fresh cold-resume test and the final post-`.agent/` tree review remain pending. No new dependencies, protected-branch changes, maintenance schedules or production changes are authorized by this status page.
+**Evidence and limitations:** Codex reported 40 quality tests per platform, 12 Core in-memory tests, strict frontend compilation and synthetic Chromium scenarios. The seven GitHub jobs were checked separately, but the latest functionality was **not** independently exercised in real Home Assistant. The previous [focused documentation audit](VALIDATION.md#independent-documentation-audit--2026-12-06) found the former document set suitable; it does not certify the newer code or this continuity correction. Permanent knowledge transfer, actual interrupted-execution recovery and the final post-`.agent/` tree review remain pending. No new dependencies, protected-branch changes, maintenance schedules or production changes are authorized by this status page.
 
 **Quality deliverable:** `quality_scale.yaml` now exists in the integration.
 The historical P0 review predated that file; documentary closure was
@@ -73,11 +78,7 @@ Input fingerprint for all three runs:
   no cause has been established for the difference from 19,720 historically.
   See [coverage baseline](TESTING.md#first-ubuntu-wsl2-coverage-baseline).
 
-The new candidate is statically reviewed only. Recheck live publication
-state with Git. Pending work includes owner validation and preparation reuse,
-cold-context guide review, actual interruption recovery, isolated lab E2E,
-coverage gaps, compatibility floors and constraints, permanent continuity
-transfer and owner functional acceptance.
+This section records historical evidence. See the later Ubuntu/WSL2 runs below.
 
 ## Owner validation of d780447
 
@@ -102,7 +103,35 @@ demonstrates idempotence in that existing environment.
 Common input fingerprint:
 `a734747e34fb49e13bae6a334f6907660d708427c7ba819d98bad7e0a696cc23`.
 See [measured coverage](TESTING.md#ubuntu-wsl2-coverage-at-d780447).
-These results apply to the historical SHA. The follow-up candidate needs
-owner validation. Cold-context documentation review, interrupted-execution
-recovery, isolated E2E, acceptance, coverage and compatibility review, and
-final continuity transfer remain pending.
+These results apply to the historical SHA. See the later successful full
+run and documentation cold-start evidence below.
+
+
+## First successful full Ubuntu/WSL2 validation
+
+Owner evidence for clean `a7628dac1dbab796b0cbe2686605b9f25eb6da2e`:
+Ubuntu 26.04.1 LTS x86_64 on WSL2, Python 3.14.4, Node.js 24.22.3,
+npm 11.19.1, and Home Assistant Core and fixture 2026.12.0.
+
+- `setup-all` returned 0. Both virtual environments, the locked npm
+  installation and existing Chromium were reused. Chromium startup was
+  verified and the complete-readiness message was printed. No reinstalls
+  were observed.
+- `self-test` run `8bc8e8c876814dfe9e1824930f88e7de`, 2026-12-06
+  20:46:05.807413 UTC, passed in 2.28 s. Serialization and the negative
+  control passed, with three browser cases passing and one expected
+  failure. There were no unexpected failures.
+- `full` run `3bd7df5cb6a44929b775db5d2cb15c20`, 2026-12-06
+  20:46:49.351150 UTC, passed in 17.29 s. All 11 steps passed: doctor,
+  lint, typing, core-doctor, core-typing, coverage-python, coverage-core,
+  coverage-report, build, package and synthetic. All 77 cases passed,
+  with zero failures, errors, skips or expected failures.
+
+Both reports share input fingerprint
+`a4663ba44e09160dd75c47901c283bc6436544cae5a5d5850a5f98189b43eaa8`.
+See [coverage](TESTING.md#ubuntu-wsl2-coverage-at-a7628da).
+This closes the consolidated automated validation phase for the tested
+SHA. It does not establish real laboratory E2E or functional acceptance.
+
+The owner also completed the [documentation cold-start review](VALIDATION.md#repository-only-documentation-cold-start-at-a7628da)
+with a minor observation about the initial platform recommendation.

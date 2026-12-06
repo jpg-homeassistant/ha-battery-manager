@@ -217,3 +217,12 @@ existing Ubuntu/WSL2 installation and a passed self-test. Full passed
 Run IDs, fingerprint and coverage are in STATUS and TESTING. The follow-up
 addresses TOOL-007 through TOOL-011; local Ruff is authorized for this
 increment. No suites, builds, installations, CI or push are permitted.
+
+Owner checkpoint a7628da: setup-all reused existing tooling, self-test
+passed and full passed all 11 steps and 77 cases. Run IDs and fingerprint
+are recorded in STATUS and measured coverage in TESTING. The repository-only
+cold start passed with a minor platform-path observation; the guide now
+leads with WSL2 alone on Windows for full automation. Next priority is
+owner-led isolated laboratory acceptance; interrupted-run recovery and
+final continuity transfer are still open. Documentation-only follow-up;
+no suites, installations, builds, CI or push.
