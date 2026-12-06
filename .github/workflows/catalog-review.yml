@@ -1,0 +1,29 @@
+name: Battery catalog candidate
+on:
+  workflow_dispatch:
+# Add an approved weekly schedule after activation on the default branch.
+permissions:
+  contents: read
+concurrency:
+  group: battery-catalog-candidate
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version-file: .python-version
+      - name: Validate upstream data
+        run: python -m scripts.catalog_update --output candidate
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: battery-catalog-candidate
+          path: candidate/
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,7 +1,9 @@
 """Observe native Home Assistant battery sources for one config entry."""
 
+import logging
 from asyncio import Handle, Lock
 from collections.abc import Callable
+from functools import lru_cache, partial
 from typing import TypedDict
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
@@ -15,8 +17,17 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.storage import Store
 
+from .battery_catalog import Catalog, Match, Parts, load_catalog, lookup, unknown_parts
 from .const import DOMAIN, SIGNAL_INVENTORY_CHANGED
-from .discovery import Inventory, Reading, Source, SourceKind, group_readings, read_source
+from .discovery import (
+    BatterySet,
+    Inventory,
+    Reading,
+    Source,
+    SourceKind,
+    group_readings,
+    read_source,
+)
 
 
 class InformationField(TypedDict):
@@ -26,6 +37,16 @@ class InformationField(TypedDict):
     label: str
 
 
+class PartsChange(TypedDict):
+    """Compare-and-set update to one physical set."""
+
+    id: str | None
+    manual: Parts
+    expected: Parts
+    sources: list[str]
+
+
+_LOGGER = logging.getLogger(__name__)
 BATTERY_CLASSES = {
     "sensor": SensorDeviceClass.BATTERY,
     "binary_sensor": BinarySensorDeviceClass.BATTERY,
@@ -68,6 +89,12 @@ class BatteryManager:
         )
         self._information_ids: set[str] = set()
         self._information_unsubscribe: Callable[[], None] | None = None
+        self._catalog: Catalog = {}
+        self._catalog_match = lru_cache(maxsize=1024)(partial(lookup, self._catalog))
+        self._parts: dict[str, dict[str, Parts]] = {}
+        self._parts_store: Store[dict[str, dict[str, Parts]]] = Store(
+            hass, 1, f"{DOMAIN}.battery_parts", atomic_writes=True
+        )
         self._settings_lock = Lock()
         self._accept_updates = True
 
@@ -87,6 +114,79 @@ class BatteryManager:
         """Load the user-provided physical set assignments."""
         self._assignments = await self._store.async_load() or {}
         self._information = await self._information_store.async_load() or {}
+        self._parts = await self._parts_store.async_load() or {}
+        try:
+            catalog = await self.hass.async_add_executor_job(load_catalog)
+            self._catalog_match = lru_cache(maxsize=1024)(partial(lookup, catalog))
+        except (OSError, ValueError, RecursionError) as err:
+            _LOGGER.warning("Automatic battery catalog unavailable: %s", err)
+
+    def battery_sets(self, device_ids: set[str]) -> Inventory:
+        """Resolve physical identity using all sources, limited to requested devices."""
+        return group_readings(
+            (
+                reading
+                for reading in self._readings.values()
+                if reading.source.device_id in device_ids
+            ),
+            self._assignments,
+        )
+
+    def manual_parts(self, device_id: str, assignment: str | None) -> Parts:
+        """Read a set override without substituting catalog values."""
+        return self._parts.get(device_id, {}).get(assignment or "", unknown_parts())
+
+    def automatic_parts(self, device_id: str) -> Match:
+        """Resolve the current device metadata through the in-memory catalog index."""
+        device = self.devices.async_get(device_id)
+        if not isinstance(device, dr.DeviceEntry):
+            return Match()
+        return self._catalog_match(
+            device.manufacturer, device.model, device.model_id, device.hw_version
+        )
+
+    async def async_save_parts(
+        self, device_id: str, changes: list[PartsChange], can_edit: Callable[[str], bool]
+    ) -> bool:
+        """Save independently overridden fields for authorized physical sets."""
+        async with self._settings_lock:
+            if not self._accept_updates:
+                return False
+            eligible: dict[str | None, BatterySet] = {
+                row.assignment_id: row
+                for row in self.battery_sets({device_id}).sets
+                if all(can_edit(reading.source.entity_id) for reading in row.readings)
+            }
+            ids = {change["id"] for change in changes}
+            if len(ids) != len(changes) or not ids <= eligible.keys():
+                return False
+            updated = self._parts.copy()
+            sets = updated.get(device_id, {}).copy()
+            for change in changes:
+                assignment = change["id"]
+                current_sources = sorted(
+                    reading.source.registry_id for reading in eligible[assignment].readings
+                )
+                if current_sources != sorted(change["sources"]) or (
+                    self.manual_parts(device_id, assignment) != change["expected"]
+                ):
+                    return False
+                manual = change["manual"]
+                if any(value is not None for value in manual.values()):
+                    sets[assignment or ""] = manual
+                else:
+                    sets.pop(assignment or "", None)
+            if sets:
+                updated[device_id] = sets
+            else:
+                updated.pop(device_id, None)
+            if updated != self._parts:
+                await self._parts_store.async_save(updated)
+                if await self._parts_store.async_load() != updated:
+                    return False
+                self._parts = updated
+                self._notify()
+            return True
 
     def has_readable_battery(self, device_id: str, can_read: Callable[[str], bool]) -> bool:
         """Check access to the battery-bearing device via its visible sources."""
@@ -263,6 +363,7 @@ class BatteryManager:
             self._pending_update.cancel()
             self._pending_update = None
         self._readings.clear()
+        self._catalog_match.cache_clear()
 
     @callback
     def _notify(self) -> None:

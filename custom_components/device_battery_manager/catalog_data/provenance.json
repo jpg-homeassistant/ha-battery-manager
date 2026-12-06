@@ -1,0 +1,22 @@
+{
+  "repository": "https://github.com/andrew-codechimp/HA-Battery-Notes",
+  "revision": "9f63b365cd5f58e97c02f0b0b176abed659af22f",
+  "incorporated": "2026-12-06",
+  "schema_version": 1,
+  "license": "MIT",
+  "copyright": "Copyright (c) 2023-2026  Andrew Jackson",
+  "files": {
+    "library.json": {
+      "path": "library/library.json",
+      "sha256": "ca2a28144c7b409ba16bae002e7f3dbdf5bbc3e7b94b883e1186827c33e751ee"
+    },
+    "schema.json": {
+      "path": "library/schema.json",
+      "sha256": "47ea0d5a5f370f829027d2e47206977aff9e1a1894b7f521955fb12e752810e9"
+    },
+    "LICENSE": {
+      "path": "LICENSE",
+      "sha256": "ad225ca47262ce5d0919dd0715f07e3dde8ac972d2ae0eb18fc4a559aef852a1"
+    }
+  }
+}

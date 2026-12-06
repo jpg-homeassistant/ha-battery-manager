@@ -11,7 +11,7 @@ Stable identifiers below are navigation aids for approved requirements, not new 
 | UX-001 | Native-style panel, filters, grouping, ordering, personal preferences | frontend/src/panel.ts; frontend CI and frontend/tests/grouping.html; synthetic regression on view switches and preference restoration | Implemented; final lab pending |
 | UX-002 | Accessible localized controls and RTL | panel.ts, en.json, es.json; tests/test_panel_translations.py | Partial; full locales/manual accessibility pending |
 | DATA-001 | Persistent shared corrections, personal settings separate | manager.py, panel.ts; ha_tests/test_backend.py (`test_websocket_permissions_reload_and_disconnect`, `test_information_links_remain_read_only_and_permission_filtered`); no Store format migration evidence | Implemented; partial validation |
-| CAT-001 | Offline licensed catalog, type/quantity corrections | Specification | Planned |
+| CAT-001 | Offline licensed catalog, type/quantity corrections | battery_catalog.py, catalog_data/provenance.json, tests/test_battery_catalog.py and the Core catalog override fixture | Implemented; real HA and weekly activation pending |
 | MAN-001 | Manual registered/standalone devices and semantic mappings | Specification | Planned |
 | NOT-001 | Native notifications, deduplication, recovery and restart | Specification | Planned |
 | COMP-001 | Exact rolling stable window, beta preventive | scripts/compatibility.py, tests/test_compatibility.py (`test_environment_and_history_are_exact`, `test_report_classifies_native_job_results`) | Prepared; activation pending |

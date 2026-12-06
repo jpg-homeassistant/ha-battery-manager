@@ -1,0 +1,4 @@
+# The upstream payload and license have recorded byte-for-byte checksums.
+custom_components/device_battery_manager/catalog_data/library.json -text
+custom_components/device_battery_manager/catalog_data/schema.json -text
+custom_components/device_battery_manager/catalog_data/LICENSE -text

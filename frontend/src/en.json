@@ -104,5 +104,13 @@
   "ascending": "Ascending",
   "moveLater": "Move down",
   "ofTotal": "of {total}",
-  "advancedHelp": "Show technical and battery source options."
+  "advancedHelp": "Show technical and battery source options.",
+  "batteryParts": "Battery type and quantity",
+  "battery_type": "Battery type",
+  "battery_quantity": "Battery quantity",
+  "customType": "Custom type",
+  "customQuantity": "Custom quantity",
+  "partsAmbiguous": "Unconfirmed catalog match",
+  "automaticParts": "Automatic",
+  "partsHelp": "Each field follows detection unless you set a custom value."
 }

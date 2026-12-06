@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add offline battery type and quantity from the bundled Battery Notes catalog, independent manual corrections, and optional card display.
+
 - Establish project foundation, development policies and protected-branch validation.
 - Add UI setup, event-driven battery discovery, conservative physical-set association and persistent source corrections.
 - Add authenticated inventory queries and subscriptions, permission-filtered global search, grouping, sorting and filters.

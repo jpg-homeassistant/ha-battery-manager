@@ -14,6 +14,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.typing import VolDictType
 from homeassistant.util.hass_dict import HassKey
 
+from .battery_catalog import MAX_QUANTITY, Match
 from .const import DOMAIN, SIGNAL_INVENTORY_CHANGED
 from .discovery import Reading
 from .manager import BatteryManager
@@ -53,6 +54,7 @@ def async_setup_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, _assign_source)
     websocket_api.async_register_command(hass, _information_options)
     websocket_api.async_register_command(hass, _save_information)
+    websocket_api.async_register_command(hass, _save_battery_parts)
 
 
 def _source(manager: BatteryManager, reading: Reading) -> dict[str, Any]:
@@ -128,8 +130,36 @@ def _snapshot(
             )
 
     result = _query_rows([*devices.values(), *orphans], query)
+    page_devices = {row["device_id"] for row in result["items"] if row["device_id"] and row["sets"]}
+    # A permission-filtered subset cannot establish device-wide set identity.
+    physical = manager.battery_sets(page_devices) if page_devices else None
+    pending_devices = {row.source.device_id for row in physical.unassigned} if physical else set()
+    by_device: dict[str, dict[str | None, set[str]]] = {}
+    if physical:
+        for group in physical.sets:
+            by_device.setdefault(group.device_id, {})[group.assignment_id] = {
+                reading.source.registry_id for reading in group.readings
+            }
     for item in result["items"]:
         if (device_id := item["device_id"]) is not None:
+            groups = by_device.get(device_id, {})
+            for row in item["sets"]:
+                assignment = row["assignment_id"]
+                if {source["id"] for source in row["sources"]} != groups.get(assignment):
+                    continue
+                auto = (
+                    manager.automatic_parts(device_id)
+                    if len(groups) == 1
+                    and len(item["sets"]) == 1
+                    and not item["unassigned"]
+                    and device_id not in pending_devices
+                    else Match(ambiguous=len(item["sets"]) > 1 or bool(item["unassigned"]))
+                )
+                row["parts"] = {
+                    "automatic": auto.parts(),
+                    "manual": manager.manual_parts(device_id, assignment),
+                    "ambiguous": auto.ambiguous,
+                }
             item["information"] = manager.information(
                 device_id, lambda entity_id: permissions.check_entity(entity_id, POLICY_READ)
             )
@@ -433,5 +463,70 @@ async def _save_information(
         msg["device_id"], msg["fields"], msg["expected"], can_edit
     ):
         connection.send_error(msg["id"], "unavailable", "Information could not be saved")
+        return
+    connection.send_result(msg["id"])
+
+
+def _battery_quantity(value: int) -> int:
+    if type(value) is not int:
+        raise ValueError("Battery quantity must be an integer")
+    return value
+
+
+def _battery_name(value: str) -> str:
+    if not value.isprintable():
+        raise ValueError("Battery type must be printable")
+    return value
+
+
+_PARTS = {
+    probatio.Required("battery_type"): probatio.Any(
+        None, probatio.All(str, str.strip, probatio.Length(min=1, max=48), _battery_name)
+    ),
+    probatio.Required("battery_quantity"): probatio.Any(
+        None, probatio.All(int, _battery_quantity, probatio.Range(min=1, max=MAX_QUANTITY))
+    ),
+}
+
+
+@websocket_api.websocket_command(
+    {
+        "type": f"{DOMAIN}/save_battery_parts",
+        probatio.Required("device_id"): _DEVICE_ID,
+        probatio.Required("changes"): probatio.All(
+            [
+                {
+                    probatio.Required("id"): probatio.Any(
+                        None, probatio.All(str, probatio.Length(min=1, max=48))
+                    ),
+                    probatio.Required("manual"): _PARTS,
+                    probatio.Required("sources"): probatio.All(
+                        [_DEVICE_ID], probatio.Length(min=1)
+                    ),
+                    probatio.Required("expected"): _PARTS,
+                }
+            ],
+            probatio.Length(min=1, max=64),
+        ),
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _save_battery_parts(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    manager = hass.data.get(ACTIVE_MANAGER)
+
+    def can_edit(entity_id: str) -> bool:
+        return (
+            connection.user.is_active
+            and connection.user.is_admin
+            and connection.user.permissions.check_entity(entity_id, POLICY_READ)
+        )
+
+    if manager is None or not await manager.async_save_parts(
+        msg["device_id"], msg["changes"], can_edit
+    ):
+        connection.send_error(msg["id"], "unavailable", "Battery information could not be saved")
         return
     connection.send_result(msg["id"])

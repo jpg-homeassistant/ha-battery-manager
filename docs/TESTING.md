@@ -30,7 +30,7 @@ When implementing the panel, validate independent user locale versus server side
 
 ## API and first panel
 
-CI compiles the approved TypeScript/Lit panel with Node.js 24.22.3, `npm ci`, strict independent type checking and a production Vite build. The package check compares the built JavaScript and license notices byte-for-byte with the shipped files, measures raw and compressed size, enforces the owner-approved 60,000-byte raw budget, and verifies both files in a ZIP built from tracked integration files. There is no npm installation in Home Assistant.
+CI compiles the approved TypeScript/Lit panel with Node.js 24.22.3, `npm ci`, strict independent type checking and a production Vite build. The package check compares the built JavaScript and license notices byte-for-byte with the shipped files, measures raw and compressed size, enforces the owner-approved 65,000-byte raw budget, and verifies the frontend and catalog resources with their notices in a ZIP built from tracked integration files. There is no npm installation in Home Assistant.
 
 The lock records npm registry integrity and licenses for build and runtime transitive packages. The Vite notice file identifies the actual bundled modules (Lit and three Lit modules, all BSD-3-Clause). Vite is MIT and TypeScript is Apache-2.0. Optional build binaries and their licenses are recorded in the lock; they are outside the bundled runtime. See [stable frontend pins](https://github.com/home-assistant/frontend/blob/20261125.4/package.json).
 
@@ -45,3 +45,6 @@ The owner reported successful installation, discovery, Spanish sidebar registrat
 The Core fixture for a shared device exercises percentage and binary readings as one set, including 90% with a low binary signal, 12%, 4%, 0%, partial data and an unknown percentage. The authenticated inventory fixture covers authorized attention counts across pagination and filters. Visual proportions, dialog scrolling, keyboard focus and the manual mixed-source case remain isolated browser checks.
 
 See [Home Assistant compatibility and maintenance](COMPATIBILITY.md) for the rolling support window, Core checks and controlled production hotfix process.
+
+
+Catalog tests verify the pinned data hashes, schema assertions, qualifiers, ambiguity and no-op updates. Core fixtures cover write permissions, conflict detection, per-set separation, reload and independent manual values. Synthetic browser checks exercise the detail modal, default/individual visibility, prefill, cancel, save/retry, and restoring automatic values.

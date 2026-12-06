@@ -104,5 +104,13 @@
   "ascending": "Ascendente",
   "moveLater": "Bajar",
   "ofTotal": "de {total}",
-  "advancedHelp": "Muestra opciones técnicas y del origen de las lecturas."
+  "advancedHelp": "Muestra opciones técnicas y del origen de las lecturas.",
+  "batteryParts": "Tipo y cantidad de baterías",
+  "battery_type": "Tipo de batería",
+  "battery_quantity": "Cantidad de baterías",
+  "customType": "Tipo personalizado",
+  "customQuantity": "Cantidad personalizada",
+  "partsAmbiguous": "Coincidencia de catálogo sin confirmar",
+  "automaticParts": "Automático",
+  "partsHelp": "Cada campo sigue la detección salvo que fijes un valor personalizado."
 }

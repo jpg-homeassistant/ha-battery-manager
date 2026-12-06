@@ -634,3 +634,147 @@ def test_availability_facets_for_projected_battery_readings() -> None:
             assert row["status"] == "low"
         else:
             assert row["level"] is None
+
+
+async def test_catalog_override_exact_values_survive_reload(
+    hass: HomeAssistant, hass_ws_client: Callable[..., Awaitable[ClientWebSocketResponse]]
+) -> None:
+    entry = await _configure(hass)
+    registry = er.async_get(hass)
+    devices = dr.async_get(hass)
+    origin = MockConfigEntry(domain="mqtt")
+    origin.add_to_hass(hass)
+    device = devices.async_get_or_create(
+        config_entry_id=origin.entry_id,
+        identifiers={("mqtt", "catalog-window")},
+        manufacturer="0x117c",
+        model="IKEA of Sweden PARASOLL Door/Wi",
+    )
+    battery = registry.async_get_or_create(
+        "sensor",
+        origin.domain,
+        "catalog-battery",
+        config_entry=origin,
+        device_id=device.id,
+        original_device_class=SensorDeviceClass.BATTERY,
+    )
+    hass.states.async_set(battery.entity_id, "90", {ATTR_UNIT_OF_MEASUREMENT: "%"})
+    await hass.async_block_till_done()
+    admin = await hass_ws_client()
+    missing = {"battery_type": None, "battery_quantity": None}
+    fixed = {"battery_type": None, "battery_quantity": 1}
+
+    async def inventory(request_id: int) -> dict[str, object]:
+        await admin.send_json({"id": request_id, "type": f"{DOMAIN}/inventory"})
+        (item,) = (await admin.receive_json())["result"]["items"]
+        (battery_set,) = item["sets"]
+        return cast(dict[str, object], battery_set["parts"])
+
+    save = {"type": f"{DOMAIN}/save_battery_parts", "device_id": device.id}
+    assert (await inventory(1))["automatic"] == {"battery_type": "AAA", "battery_quantity": 1}
+    await admin.send_json(
+        {
+            "id": 2,
+            **save,
+            "changes": [
+                {"id": None, "sources": [battery.id], "manual": fixed, "expected": missing},
+            ],
+        }
+    )
+    assert (await admin.receive_json())["success"]
+    await admin.send_json(
+        {
+            "id": 3,
+            **save,
+            "changes": [
+                {"id": None, "sources": [battery.id], "manual": missing, "expected": missing},
+            ],
+        }
+    )
+    assert not (await admin.receive_json())["success"]
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    devices.async_update_device(device.id, manufacturer="_TYST11_jeaxp72v", model="eaxp72v")
+    await hass.async_block_till_done()
+    parts = await inventory(4)
+    assert parts["automatic"] == {"battery_type": "AA", "battery_quantity": 2}
+    assert parts["manual"] == fixed
+
+    group = MockGroup().add_to_hass(hass)
+    group.policy = {"entities": {"entity_ids": {battery.entity_id: {"read": True}}}}
+    restricted = MockUser(groups=[group]).add_to_hass(hass)
+    token = await hass.auth.async_create_refresh_token(restricted, client_id="https://example.com/")
+    client = await hass_ws_client(access_token=hass.auth.async_create_access_token(token))
+    await client.send_json(
+        {
+            "id": 1,
+            **save,
+            "changes": [
+                {"id": None, "sources": [battery.id], "manual": missing, "expected": fixed},
+            ],
+        }
+    )
+    assert not (await client.receive_json())["success"]
+
+    await admin.send_json(
+        {
+            "id": 5,
+            **save,
+            "changes": [
+                {"id": None, "sources": [battery.id], "manual": missing, "expected": fixed},
+            ],
+        }
+    )
+    assert (await admin.receive_json())["success"]
+    assert (await inventory(6))["manual"] == missing
+
+    second = registry.async_get_or_create(
+        "sensor",
+        origin.domain,
+        "catalog-second",
+        config_entry=origin,
+        device_id=device.id,
+        original_device_class=SensorDeviceClass.BATTERY,
+    )
+    hass.states.async_set(second.entity_id, "45", {ATTR_UNIT_OF_MEASUREMENT: "%"})
+    await hass.async_block_till_done()
+    await admin.send_json({"id": 7, "type": f"{DOMAIN}/inventory"})
+    (ambiguous,) = (await admin.receive_json())["result"]["items"]
+    assert ambiguous["sets"] == []
+    assert len(ambiguous["unassigned"]) == 2
+
+    for request_id, source_id, name in ((8, battery.id, "Front"), (9, second.id, "Rear")):
+        await admin.send_json(
+            {
+                "id": request_id,
+                "type": f"{DOMAIN}/assign_source",
+                "source_id": source_id,
+                "assignment": name,
+            }
+        )
+        assert (await admin.receive_json())["success"]
+    await admin.send_json(
+        {
+            "id": 10,
+            **save,
+            "changes": [
+                {"id": "Front", "sources": [second.id], "manual": fixed, "expected": missing},
+            ],
+        }
+    )
+    assert not (await admin.receive_json())["success"]
+    await admin.send_json(
+        {
+            "id": 11,
+            **save,
+            "changes": [
+                {"id": "Front", "sources": [battery.id], "manual": fixed, "expected": missing},
+            ],
+        }
+    )
+    assert (await admin.receive_json())["success"]
+    await admin.send_json({"id": 12, "type": f"{DOMAIN}/inventory"})
+    (item,) = (await admin.receive_json())["result"]["items"]
+    mapped = {row["assignment_id"]: row["parts"] for row in item["sets"]}
+    assert mapped["Front"]["automatic"] == mapped["Rear"]["automatic"] == missing
+    assert mapped["Front"]["manual"] == fixed
+    assert mapped["Rear"]["manual"] == missing

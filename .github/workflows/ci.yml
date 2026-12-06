@@ -64,7 +64,7 @@ jobs:
           cmp frontend/dist/panel-licenses.md custom_components/device_battery_manager/www/panel-licenses.md
           wc -c frontend/dist/panel.js
           gzip -nc frontend/dist/panel.js | wc -c
-          test "$(wc -c < frontend/dist/panel.js)" -le 60000
+          test "$(wc -c < frontend/dist/panel.js)" -le 65000
           package="$RUNNER_TEMP/device-battery-manager.zip"
           git ls-files -z -- custom_components/device_battery_manager |
             xargs -0 zip -q "$package" LICENSE
@@ -75,6 +75,10 @@ jobs:
             cmp - frontend/dist/panel-licenses.md
           unzip -p "$package" custom_components/device_battery_manager/www/mdi-license.md |
             cmp - custom_components/device_battery_manager/www/mdi-license.md
+          for asset in library.json schema.json LICENSE provenance.json; do
+            path="custom_components/device_battery_manager/catalog_data/$asset"
+            unzip -p "$package" "$path" | cmp - "$path"
+          done
   branch-policy:
     runs-on: ubuntu-latest
     steps:

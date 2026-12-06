@@ -4,7 +4,7 @@ Status: Accepted (retrospective record, 2026-12-06)
 
 ## Context
 
-Owner authorized a 60,000-byte raw bundle cap.
+The previous raw bundle cap was 60,000 bytes. The owner authorized 65,000 bytes for the offline catalog increment after measurement.
 
 ## Decision
 
@@ -12,7 +12,7 @@ Enforce cap in existing CI; reuse code and simplify before requesting any increa
 
 ## Consequences
 
-At functional baseline only 133 raw bytes remain; increases require owner approval.
+The bundle cap remains enforced in CI. Additional increases require explicit owner approval.
 
 ## Alternatives considered
 

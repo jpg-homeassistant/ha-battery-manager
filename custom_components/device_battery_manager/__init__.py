@@ -66,6 +66,6 @@ async def async_remove_entry(hass: HomeAssistant, entry: BatteryConfigEntry) -> 
 
     from .const import DOMAIN
 
-    for suffix in ("assignments", "information"):
+    for suffix in ("assignments", "information", "battery_parts"):
         store: Store[dict[str, str]] = Store(hass, 1, f"{DOMAIN}.{suffix}")
         await store.async_remove()
