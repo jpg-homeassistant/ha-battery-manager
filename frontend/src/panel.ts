@@ -335,7 +335,7 @@ class DeviceBatteryPanel extends LitElement {
   }
 
   protected override updated(): void {
-    if (this.messageLanguage !== this.locale) this.readMessages();
+    if (this.hass && this.messageLanguage !== this.locale) this.readMessages();
     const user = this.hass?.user?.id;
     const userChanged = this.preferencesUser !== user;
     if (userChanged) {

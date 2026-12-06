@@ -7,7 +7,7 @@ Functional evidence baseline: [a1d8b06bb4ac916925987c35f0a90eb325884a59](https:/
 | UI setup, discovery, assignments, live inventory | Implemented; Core fixture and unit evidence |
 | Panel search, grouping, sorting, filters, personal card/table preferences, information links | Implemented; automated build and reported synthetic Chromium evidence; final lab acceptance pending |
 | Battery icon fill | Corrected SVG namespace issue; reported synthetic checks at 0/10/12/50/90/99/100 and mixed binary/percent; real frontend check pending |
-| Frontend budget | Offline catalog baseline 63,291 raw / 20,582 gzip; candidate 61,787 raw / 19,719 gzip; 3,213 raw bytes of margin |
+| Frontend budget | Offline catalog baseline 63,291 raw / 20,582 gzip; candidate 61,798 raw / 19,720 gzip; 3,202 raw bytes of margin |
 | Offline catalog and manual type/quantity | Implemented; exact upstream provenance, isolated Core/Chromium evidence streams and separate real lab gate |
 | Manual inclusion/monitoring mappings and notifications | Planned; not implemented |
 | Compatibility | Prepared, not activated; exact 2026.10.4 fixture pending; declared minimum 2026.12.0 unchanged; technical floor unknown |

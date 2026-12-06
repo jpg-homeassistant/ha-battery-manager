@@ -54,8 +54,10 @@ try {
   };
   const root = () => panel.shadowRoot;
   const title = () => root()?.querySelector("h1")?.textContent;
-  setLanguage("es-MX");
   document.body.append(panel);
+  await panel.updateComplete;
+  check(requests.length === 0, "Wait for the user locale before requesting a dictionary");
+  setLanguage("es-MX");
   await until(() => title() === "Baterías", "Variant did not fall back to Spanish");
   check(requests.join() === "es-mx.json,es.json", "Variant requested unnecessary dictionaries");
   setLanguage("es");
