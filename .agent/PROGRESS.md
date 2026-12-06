@@ -65,3 +65,8 @@
 - Traced all eight previous aiohttp warnings to three lines in tagged Core. Added a 2026.12.0 Compose plan, synthetic demo and template inputs, and a manual evidence checklist. Docker, browser, resource measurement and real installation require separate approval and are pending.
 
 - CI 47642648838 passed seven in-memory Core tests (including the new query regression) and the existing Python matrix. The frontend compiled and the temporary bundle comparison captured the updated output. The subsequent commit restores strict package comparison against that bundle. Nine Core warnings were visible in the expanded suite, all at the same three native call sites.
+
+## Validation cost decision
+
+- The owner approved checkpoint 1e53d55e5361bcfd61a50587417afeceb899fef6. CI 47642831818 succeeded, including seven in-memory Core tests and the package check. Reuse this evidence without rerunning it solely for this documentation change.
+- The owner deferred real validation and declined all Codex cloud execution for validation, including Docker probes, and any additional cloud resources or purchases. Preserve docs/VALIDATION.md and prefer an authorized isolated local environment separate from production. Batch future checks and keep all required merge and release gates.

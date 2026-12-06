@@ -1,6 +1,8 @@
 # Initial integration plan
 
-Baseline: develop at f11d674d63ccaa071ee34323a820a29c2ff148e1. Checkpoint: global inventory queries and isolated validation preparation. The owner approved functional development and the official fixture dependency in CI only.
+Baseline: develop at f11d674d63ccaa071ee34323a820a29c2ff148e1. Checkpoint: global inventory queries and isolated validation preparation approved at 1e53d55. The owner approved functional development and the official fixture dependency in CI only.
+
+Reuse recorded evidence and batch checks for substantive changes. Codex cloud validation, including a Docker availability probe, and additional paid or cloud resources are not authorized. Preserve docs/VALIDATION.md and defer real execution to a separately authorized, isolated local environment. Mandatory checks and real-installation gates remain in force.
 
 1. Identity approved and public collision checks completed. Use the server-language sidebar default when the panel is registered, with full/base/English fallback and a stable route. Test language changes, reload, and the optional shared override without duplicate registrations or subscriptions. Keep panel content localized per user. Review the trusted workflow and serialized promotion procedure with the owner.
 2. Technical preparation prepared in this branch: stable Python/tool alignment, immutable action pins, merge-parent policy, proposed Ruleset snapshot and guarded GitHub CLI procedure. Acceptance: foundation checks pass on the three hosted systems, mock policy regression tests pass, and pending owner checks and limitations are visible. No administrative apply in this phase.
