@@ -1,7 +1,7 @@
 name: Foundation CI
 on:
   push:
-    branches: [main, develop, 'feature/**', 'fix/**', 'refactor/**', 'docs/**', 'test/**', 'perf/**', 'chore/**', 'hotfix/**', 'sync/**']
+    branches: [main, develop]
   pull_request:
     branches: [main, develop]
     types: [opened, synchronize, reopened, edited, ready_for_review, converted_to_draft]
@@ -22,7 +22,8 @@ jobs:
         with:
           python-version-file: .python-version
       - run: python scripts/dev.py setup
-      - run: python scripts/dev.py ci
+      - run: python scripts/dev.py ci --append-summary "$GITHUB_STEP_SUMMARY"
+        shell: bash
   home-assistant:
     runs-on: ubuntu-24.04
     steps:
@@ -32,16 +33,9 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version-file: .python-version
-      - run: python -m pip install -r requirements/home-assistant-test.txt
-      - run: python -m pip check
-      - run: python -m mypy custom_components ha_tests
-      - run: >-
-          python -m pytest -p no:respx -o asyncio_mode=auto -o asyncio_default_fixture_loop_scope=function
-          -W "ignore:Inheritance class HomeAssistantApplication from web.Application is discouraged:DeprecationWarning"
-          -W "ignore:Setting custom ClientSession.close attribute is discouraged:DeprecationWarning:homeassistant.helpers.aiohttp_client"
-          -W "ignore:'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16:DeprecationWarning:backoff._decorator"
-          -W "ignore:'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16:DeprecationWarning:backoff._async"
-          ha_tests
+      - run: python scripts/dev.py setup-core
+      - run: python scripts/dev.py core-ci --append-summary "$GITHUB_STEP_SUMMARY"
+        shell: bash
   frontend:
     runs-on: ubuntu-24.04
     defaults:
@@ -51,37 +45,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.22.3'
       - run: npm ci --no-audit --no-fund
-      - run: npm run check
-      - run: npm run build
-      - name: Verify the shipped bundle and its notices
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: python scripts/dev.py frontend-ci --append-summary "$GITHUB_STEP_SUMMARY"
+        shell: bash
         working-directory: .
-        run: |
-          cmp frontend/dist/panel.js custom_components/device_battery_manager/www/panel.js
-          cmp frontend/dist/panel-licenses.md custom_components/device_battery_manager/www/panel-licenses.md
-          wc -c frontend/dist/panel.js
-          gzip -nc frontend/dist/panel.js | wc -c
-          test "$(wc -c < frontend/dist/panel.js)" -le 65000
-          package="$RUNNER_TEMP/device-battery-manager.zip"
-          git ls-files -z -- custom_components/device_battery_manager |
-            xargs -0 zip -q "$package" LICENSE
-          python -m zipfile -t "$package"
-          unzip -p "$package" custom_components/device_battery_manager/www/panel.js |
-            cmp - frontend/dist/panel.js
-          unzip -p "$package" custom_components/device_battery_manager/www/panel-licenses.md |
-            cmp - frontend/dist/panel-licenses.md
-          unzip -p "$package" custom_components/device_battery_manager/www/mdi-license.md |
-            cmp - custom_components/device_battery_manager/www/mdi-license.md
-          for path in custom_components/device_battery_manager/www/locales/*.json; do
-            unzip -p "$package" "$path" | cmp - "$path"
-          done
-          for asset in library.json schema.json LICENSE provenance.json; do
-            path="custom_components/device_battery_manager/catalog_data/$asset"
-            unzip -p "$package" "$path" | cmp - "$path"
-          done
   branch-policy:
     runs-on: ubuntu-latest
     steps:

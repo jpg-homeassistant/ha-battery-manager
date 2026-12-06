@@ -1,0 +1,181 @@
+"""Identify candidates and write compact evidence from native test reports."""
+
+import hashlib
+import json
+import platform
+import re
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+from uuid import uuid4
+
+INPUTS = (
+    "scripts",
+    "tests",
+    "ha_tests",
+    "custom_components",
+    "frontend",
+    "requirements",
+    "environments/testing",
+    ".github",
+    ".gitignore",
+    "pyproject.toml",
+    ".python-version",
+    "LICENSE",
+)
+SUITES = {
+    "test": "python",
+    "coverage-python": "python",
+    "core": "core",
+    "coverage-core": "core",
+    "synthetic": "frontend",
+    "e2e": "e2e",
+}
+OUTCOMES = (("skipped", "skipped"), ("failure", "failed"), ("error", "failed"))
+CODE_SUFFIXES = {".py", ".ts", ".js", ".mjs", ".json", ".yaml", ".yml", ".html", ".txt", ".toml"}
+PRIVATE_PARTS = {".auth", ".storage", "node_modules", "dist", "__pycache__", "test-results"}
+
+
+def candidate(root: Path) -> dict[str, Any]:
+    """Hash tracked validation inputs and relevant untracked source files."""
+
+    def git(*args: str) -> bytes:
+        return subprocess.check_output(("git", *args), cwd=root)
+
+    tracked = git("ls-files", "-z", "--", *INPUTS).split(b"\0")
+    untracked = git("ls-files", "-z", "--others", "--exclude-standard", "--", *INPUTS).split(b"\0")
+    paths = {Path(raw.decode("utf-8")) for raw in tracked if raw}
+    for raw in untracked:
+        if not raw:
+            continue
+        path = Path(raw.decode("utf-8"))
+        if (
+            path.suffix in CODE_SUFFIXES
+            and not PRIVATE_PARTS.intersection(path.parts)
+            and not re.search(r"auth|token|secret|credential|storage.state|^\.", path.name, re.I)
+        ):
+            paths.add(path)
+    digest = hashlib.sha256()
+    for path in sorted(paths, key=lambda entry: entry.as_posix()):
+        file = root / path
+        content = (
+            b"symlink:" + str(file.readlink()).encode() if file.is_symlink()
+            else b"file:" + hashlib.sha256(file.read_bytes()).digest() if file.is_file()
+            else b"missing"
+        )
+        digest.update(path.as_posix().encode() + b"\0" + content + b"\0")
+    return {
+        "sha": git("rev-parse", "HEAD").decode().strip(),
+        "dirty": bool(git("status", "--porcelain", "--untracked-files=normal")),
+        "fingerprint": digest.hexdigest(),
+    }
+
+
+def write_json(path: Path, value: object) -> None:
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+class Report:
+    """An isolated run whose incomplete manifest cannot masquerade as success."""
+
+    def __init__(self, root: Path, scope: str, expected: tuple[str, ...]) -> None:
+        self.root = root
+        self.scope = scope
+        self.expected = expected
+        self.identity = candidate(root)
+        self.started = time.monotonic()
+        self.date = datetime.now(UTC).isoformat()
+        self.id = uuid4().hex
+        self.path = root / "test-results" / self.id
+        self.path.mkdir(parents=True)
+        self.steps: dict[str, int] = {}
+        self.blocked: list[str] = []
+        self.write("incomplete")
+
+    def verify_step(self, step: str) -> None:
+        if step not in SUITES:
+            return
+        file = self.path / SUITES[step] / "junit.xml"
+        try:
+            tests = list(ET.parse(file).iter("testcase"))
+        except (OSError, ET.ParseError) as error:
+            raise ValueError(f"{step} did not produce readable JUnit evidence.") from error
+        if not tests or any(test.find(key) is not None for test in tests for key, _ in OUTCOMES):
+            raise ValueError(f"{step} did not complete every required test successfully.")
+
+    def write(self, status: str) -> None:
+        totals = dict.fromkeys(("passed", "failed", "skipped", "blocked", "not_run"), 0)
+        failures = []
+        suites = {}
+        for file in sorted(self.path.glob("*/junit.xml")):
+            suite_counts = dict.fromkeys(totals, 0)
+            try:
+                tests = list(ET.parse(file).iter("testcase"))
+            except ET.ParseError:
+                failures.append(f"- Malformed JUnit evidence: {file.parent.name}")
+                continue
+            for test in tests:
+                outcome = "passed"
+                for tag, result in OUTCOMES:
+                    if test.find(tag) is not None:
+                        outcome = result
+                        break
+                suite_counts[outcome] += 1
+                if outcome == "failed":
+                    classname = test.get("classname", "")
+                    name = test.get("name", "").split("[", 1)[0]
+                    safe_id = re.sub(r"[^a-zA-Z0-9_.-]", "_", f"{classname}.{name}")
+                    failures.append(f"- `{safe_id}` — {file.relative_to(self.path).as_posix()}")
+                    if file.parent.name == "frontend":
+                        error = test.find("failure")
+                        if error is not None and error.get("message"):
+                            failures.append(f"  {error.get('message', '').splitlines()[0][:300]}")
+            suites[file.parent.name] = suite_counts
+            for key, count in suite_counts.items():
+                totals[key] += count
+        totals["not_run"] = len(set(self.expected) - self.steps.keys())
+        totals["blocked"] = len(self.blocked)
+        data = {
+            "id": self.id,
+            "status": status,
+            **self.identity,
+            "scope": self.scope,
+            "started_utc": self.date,
+            "duration_seconds": round(time.monotonic() - self.started, 2),
+            "system": platform.system(),
+            "python": platform.python_version(),
+            "steps": self.steps,
+            "blocked_steps": self.blocked,
+            "test_totals": totals,
+            "suites": suites,
+        }
+        write_json(self.path / "results.json", data)
+        state = "modified" if self.identity["dirty"] else "clean"
+        counts = ", ".join(f"{key} {count}" for key, count in totals.items())
+        lines = [
+            f"# Validation — {self.scope}",
+            "",
+            f"- Status: **{status}**",
+            f"- Run: `{self.id}`",
+            f"- SHA: `{self.identity['sha']}` ({state})",
+            f"- Inputs SHA-256: `{self.identity['fingerprint']}`",
+            f"- {self.date} · {data['duration_seconds']} s · "
+            f"{data['system']} · Python {data['python']}",
+            f"- Tests / missing checks: {counts}",
+        ]
+        lines.extend(f"- {name}: exit {self.steps.get(name, 'not run')}" for name in self.expected)
+        if (self.path / "coverage-summary.json").is_file():
+            lines.append("- Coverage: [summary](coverage-summary.json)")
+        if failures:
+            lines.append("- [Failed test identifiers](errors.md)")
+        summary = "\n".join(lines) + "\n"
+        (self.path / "summary.md").write_text(summary, encoding="utf-8")
+        (self.path / "quality-summary.md").write_text("\n".join(lines[7:]) + "\n", encoding="utf-8")
+        (self.path / "errors.md").write_text(
+            "# Failures\n\n" + "\n".join(failures) + "\n", encoding="utf-8"
+        )

@@ -10,3 +10,9 @@ node_modules/
 dist/
 .env
 *.log
+/test-results/
+/.venv-ha/
+/frontend/.auth/
+/environments/testing/.auth/
+.env.*
+*.storage-state.json

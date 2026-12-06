@@ -40,3 +40,5 @@ Authorization records must distinguish standing restrictions from task-specific 
 ## Transfer inventory before promotion
 
 Review PLAN (active scope and pending gates), HANDOVER (current state, blockers and authorization), PROGRESS (historical decisions, evidence and restrictions), and battery-prototype.html (historical visual proposal). Transfer durable requirements and accepted design into Specification/Architecture/ADRs and relevant tests; retain essential SHA/result/procedure evidence in Validation. Historical superseded instructions and fictional prototype markup may be discarded only after verifying their lasting design decisions are represented. Check every additional temporary file if present. Record disposition and unresolved items before separately authorized removal; inspect the actual final tree and obtain independent cold review. Do not remove .agent now.
+
+Portable setup, commands and controlled execution are documented in [Validation tooling](VALIDATION_TOOLING.md).

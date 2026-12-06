@@ -22,3 +22,11 @@ Maintain `.agent/` **during** each authorized execution, at meaningful decisions
 ## P0 transfer and closure
 
 Use the transfer inventory in Development for all four known temporary files and any later additions. Preserve permanent decisions and evidence, not transcripts or obsolete prototype markup. Independent follow-up must check H-01–H-11 in Validation. Actual removal and final-tree review remain separately authorized pre-promotion work.
+
+## Active validation increment
+
+1. Confirm baseline and propose approvals. Complete.
+2. Move portable CI checks to dev.py; add isolated reports and coverage.
+3. Prepare the Chromium harness and fail-closed read-only E2E selection.
+4. Hand the candidate to the programmer for validation. Read summary first.
+5. Seek specific publication approval after reviewing matching evidence.

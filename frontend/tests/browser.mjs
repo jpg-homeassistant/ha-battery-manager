@@ -1,0 +1,151 @@
+/** Run checked-in synthetic fixtures or a specifically identified, read-only HA lab. */
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFile, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const canary = process.env.DBM_SYNTHETIC_NEGATIVE_CONTROL === "1";
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const [mode, results] = process.argv.slice(2);
+const fixtures = ["grouping.html", "lab-corrections.html", "localization.html", "preference-switches.html"];
+const panel = "/custom_components/device_battery_manager/www/";
+const routes = new Map([
+  ...fixtures.map((file) => ["/frontend/tests/" + file, "text/html; charset=utf-8"]),
+  [panel + "panel.js", "text/javascript"],
+  [panel + "locales/en.json", "application/json"],
+  [panel + "locales/es.json", "application/json"],
+]);
+const timeout = 15_000;
+const records = [];
+const xml = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
+
+async function listen() {
+  const server = createServer(async (request, response) => {
+    const path = new URL(request.url, "http://127.0.0.1").pathname;
+    const type = routes.get(path);
+    if (path === "/favicon.ico") { response.writeHead(204).end(); return; }
+    if (!type) { response.writeHead(404).end(); return; }
+    try {
+      const file = await readFile(resolve(root, "." + path));
+      const body = canary && path.endsWith("/grouping.html")
+        ? file.toString("utf8").replace('output.textContent = "Passed"', 'throw Error("Negative control")')
+        : file;
+      response.writeHead(200, {"content-type": type}).end(body);
+    } catch { response.writeHead(500).end(); }
+  });
+  await new Promise((ok, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", ok);
+  });
+  return server;
+}
+
+async function synthetic(browser) {
+  const server = await listen();
+  const origin = "http://127.0.0.1:" + server.address().port;
+  try {
+    for (const file of canary ? fixtures.slice(0, 1) : fixtures) {
+      const context = await browser.newContext();
+      const page = await context.newPage();
+      const errors = [];
+      const start = Date.now();
+      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("console", (message) => {
+        if (message.type() === "error") errors.push(message.text());
+      });
+      try {
+        await page.goto(origin + "/frontend/tests/" + file, {timeout});
+        await page.waitForFunction(() => {
+          const output = document.querySelector("output")?.textContent?.trim();
+          return output && output !== "Running";
+        }, null, {timeout});
+        assert.equal(await page.locator("output").textContent(), "Passed");
+        assert.deepEqual(errors, [], "Browser reported errors");
+        records.push({name: file, seconds: (Date.now() - start) / 1000});
+      } catch (error) {
+        records.push({name: file, seconds: (Date.now() - start) / 1000, failure: error.message});
+        await page.screenshot({path: resolve(results, file + ".png"), timeout: 2_000}).catch(() => {});
+      } finally {
+        await context.close();
+      }
+    }
+  } finally {
+    await new Promise((ok, reject) => server.close((error) => error ? reject(error) : ok()));
+  }
+}
+
+async function lab(browser) {
+  const local = resolve(root, "environments/testing/.auth");
+  const config = JSON.parse(await readFile(resolve(local, "lab.json"), "utf8"));
+  const origin = new URL(config.url);
+  assert(["http:", "https:"].includes(origin.protocol) &&
+    ["127.0.0.1", "[::1]", "localhost"].includes(origin.hostname) &&
+    origin.port && origin.href === origin.origin + "/", "An isolated loopback origin is required");
+  assert.match(config.marker, /^[a-f0-9]{32}$/);
+  const marker = await fetch(new URL("/local/dbm-lab-" + config.marker + ".txt", origin), {
+    redirect: "error", signal: AbortSignal.timeout(timeout),
+  });
+  assert.equal(marker.status, 200);
+  assert.equal((await marker.text()).trim(), "DBM disposable lab " + config.marker);
+  const context = await browser.newContext({storageState: resolve(local, "ha.storage-state.json")});
+  try {
+    await context.route("**/*", (route) => new URL(route.request().url()).origin === origin.origin
+      ? route.continue() : route.abort());
+    const page = await context.newPage();
+    page.setDefaultTimeout(timeout);
+    await page.goto(new URL("/device-battery-manager", origin).href);
+    const panel = page.locator("device-battery-manager-panel");
+    await panel.locator("header input[type=search]").fill("sensor.battery_test_level");
+    const card = panel.locator("button.card");
+    const handle = await panel.elementHandle();
+    await page.waitForFunction((element) =>
+      element.shadowRoot.querySelectorAll("button.card").length === 1,
+    handle, {timeout});
+    await card.click();
+    const settings = panel.locator("#details[open] button.settings");
+    await settings.click();
+    const dialog = panel.locator("#details[open]");
+    const save = dialog.locator("button.primary");
+    assert(await save.isDisabled(), "Save enabled on an untouched draft");
+    const orphanMode = dialog.locator("#battery-parts select");
+    assert.equal(await orphanMode.inputValue(), "automatic");
+    await orphanMode.selectOption("custom");
+    const inputs = dialog.locator("#battery-parts input");
+    await inputs.nth(1).waitFor();
+    assert.equal(await inputs.count(), 2);
+    assert(await save.isDisabled(), "Save enabled with invalid parts");
+    await inputs.nth(0).fill("AAA");
+    await inputs.nth(1).fill("2");
+    assert(await save.isEnabled(), "Save disabled with valid parts");
+    await dialog.locator("footer button").first().click();
+    await settings.click();
+    assert.equal(await orphanMode.inputValue(), "automatic", "Cancel persisted the draft");
+  } finally { await context.close(); }
+}
+
+let browser;
+try {
+  assert(["synthetic", "e2e"].includes(mode) && results, "Use scripts/dev.py to launch browser validation");
+  browser = await chromium.launch();
+  if (mode === "synthetic") await synthetic(browser);
+  else {
+    await lab(browser);
+    records.push({name: "UX-011_FUNC-001_FUNC-002_read_only_lab", seconds: 0});
+  }
+} catch (error) {
+  records.push({
+    name: mode === "e2e" ? "isolated_lab" : "browser_setup", seconds: 0,
+    failure: mode === "e2e" ? "Lab identity, authentication or read-only assertion failed." : error.message,
+  });
+} finally {
+  await browser?.close();
+}
+const failed = records.filter((row) => row.failure).length;
+const cases = records.map(({name, failure, seconds}) =>
+  '<testcase classname="' + xml(mode) + '" name="' + xml(name) + '" time="' + seconds + '">' +
+  (failure ? '<failure message="' + xml(failure.slice(0, 1000)) + '"/>' : "") + "</testcase>");
+await writeFile(resolve(results, "junit.xml"), '<testsuite tests="' + records.length + '" failures="' +
+  failed + '">' + cases.join("") + "</testsuite>\n", "utf8");
+process.exitCode = Number(failed > 0);

@@ -40,6 +40,19 @@ Documentation is a maintained engineering deliverable, not an append-only log. I
 
 Before declaring work complete, cold-read affected documentation from the perspective of a new contributor without conversation context. Correct contradictions, omissions, ambiguities, stale references and duplicated authority. Scale review to impact; significant architecture, scope or policy changes require cross-document review. Report unresolved conflicts requiring owner decisions. Self-review is not independent; before initial merge require a separate context-free comprehension review. Transfer lasting knowledge from temporary records into permanent docs/tests.
 
+### Automated validation and resource efficiency
+
+Add applicable regression coverage with each feature or fix. When feasible,
+demonstrate the defect before correcting it. The programmer executes validation
+by default. Agents give exact commands, prerequisites and requested report
+files; explicit authorization is required to install or run validation tools.
+CI runs only for authorized events. Share portable checks, pins and thresholds
+between local and CI, keep mandatory checks fail-closed and use compact,
+candidate-specific evidence. Read summary, errors, compact coverage and then
+targeted native diagnostics in that order. Avoid unnecessary runs, downloads,
+logs and token use without weakening reproducibility or safety. See
+[Validation tooling](docs/VALIDATION_TOOLING.md).
+
 ## Communication and authorization
 
 Respond in the language currently used by the user, adapting when it changes. All repository code, identifiers, comments, docstrings, docs, commits, issues, PRs and internal logs are English. UI and notifications are localized. Work autonomously within approved scope. Ask before executing local tests or commands directly; if unavailable, explain purpose, prerequisites, working directory, exact commands, expected result and precisely what output/logs/screenshots to return. Review evidence before passing a gate. Ask permission before installing, updating, reloading, restarting or modifying real HA; explain impact and rollback. Prefer isolated environments. Never request secrets. Ask before adding dependencies, changing architecture/scope, destructive operations, modifying protections, merging or releasing. Do not lower quality gates. Inspect Git state, preserve others' work, never force push. Report assumptions, limitations, decisions without guidance and actual pass/fail/blocked/skipped/not-run results. Never fabricate evidence.

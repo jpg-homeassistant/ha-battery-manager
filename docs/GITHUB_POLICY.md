@@ -71,3 +71,5 @@ Authorized rollback uses `python scripts/github_policy.py --apply main-strict`. 
 Source: [GitHub REST Rulesets API](https://docs.github.com/en/rest/repos/rules).
 
 See Compatibility for the prepared hotfix and synchronization procedures; the normal promotion procedure above applies to develop. Effective rules and activation remain unchanged. See [Home Assistant compatibility and maintenance](COMPATIBILITY.md) for the rolling support window, Core checks and controlled production hotfix process.
+
+The owner approved full CI on PRs into main/develop and pushes to those permanent branches. Ordinary temporary-branch pushes do not start Foundation CI. The PR synthetic-tree, .agent removal and aggregate required checks are preserved. Chromium runs on the one frontend Linux job. CI summaries contain only compact evidence; screenshots and credentials are not uploaded. No alternate CI provider was validated.

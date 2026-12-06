@@ -29,3 +29,5 @@ Canonical requirements: [Specification](SPECIFICATION.md), [Quality](QUALITY.md)
 | QUAL-001 | Applicable HA quality scale evidence and quality_scale.yaml | QUALITY.md; deliverable absent at audited checkpoint | Pending; no certification claimed |
 
 P0 audit-specific findings and dispositions: [Validation](VALIDATION.md#p0-continuity-audit-of-4b4d405--2026-12-06).
+
+Validation tooling adds candidate identity / reporting regressions in tests/test_validation_report.py and reuses the four existing browser fixtures. The isolated read-only path targets UX-011, FUNC-001 and FUNC-002. Execution of the new harness remains pending.

@@ -12,7 +12,8 @@
   },
   "devDependencies": {
     "typescript": "6.0.3",
-    "vite": "8.3.8"
+    "vite": "8.3.8",
+    "playwright": "1.65.2"
   },
   "engines": {
     "node": "24.22.3"

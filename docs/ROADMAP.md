@@ -11,3 +11,5 @@ The authoritative current implementation/evidence is [Status](STATUS.md); the br
 7. **Promotion/release/experimental production are distinct owner decisions.** Initial merge requires real HA evidence, branch rules/CI, knowledge transfer and no `.agent/` in final tree. Do not activate compatibility schedules, change minimum versions or release automatically. Production requires exact HA/SHA, backup/rollback and separate express authorization.
 
 The former documentation audit found the prior snapshot documentarily suitable; it does not substitute for independent cold recovery of the latest candidate.
+
+Run the owner-controlled validation candidate before resuming product development. P0 documentary cold recovery is closed; interrupted execution and final transfer remain separately tracked.

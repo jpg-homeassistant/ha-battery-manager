@@ -143,3 +143,21 @@ The owner raised the raw frontend cap to 65,000 bytes for the offline catalog in
 ## P0 consolidation after independent 4b4d405 audit
 
 Owner authorized one documentation-only consolidation on the feature branch. Findings H-01–H-11 and dispositions are in permanent Validation. No new functional work, execution authority or standing checkpoint push policy approved. Independent follow-up and actual final-tree transfer remain pending.
+
+## Validation infrastructure
+
+Verified remote a21f68a and successful matching CI 47678757844. P0 documentary
+recovery is closed; interrupted-execution recovery and final transfer are
+separate. No testing tools installed or executed by the agent.
+- Portable commands and per-run evidence layout drafted; Core warning filters
+  and package byte comparisons moved out of CI YAML. Coverage combines raw
+  branch datasets from both suites in one candidate run. Validation is pending
+  programmer execution.
+- Owner approved pinned Playwright 1.65.2/Chromium as development-only and
+  full CI on permanent-branch pushes and matching PRs. Exact npm integrity
+  metadata was recorded without installing tools. The browser harness reuses
+  all four fixtures; the real lab path requires a separate marker and local
+  auth and exercises cancellation without saving.
+- Prepared controlled validation instructions, exact file handoff and a
+  deliberate browser failure canary. P0 documentary closure is recorded.
+  Testing tools, coverage, builds and browsers have not been run in Codex.

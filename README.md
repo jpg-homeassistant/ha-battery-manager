@@ -21,3 +21,5 @@ Home Assistant OS and Home Assistant Container are supported targets. Docker or 
 For current evidence and onboarding, see [Status](docs/STATUS.md), [AGENTS.md](AGENTS.md) and [ADRs](docs/adr/README.md).
 
 See [Battery queries and automation authorization](docs/AUTOMATIONS.md) for action examples and current execution limits.
+
+Contributors can use the [portable validation commands and evidence guide](docs/VALIDATION_TOOLING.md).
