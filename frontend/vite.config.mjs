@@ -3,10 +3,9 @@ import { defineConfig } from "vite";
 export default defineConfig({
   build: {
     target: "es2022",
-    lib: {
-      entry: "src/panel.ts",
-      formats: ["es"],
-      fileName: () => "panel.js",
+    rolldownOptions: {
+      input: "src/panel.ts",
+      output: { entryFileNames: "panel.js" },
     },
     minify: true,
     sourcemap: false,

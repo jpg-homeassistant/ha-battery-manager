@@ -153,6 +153,9 @@ def group_readings(
             unassigned.append(reading)
             continue
         assignment_id = assignments.get(source.registry_id) if assignments is not None else None
+        if assignment_id == "":
+            unassigned.append(reading)
+            continue
         grouped[source.device_id, assignment_id].append(reading)
 
     sets: list[BatterySet] = []

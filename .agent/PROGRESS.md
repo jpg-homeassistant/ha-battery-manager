@@ -70,3 +70,8 @@
 
 - The owner approved checkpoint 1e53d55e5361bcfd61a50587417afeceb899fef6. CI 47642831818 succeeded, including seven in-memory Core tests and the package check. Reuse this evidence without rerunning it solely for this documentation change.
 - The owner deferred real validation and declined all Codex cloud execution for validation, including Docker probes, and any additional cloud resources or purchases. Preserve docs/VALIDATION.md and prefer an authorized isolated local environment separate from production. Batch future checks and keep all required merge and release gates.
+
+## First panel review
+
+- The owner reported successful installation and onboarding on local Home Assistant Container under Rancher Desktop, a localized Spanish sidebar title, discovery, cards/table, low filter, name search and sort, and opening device details. The exact runtime version, image digest and architecture were not supplied. Live updates, restart persistence, dark mode, mobile, accessibility and logs remain pending in that environment.
+- Refined the panel and authorized server-side filtering/sorting. CI is the only authorized build environment. The installation was reported by the owner; no local or Codex cloud instance was operated.

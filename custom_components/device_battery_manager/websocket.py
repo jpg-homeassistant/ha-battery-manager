@@ -18,11 +18,25 @@ from .discovery import Reading
 from .manager import BatteryManager
 
 ACTIVE_MANAGER: HassKey[BatteryManager] = HassKey(DOMAIN)
+_SEVERITY = {"critical": 0, "low": 1, "normal": 2, "unknown": 3, "unavailable": 4}
+_FACETS = ("states", "availability", "rooms", "kinds", "origins", "assignments")
+_SELECTION = probatio.All([probatio.All(str, probatio.Length(max=128))], probatio.Length(max=100))
 _PAGE: VolDictType = {
     probatio.Optional("limit", default=100): probatio.All(int, probatio.Range(min=1, max=200)),
     probatio.Optional("search", default=""): probatio.All(str, probatio.Length(max=128)),
     probatio.Optional("low_only", default=False): bool,
     probatio.Optional("sort", default="asc"): probatio.In(("asc", "desc")),
+    probatio.Optional("order_by", default="device"): probatio.In(
+        ("device", "room", "level", "status")
+    ),
+    probatio.Optional("filters", default={}): probatio.Schema(
+        {
+            **{probatio.Optional(key): _SELECTION for key in _FACETS},
+            probatio.Optional("minimum"): probatio.All(int, probatio.Range(min=0, max=100)),
+            probatio.Optional("maximum"): probatio.All(int, probatio.Range(min=0, max=100)),
+        }
+    ),
+    probatio.Optional("summary", default=False): bool,
     probatio.Optional("offset", default=0): probatio.All(int, probatio.Range(min=0, max=1_000_000)),
 }
 
@@ -42,6 +56,7 @@ def _source(manager: BatteryManager, reading: Reading) -> dict[str, Any]:
         "id": source.registry_id,
         "entity_id": source.entity_id,
         "name": entry.name or entry.original_name if entry is not None else None,
+        "origin": entry.platform if entry is not None else None,
         "kind": source.kind.value,
         "status": reading.status.value,
         "percent": reading.percent,
@@ -74,6 +89,8 @@ def _snapshot(
             "device_id": device_id,
             "name": device.name_by_user or device.name if device is not None else None,
             "area": {"id": area.id, "name": area.name} if area is not None else None,
+            "manufacturer": device.manufacturer if device is not None else None,
+            "model": device.model if device is not None else None,
             "sets": [],
             "unassigned": [],
         }
@@ -104,41 +121,118 @@ def _snapshot(
                 }
             )
 
-    search = query["search"].strip().casefold()
+    return _query_rows([*devices.values(), *orphans], query)
 
-    def matches(item: dict[str, Any]) -> bool:
+
+def _describe_row(item: dict[str, Any]) -> dict[str, set[str]]:
+    sets = item["sets"]
+    pending = item["unassigned"]
+    sources = pending + [source for group in sets for source in group["sources"]]
+    statuses = {source["status"] for source in sources}
+    known = statuses & {"normal", "low", "critical"}
+    availability = statuses & {"unknown", "unavailable"}
+    if known:
+        availability.add("complete")
+        if statuses - known:
+            availability.add("partial")
+    kinds = {source["kind"] for source in sources}
+    item["level"] = min(
+        (source["percent"] for source in sources if source["percent"] is not None), default=None
+    )
+    item["status"] = min(statuses, key=_SEVERITY.__getitem__, default="unknown")
+    if "partial" in availability:
+        item["availability"] = "partial"
+    elif known:
+        item["availability"] = "complete"
+    else:
+        item["availability"] = "unknown" if "unknown" in statuses else "unavailable"
+    item["kind"] = "combined" if len(kinds) > 1 else next(iter(kinds), "percent")
+    return {
+        "states": known,
+        "availability": availability,
+        "rooms": {item["area"]["id"] if item["area"] else ""},
+        "kinds": {item["kind"]},
+        "origins": {source["origin"] for source in sources if source["origin"]},
+        "assignments": ({"assigned"} if sets else set()) | ({"pending"} if pending else set()),
+    }
+
+
+def _query_rows(rows: list[dict[str, Any]], query: dict[str, Any]) -> dict[str, Any]:
+    search = query["search"].strip().casefold()
+    filters = query["filters"]
+    facets: dict[str, set[str]] = {key: set() for key in _FACETS}
+    rooms: dict[str, str] = {}
+    counts = dict.fromkeys(("low", "critical", "devices", "sets", "pending"), 0)
+    items = []
+    for item in rows:
+        values = _describe_row(item)
+        if query["summary"]:
+            for key, options in values.items():
+                facets[key].update(options)
+            if item["area"]:
+                rooms[item["area"]["id"]] = item["area"]["name"]
+            counts["devices"] += int(item["device_id"] is not None)
+            counts["sets"] += len(item["sets"])
+            counts["pending"] += len(item["unassigned"])
+            for group in item["sets"]:
+                if group["status"] in {"low", "critical"}:
+                    counts[group["status"]] += 1
+        if query["low_only"] and not values["states"] & {"low", "critical"}:
+            continue
+        if any(filters.get(key) and values[key].isdisjoint(filters[key]) for key in _FACETS):
+            continue
         sources = item["unassigned"] + [
-            source for battery_set in item["sets"] for source in battery_set["sources"]
+            source for group in item["sets"] for source in group["sources"]
         ]
-        if query["low_only"] and not any(
-            source["status"] in {"low", "critical"} for source in sources
+        if ("minimum" in filters or "maximum" in filters) and not any(
+            source["percent"] is not None
+            and filters.get("minimum", 0) <= source["percent"] <= filters.get("maximum", 100)
+            for source in sources
         ):
-            return False
-        area = item["area"]
-        names = [item["name"], area["name"] if area is not None else None]
+            continue
+        names = [item["name"], item["area"]["name"] if item["area"] else None]
         names.extend(source["name"] for source in sources)
         names.extend(source["entity_id"] for source in sources)
-        return not search or any(name and search in name.casefold() for name in names)
+        if not search or any(name and search in name.casefold() for name in names):
+            items.append(item)
 
-    def sort_key(item: dict[str, Any]) -> tuple[str, str]:
+    def identity(item: dict[str, Any]) -> tuple[str, str]:
         if item["device_id"] is not None:
             return (item["name"] or "").casefold(), item["device_id"]
         source = item["unassigned"][0]
         return (source["name"] or source["entity_id"]).casefold(), source["id"]
 
-    items = sorted(
-        (item for item in [*devices.values(), *orphans] if matches(item)),
-        key=sort_key,
-        reverse=query["sort"] == "desc",
-    )
+    def sort_key(item: dict[str, Any]) -> str | float:
+        match query["order_by"]:
+            case "room":
+                return item["area"]["name"].casefold() if item["area"] else ""
+            case "level":
+                return item["level"] if item["level"] is not None else 0
+            case "status":
+                return _SEVERITY[item["status"]]
+            case _:
+                return identity(item)[0]
+
+    items.sort(key=identity)
+    items.sort(key=sort_key, reverse=query["sort"] == "desc")
+    if query["order_by"] == "level":
+        items.sort(key=lambda item: item["level"] is None)
     offset = query["offset"]
     end = offset + query["limit"]
-    return {
+    result = {
         "available": True,
         "items": items[offset:end],
         "next_offset": end if end < len(items) else None,
         "total": len(items),
     }
+    if query["summary"]:
+        result["summary"] = {
+            "inventory": len(rows),
+            "counts": counts,
+            "options": {key: sorted(options) for key, options in facets.items()},
+            "rooms": rooms,
+        }
+    return result
 
 
 @websocket_api.websocket_command({"type": f"{DOMAIN}/inventory", **_PAGE})
@@ -195,7 +289,7 @@ def _subscribe_inventory(
         "type": f"{DOMAIN}/assign_source",
         probatio.Required("source_id"): probatio.All(str, probatio.Length(min=1, max=64)),
         probatio.Required("assignment"): probatio.Any(
-            None, probatio.All(str, str.strip, probatio.Length(min=1, max=48))
+            None, probatio.All(str, str.strip, probatio.Length(max=48))
         ),
     }
 )

@@ -400,18 +400,40 @@ async def test_inventory_query_precedes_pagination_and_excludes_hidden_sources(
     page = (await client.receive_json())["result"]
     assert [item["name"] for item in page["items"]] == ["Zulu", "Bravo"]
 
-    await client.send_json({"id": 4, **command, "search": "SECRET", "low_only": True})
+    await client.send_json(
+        {
+            "id": 4,
+            **command,
+            "sort": "asc",
+            "order_by": "level",
+            "filters": {"states": ["critical", "normal"], "maximum": 70},
+            "summary": True,
+        }
+    )
+    page = (await client.receive_json())["result"]
+    assert [item["name"] for item in page["items"]] == ["Zulu", "Alpha"]
+    assert page["items"][0]["level"] == 0
+    assert page["summary"]["inventory"] == 3
+    assert page["summary"]["counts"]["critical"] == 1
+
+    await client.send_json(
+        {"id": 5, **command, "order_by": "status", "offset": 1, "limit": 1}
+    )
+    page = (await client.receive_json())["result"]
+    assert [item["name"] for item in page["items"]] == ["Alpha"]
+
+    await client.send_json({"id": 6, **command, "search": "SECRET", "low_only": True})
     page = (await client.receive_json())["result"]
     assert page["items"] == []
     assert page["total"] == 0
     assert page["next_offset"] is None
 
-    await client.send_json({"id": 5, **command, "search": "zULu"})
+    await client.send_json({"id": 7, **command, "search": "zULu"})
     page = (await client.receive_json())["result"]
     assert [item["name"] for item in page["items"]] == ["Zulu"]
 
     await client.send_json(
-        {"id": 6, "type": f"{DOMAIN}/subscribe_inventory", "limit": 1, "low_only": True}
+        {"id": 8, "type": f"{DOMAIN}/subscribe_inventory", "limit": 1, "low_only": True}
     )
     assert (await client.receive_json())["success"]
     page = (await client.receive_json())["event"]
