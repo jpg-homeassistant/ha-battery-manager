@@ -96,9 +96,8 @@ const GLYPHS = {
 const icon = (name: keyof typeof GLYPHS, percent?: number, binary?: Status) => html`
   <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
     <path d=${GLYPHS[name]}></path>
-    ${binary ? html`<path transform="translate(8 9) scale(.33)" d=${GLYPHS[binary]}></path>` : nothing}
-    ${percent == null ? nothing : html`<rect x="8" y=${20 - percent * .14}
-      width="8" height=${percent * .14}></rect>`}
+    <path transform="translate(8 9) scale(.33)" d=${binary ? GLYPHS[binary] : ""}></path>
+    <rect x="8" y=${20 - (percent ?? 0) * .14} width="8" height=${(percent ?? 0) * .14}></rect>
   </svg>`;
 const itemKey = (item: Item) => item.device_id ?? item.unassigned[0]?.id ?? "";
 
@@ -137,7 +136,7 @@ class DeviceBatteryPanel extends LitElement {
     main { padding: clamp(1rem, 3vw, 2rem); max-inline-size: 90rem; margin-inline: auto; }
     a { color: inherit; display: inline-flex; min-block-size: 2.75rem; align-items: center; }
     h1 { margin: 0; font-size: 1.35rem; }
-    h2 { font-size: 1.15rem; }
+    h2 { font-size: 1.1rem; }
     button, input, select {
       font: inherit; color: inherit; background: var(--card-background-color, Canvas);
       border: 1px solid var(--divider-color, GrayText); border-radius: .5rem;
@@ -146,42 +145,47 @@ class DeviceBatteryPanel extends LitElement {
     button { cursor: pointer; }
     button:disabled { cursor: default; opacity: .65; }
     button[aria-pressed="true"] { border-color: currentColor; font-weight: 700; }
-    :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    :focus-visible { outline: 2px solid currentColor; }
     .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
-    .summary, .meta { color: var(--secondary-text-color, GrayText); }
+    .summary, .meta, small { color: var(--secondary-text-color, GrayText); }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); gap: .65rem; }
     .areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; align-items: start; }
     .area { min-inline-size: 0; border: 1px solid var(--divider-color, GrayText); border-radius: .75rem; padding: .55rem; background: var(--secondary-background-color, Canvas); }
-    .area h2 { margin: .2rem .25rem .55rem; }
+    .area h2 { margin: .25rem; }
     .area .grid { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
     .card { text-align: start; padding: .55rem; min-inline-size: 0; display: flex; align-items: flex-start; gap: .45rem; overflow-wrap: anywhere; }
     .card > svg { width: 2rem; height: 2rem; }
     .card-body { min-inline-size: 0; flex: 1; }
     .name { display: block; min-inline-size: 0; overflow-wrap: anywhere; }
     .range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
-    .field-row { display: flex; align-items: center; gap: .35rem; }
+    .field-row { display: flex; align-items: center; gap: .25rem; }
     .field-row label { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; margin-block: 0; }
     .card { background: var(--card-background-color, Canvas); border: 1px solid var(--divider-color, GrayText); border-radius: .5rem; }
-    .dialog-body select, .dialog-body input:not([type=checkbox]) { max-inline-size: 100%; }
+    dialog select, dialog input { max-width: 100%; }
 
-    .dialog-header .icon { flex: none; background: transparent; border-color: transparent; color: var(--primary-text-color); }
+    .dialog-header button { flex: none; background: none; border-color: transparent; }
     [dir=rtl] .back svg { transform: scaleX(-1); }
-    dialog footer p { margin: 0; flex-basis: 100%; }
+    footer p { flex-basis: 100%; }
     .detail-level { padding: .7rem; border-radius: .6rem; background: var(--secondary-background-color, Canvas); }
     .detail-level svg { width: 3rem; height: 3rem; }
-    #name-tip { color: var(--primary-text-color); background: var(--card-background-color, Canvas); position: fixed; inset: auto; margin: 0; padding: .4rem .6rem; max-width: min(24rem, calc(100vw - 20px)); box-sizing: border-box; overflow-wrap: anywhere; }
-    .range input { min-inline-size: 0; inline-size: 100%; box-sizing: border-box; }
-    .summary button { border-radius: 2rem; }
+    #name-tip { position: fixed; inset: auto; margin: 0; max-width: min(24rem, 95vw); overflow-wrap: anywhere; }
+    .range :is(input, select) { width: 100%; box-sizing: border-box; }
+    .chips { margin-block: .5rem 1rem; }
+    .chips button { border-radius: 2rem; overflow-wrap: anywhere; max-width: 100%; }
+    input[role=switch] { appearance: none; inline-size: 2.4rem; border-radius: 2rem;
+      background: radial-gradient(circle at 25%, currentColor 22%, transparent 24%); }
+    input[role=switch]:checked { color: var(--primary-color, Highlight); border-color: currentColor;
+      background-position: .95rem 0; background-repeat: no-repeat; }
+    input[role=switch]:dir(rtl) { transform: scaleX(-1); }
     @media (min-width: 601px) and (hover: hover) {
       .compact .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     }
     .table { overflow: auto; max-block-size: 72vh; }
     thead th { position: sticky; inset-block-start: 0; z-index: 1; background: var(--secondary-background-color, Canvas); }
-    td, th { max-inline-size: 22rem; }
+    th { max-inline-size: 22rem; }
     th .link { max-inline-size: 100%; }
-    tbody tr:hover { background: var(--secondary-background-color, Canvas); }
     .dense th, .dense td { padding-block: .1rem; }
-    .dense .card { padding: .35rem; gap: .2rem; }
+    .dense .card { padding: .35rem; }
     .search, .status, .level, strong, .link, .dialog-header, .icon {
       display: flex; align-items: center; gap: .4rem;
     }
@@ -199,13 +203,12 @@ class DeviceBatteryPanel extends LitElement {
     .dialog-header h2 { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
     .facets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .4rem; }
     .sources { padding: 0; list-style: none; }
-    .sources li { display: grid; gap: .2rem; border-block-end: 1px solid var(--divider-color, GrayText); padding-block: .4rem; }
+    .sources li { display: grid; padding: .4rem 0; }
     .primary { color: var(--text-primary-color, HighlightText); background: var(--primary-color, Highlight); }
-    .detail-level { font-size: 1.15rem; }
-    small { display: block; color: var(--secondary-text-color, GrayText); }
+    small { display: block; }
     table { border-collapse: separate; border-spacing: 0; inline-size: 100%; }
     th, td { padding: .55rem; text-align: start; border-block-end: 1px solid var(--divider-color, GrayText); }
-    .pagination { margin-block-start: 1.25rem; }
+    .pagination { margin-top: 1rem; }
     dialog {
       border: 1px solid var(--divider-color, GrayText); border-radius: 1rem;
       padding: 0; color: inherit; background: var(--card-background-color, Canvas);
@@ -213,9 +216,8 @@ class DeviceBatteryPanel extends LitElement {
     }
     dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
     dialog form { display: contents; }
-    .dialog-header, .dialog-body, dialog footer { padding: .8rem 1rem; }
+    .dialog-header, .dialog-body, dialog footer { padding: .75rem; }
     .dialog-body { overflow: auto; min-block-size: 0; }
-    .dialog-header { border-block-end: 1px solid var(--divider-color, GrayText); }
     dialog footer { border-block-start: 1px solid var(--divider-color, GrayText); justify-content: end; }
     details summary { cursor: pointer; padding-block: .6rem; }
     .area-options { max-block-size: 10rem; overflow: auto; }
@@ -393,7 +395,7 @@ class DeviceBatteryPanel extends LitElement {
     } catch { return DEFAULTS; }
   }
 
-  private setPreferences(patch: Partial<Preferences>): void {
+  private setPreferences(patch: Partial<Preferences>, refresh = true): void {
     const order = this.orderBy;
     const descending = this.descending;
     this.preferences = { ...this.preferences, ...patch };
@@ -402,14 +404,12 @@ class DeviceBatteryPanel extends LitElement {
         localStorage.setItem(`${DOMAIN}:view:${this.preferencesUser}`, JSON.stringify(this.preferences));
       } catch { /* The current session still keeps the preferences. */ }
     }
-    if (order !== this.orderBy || descending !== this.descending || patch.grouping || patch.view) this.refreshQuery();
+    if (refresh && (order !== this.orderBy || descending !== this.descending || patch.grouping || patch.view)) this.refreshQuery();
   }
 
-  private setOrder(column: Column): void {
-    const descending = column === this.orderBy && !this.descending;
-    this.setPreferences(this.preferences.view === "cards"
-      ? { cards: column, cardDescending: descending }
-      : { table: column, tableDescending: descending });
+  private setOrder(column: Column, descending = column === this.orderBy && !this.descending, refresh = true): void {
+    const view = this.preferences.view;
+    this.setPreferences({ [view]: column, [view === "cards" ? "cardDescending" : "tableDescending"]: descending }, refresh);
   }
 
   private setSearch(value: string, immediate = false): void {
@@ -428,7 +428,7 @@ class DeviceBatteryPanel extends LitElement {
   private clearFilters(): void {
     this.filters = {};
     this.refreshQuery();
-    this.renderRoot.querySelector<HTMLInputElement>("input[type=search]")?.focus();
+    this.focusAfterUpdate("#open-filters");
   }
 
   private get locale(): string {
@@ -525,6 +525,7 @@ class DeviceBatteryPanel extends LitElement {
     clearTimeout(this.debounce);
     this.search = this.searchDraft.trim();
     this.filters = filters;
+    this.setOrder(data.get("order") as Column, data.get("direction") === "desc", false);
     this.closeDialog();
     this.refreshQuery();
   }
@@ -551,7 +552,9 @@ class DeviceBatteryPanel extends LitElement {
         ${options.map((value) => html`<label class="checkbox">
           <input type="checkbox" name=${facet} .value=${value}
             .checked=${this.filters[facet]?.includes(value) ?? false}>
-          ${facet === "states" ? this.status(value as Status) : this.filterLabel(facet, value)}
+          ${this.filterLabel(facet, value)}
+          ${facet === "states" && this.preferences.indicators && (value === "critical" || value === "low")
+            ? this.snapshot?.summary?.attention?.[value] ?? nothing : nothing}
         </label>`)}
       </div>
     </fieldset>`;
@@ -562,6 +565,13 @@ class DeviceBatteryPanel extends LitElement {
       ${this.dialogHeader(this.t("filters"))}
       <form @submit=${this.applyFilters}>
         <div class="dialog-body">
+        <fieldset><legend>${this.t("sorting")}</legend><div class="range">
+          <label>${this.t("cardsOrder")}<select name="order">${COLUMNS.map((column) =>
+            html`<option value=${column}>${this.t(column)}</option>`)}</select></label>
+          <label>${this.t("direction")}<select name="direction">
+            <option value="asc">${this.t("ascending")}</option><option value="desc">${this.t("reverse")}</option>
+          </select></label>
+        </div></fieldset>
         ${this.filterGroup("states")}
         ${this.filterGroup("rooms")}
         <fieldset><legend>${this.t("range")}</legend><div class="range">
@@ -639,6 +649,9 @@ class DeviceBatteryPanel extends LitElement {
         input.value = String(this.filters[input.name as "minimum" | "maximum"] ?? "");
         input.setCustomValidity("");
       }
+    });
+    this.renderRoot.querySelectorAll<HTMLSelectElement>("#filters select").forEach((select) => {
+      select.value = select.name === "order" ? this.orderBy : this.descending ? "desc" : "asc";
     });
     this.renderRoot.querySelector("#filters details")?.removeAttribute("open");
     this.showDialog("filters");
@@ -767,20 +780,24 @@ class DeviceBatteryPanel extends LitElement {
     }
   }
 
-  private fieldList(labels: Record<string, string>, fields: string[], update: (next: string[]) => void, disabled = false) {
-    return [...new Set([...fields, ...Object.keys(labels)])].filter((key) => key in labels)
-      .map((key) => {
-        const index = fields.indexOf(key);
-        return html`<div class="field-row"><label class="checkbox"><input type="checkbox"
-          ?disabled=${disabled} .checked=${index >= 0}
+  private fieldList<T extends string>(labels: Record<T, string>, fields: T[],
+    update: (next: T[]) => void, disabled = false, required: T[] = []) {
+    const keys = Object.keys(labels) as T[];
+    return [...new Set([...fields, ...keys])].filter((key) => keys.includes(key)).map((key) => {
+      const index = fields.indexOf(key);
+      return html`<div class="field-row" tabindex="-1" data-field=${key}><label class="checkbox">
+        <input type="checkbox" ?disabled=${disabled || required.includes(key)} .checked=${index >= 0}
           @change=${() => update(index < 0 ? [...fields, key] : fields.filter((field) => field !== key))}>
-          ${labels[key]}</label>${index > 0 && !disabled ? html`<button type="button"
-            aria-label=${this.t("moveEarlier") + " " + labels[key]} @click=${() => {
-              const next = [...fields];
-              [next[index - 1], next[index]] = [next[index], next[index - 1]];
-              update(next);
-            }}>↑</button>` : nothing}</div>`;
-      });
+        ${labels[key]}</label>${[-1, 1].map((step) => html`<button type="button" class="icon"
+          ?disabled=${disabled || index < 0 || !fields[index + step]}
+          aria-label=${this.t(step < 0 ? "moveEarlier" : "moveLater") + " " + labels[key]}
+          @click=${() => {
+            const next = [...fields];
+            [next[index], next[index + step]] = [next[index + step], next[index]];
+            update(next);
+            this.focusAfterUpdate(`dialog[open] [data-field="${CSS.escape(key)}"]`);
+          }}>${step < 0 ? "↑" : "↓"}</button>`)}</div>`;
+    });
   }
 
   private infoValue(row: Information): string {
@@ -922,42 +939,30 @@ class DeviceBatteryPanel extends LitElement {
   }
 
   private renderReadings(item: Item) {
-    return html`${item.sets.map((set) => html`
-            ${set.assignment_id ? html`<h4>${set.assignment_id}</h4>` : nothing}
-            <ul class="sources">${set.sources.map((row) =>
-              this.renderSource(row, item, set.assignment_id))}</ul>`)}
-          ${item.unassigned.length ? html`<h4>${this.t("unassigned")}</h4>
-            <ul class="sources">${item.unassigned.map((row) => this.renderSource(row, item, null))}</ul>`
-            : nothing}`;
+    return [...item.sets, { assignment_id: "", sources: item.unassigned }]
+      .filter(({ sources }) => sources.length)
+      .map(({ assignment_id, sources }) => html`
+        ${assignment_id !== null ? html`<h4>${assignment_id || this.t("unassigned")}</h4>` : nothing}
+        <ul class="sources">${sources.map((row) => this.renderSource(row, item, assignment_id || null))}</ul>`);
   }
 
   private renderPreferences() {
     return html`<dialog id="presentation" aria-label=${this.t("presentation")}>
       ${this.dialogHeader(this.t("presentation"))}
       <div class="dialog-body">${(["fullNames", "dense", "indicators", "advanced"] as const).map((field) => html`<label class="checkbox">
-        <input type="checkbox" .checked=${this.preferences[field]} @change=${(event: Event) =>
+        <input type="checkbox" role=${field === "advanced" ? "switch" : "checkbox"}
+          aria-describedby=${field === "advanced" ? "advanced-help" : nothing} .checked=${this.preferences[field]} @change=${(event: Event) =>
           this.setPreferences({ [field]: (event.target as HTMLInputElement).checked })}>
         ${this.t(field)}</label>`)}
+      <small id="advanced-help">${this.t("advancedHelp")}</small>
       <fieldset><legend>${this.t("cardFields")}</legend>
         ${this.fieldList({ level: this.t("level"), status: this.t("status"), room: this.t("room") },
           this.preferences.fields, (fields) => this.setPreferences({ fields }))}
       </fieldset>
       <fieldset><legend>${this.t("columns")}</legend>
-        ${(["room", "level"] as const).map((column) => html`<label class="checkbox">
-          <input type="checkbox" .checked=${this.preferences.columns.includes(column)}
-            @change=${(event: Event) => this.setPreferences({
-              columns: (event.target as HTMLInputElement).checked
-                ? [...this.preferences.columns, column]
-                : this.preferences.columns.filter((value) => value !== column),
-            })}>${this.t(column)}</label>`)}
-        <ol>${this.preferences.columns.map((column, index) => html`<li>
-          ${this.t(column)} ${index ? html`<button type="button"
-            aria-label=${`${this.t("moveEarlier")}: ${this.t(column)}`}
-            @click=${() => {
-              const columns = [...this.preferences.columns];
-              [columns[index - 1], columns[index]] = [columns[index], columns[index - 1]];
-              this.setPreferences({ columns });
-            }}>↑</button>` : nothing}</li>`)}</ol>
+        ${this.fieldList({ device: this.t("device"), room: this.t("room"), level: this.t("level"),
+          status: this.t("status") }, this.preferences.columns, (columns) => this.setPreferences({ columns }),
+          false, ["device", "status"])}
       </fieldset></div>
       <footer class="controls">${this.closeButton()}</footer>
     </dialog>`;
@@ -973,14 +978,14 @@ class DeviceBatteryPanel extends LitElement {
     }
   }
 
-  private changeFilter(facet: Facet, keys: string[], add: boolean): void {
-    const current = this.filters[facet] ?? [];
-    const next = add ? [...new Set([...current, ...keys])] : current.filter((key) => !keys.includes(key));
+  private removeFilter(facet: Facet, value: string): void {
     const filters = { ...this.filters };
-    if (next.length) filters[facet] = next;
+    const next = filters[facet]?.filter((key) => key !== value);
+    if (next?.length) filters[facet] = next;
     else delete filters[facet];
     this.filters = filters;
     this.refreshQuery();
+    this.focusAfterUpdate("#open-filters");
   }
 
   private groupLabel(key: string, item: Item): string {
@@ -1065,6 +1070,7 @@ class DeviceBatteryPanel extends LitElement {
       .replace("{count}", number.format(total));
     const active = Object.keys(this.filters).length;
     const summary = this.snapshot?.summary;
+    const inventory = summary?.inventory ?? total;
 
     return html`
       <main @pointerover=${this.showNameTip} @pointerout=${this.leaveNameTip}
@@ -1090,39 +1096,21 @@ class DeviceBatteryPanel extends LitElement {
               grouping: (event.target as HTMLSelectElement).value as Grouping,
             })}>${GROUPINGS.map((grouping) => html`<option value=${grouping}>
               ${this.t(grouping === "none" ? "noGrouping" : grouping)}</option>`)}</select>
-            <select aria-label=${this.t("cardsOrder")} .value=${this.orderBy}
-              @change=${(event: Event) => this.setOrder((event.target as HTMLSelectElement).value as Column)}>
-              ${COLUMNS.map((column) => html`<option value=${column}>${this.t(column)}</option>`)}</select>
-            <button type="button" class="icon" aria-label=${this.t("reverse")} aria-pressed=${this.descending}
-              title=${this.t("reverse")} @click=${() => this.setOrder(this.orderBy)}>${this.descending ? "↓" : "↑"}</button>`
-            : nothing}
-          <button type="button" class="icon" aria-haspopup="dialog"
+            ` : nothing}
+          <button id="open-filters" type="button" class="icon" aria-haspopup="dialog"
             aria-label=${active ? `${this.t("filters")} (${number.format(active)})` : this.t("filters")}
             title=${this.t("filters")} @click=${() => this.openFilters()}>
             ${icon("filters")}${active ? number.format(active) : nothing}</button>
           ${this.iconButton("settings", this.t("presentation"), () => this.showDialog("presentation"))}
-          ${active ? html`<button class="link" type="button"
-            @click=${() => this.clearFilters()}>${this.t("clearFilters")}</button>` : nothing}
         </header>
-        <div class="controls summary">
-          <p role="status">${this.failed ? this.t("loadError") : !this.snapshot
+        <p class="summary" role="status">${this.failed ? this.t("loadError") : !this.snapshot
             ? this.t("loading") : !this.snapshot.available ? this.t("offline")
-            : total ? count : summary?.inventory ? this.t(active ? "empty" : "emptySearch") : this.t("noInventory")}</p>
-          ${this.preferences.indicators && summary?.attention ? html`
-            <span>${this.t("allReadings")}</span>
-            ${(["critical", "low", "no_data"] as const).map((status) => {
-              const facet = status === "no_data" ? "availability" : "states";
-              const keys = status === "no_data" ? ["unknown", "unavailable"] : [status];
-              const pressed = keys.every((key) => this.filters[facet]?.includes(key));
-              return summary.attention?.[status] ? html`<button type="button"
-                aria-pressed=${pressed} @click=${() => this.changeFilter(facet, keys, !pressed)}>
-                ${this.t(status)} ${number.format(summary.attention[status])}</button>` : nothing;
-            })}
-          ` : nothing}
-        </div>
-        <div class="controls">${FACETS.flatMap((facet) => (this.filters[facet] ?? []).map((value) =>
+            : !inventory ? this.t("noInventory") : !total ? this.t(active ? "empty" : "emptySearch")
+            : total === inventory ? count : `${count} ${this.t("ofTotal").replace("{total}", number.format(inventory))}`}</p>
+        ${active ? html`<section class="controls chips" aria-label=${this.t("filters")}><strong>${this.t("filters")}:</strong>
+          ${FACETS.flatMap((facet) => (this.filters[facet] ?? []).map((value) =>
           html`<button type="button" aria-label=${this.t("removeFilter") + " " + this.filterLabel(facet, value)}
-            @click=${() => this.changeFilter(facet, [value], false)}>${this.filterLabel(facet, value)} ×</button>`))}
+            @click=${() => this.removeFilter(facet, value)}>${this.filterLabel(facet, value)} ×</button>`))}
           ${this.filters.minimum != null || this.filters.maximum != null ? html`<button type="button"
             aria-label=${this.t("removeFilter") + " " + this.t("range")} @click=${() => {
               const filters = { ...this.filters };
@@ -1130,8 +1118,10 @@ class DeviceBatteryPanel extends LitElement {
               delete filters.maximum;
               this.filters = filters;
               this.refreshQuery();
+              this.focusAfterUpdate("#open-filters");
             }}>${number.format(this.filters.minimum ?? 0)}–${number.format(this.filters.maximum ?? 100)} % ×</button>` : nothing}
-        </div>
+          <button class="link" type="button" @click=${() => this.clearFilters()}>${this.t("clearFilters")}</button>
+        </section>` : nothing}
         ${this.preferences.view === "cards" ? this.preferences.grouping === "none" ? html`
           <div class="grid">${items.map((item) => this.card(item))}</div>` : html`
           <div class="areas">${[...rooms].map(([key, group]) => html`<section class="area">

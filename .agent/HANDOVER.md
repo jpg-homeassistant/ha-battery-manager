@@ -7,3 +7,5 @@ The next gate is independent code review and the owner's isolated Rancher Deskto
 The corrective dialog pass is separate from ongoing compatibility infrastructure. Review it in the isolated lab, including browser/system back, themes, RTL and assistive technology. The panel does not modify Home Assistant history.
 
 The compatibility increment prepares a read-only, SHA-resolved Core matrix, stable-window and beta discovery, native job evidence, reporting and hotfix/sync routing. See [Compatibility](../docs/COMPATIBILITY.md). Activation and Ruleset changes require separate authorization. The independently committed dialog refinement still awaits lab review.
+
+The owner approved the detail/configuration direction. This checkpoint moved sorting into Filters, consolidated field controls, fixed SVG battery fill and reviewed Marketplace metadata and badge evidence. Review the built panel against real HA themes, RTL and assistive technology in the isolated lab. Compatibility activation and any installation-floor change remain separately authorized decisions.

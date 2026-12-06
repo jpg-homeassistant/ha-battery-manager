@@ -130,6 +130,12 @@ class CompatibilityTests(unittest.TestCase):
                     ]
                 }
                 rows = [{"ref": "main", "status": "planned", "key": str(i)} for i in range(3)]
+                rows.extend(
+                    [
+                        {"ref": "main", "status": "pending", "version": "2026.10.4"},
+                        {"ref": "develop", "status": "not_applicable"},
+                    ]
+                )
                 with (
                     patch.object(compat, "github", return_value=jobs),
                     patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}),
@@ -138,7 +144,7 @@ class CompatibilityTests(unittest.TestCase):
                 data = json.loads(report.read_text())
                 self.assertEqual(
                     [x["status"] for x in data["results"]],
-                    ["passed", "test_failure", "infrastructure_error"],
+                    ["passed", "test_failure", "infrastructure_error", "pending", "not_applicable"],
                 )
                 self.assertIn("| main |", summary.read_text())
             finally:

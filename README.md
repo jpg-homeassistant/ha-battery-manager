@@ -2,9 +2,11 @@
 
 A local-first Home Assistant integration for centralized battery management.
 
-**Status: development preview.** The integration includes UI setup, native battery discovery, and the Batteries panel with live updates and contextual source assignments. Catalog, stock, replacement history and notifications remain planned. The target distribution is Home Assistant Marketplace.
+**Status: development preview.** The integration includes UI setup, native battery discovery, and the Batteries panel with live updates and contextual source assignments. Catalog, stock, replacement history and notifications remain planned. Home Assistant Marketplace is the intended distribution channel. The integration is not listed in its catalog.
 
 Start with [AGENTS.md](AGENTS.md), [specification](docs/SPECIFICATION.md), [development guide](docs/DEVELOPMENT.md) and [repository bootstrap](docs/BOOTSTRAP.md).
+
+See [compatibility evidence and badge status](docs/COMPATIBILITY.md#readme-indicators) for the current verification state.
 
 ## License and attribution
 

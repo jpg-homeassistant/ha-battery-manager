@@ -16,7 +16,7 @@ Design each workflow around the user's battery task. Offer useful defaults, sett
 
 ### Native Home Assistant UX
 
-Follow the tagged Home Assistant conventions for navigation, dialogs and form controls where they fit the integration. Prefer supported theme variables, native elements and public contracts.
+Before changing a control, check its equivalent in the tagged Home Assistant frontend. Follow its navigation, control semantics, layout and theme conventions. Reuse an upstream component only when its public contract and availability across supported series are established. Otherwise use accessible native controls, theme variables and logical layout, preserving keyboard, touch, RTL and disabled behavior.
 
 ### Continuous Home Assistant Compatibility
 

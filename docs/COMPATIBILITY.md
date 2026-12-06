@@ -1,6 +1,8 @@
 # Home Assistant compatibility and maintenance
 
-Device Battery Manager supports the latest three monthly stable Home Assistant Core series. Each series is represented in regular testing by its latest published patch. Only an exact version and integration SHA with current evidence has been verified. Older releases can be checked manually. The technical floor, rolling support window and HACS minimum are independent. Changing a declared floor requires owner approval. If there is a declared minimum, test that version before release.
+The validation window covers the latest three monthly stable Home Assistant Core series. It describes the intended support window and does not establish install support. Each series is represented in regular testing by its latest published patch. Only an exact version and integration SHA with current evidence has been verified. Older releases can be checked manually. The technical floor, rolling validation window and declared Marketplace minimum are independent. Changing a declared floor requires owner approval. If there is a declared minimum, test that version before release.
+
+The Marketplace still reads the repository’s technical `hacs.json` format. Its `homeassistant` value remains `2026.12.0`, so earlier series are validation targets outside the declared installation range. The technical floor is unestablished. Core 2026.10.4 remains pending without its exact test fixture. The owner can retain the floor and evaluate older versions experimentally, or authorize a lower floor once the exact version and intended range have sufficient evidence. Device Battery Manager is not listed in the Marketplace catalog.
 
 ## Sources and evidence
 
@@ -39,4 +41,18 @@ After owner-approved promotion of the trusted workflow, confirm both permanent r
 
 Keep main's current strict check during activation. Revisit the previously proposed loose check only through its existing authorization procedure if normal promotion requires it. Confirm the required trusted workflow capability separately if stronger organization-level enforcement is needed. The check runs on ready and draft PR events without path filters or automatic beta gating. Repository administrators should independently review any workflow or test changes. Resolve code refs at plan time and check out only exact SHAs for the isolated read-only matrix. Planner and reporter use GitHub job metadata and do not consume test-generated artifacts.
 
-References: [GitHub schedule and dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows), [GitHub Rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets), [GitHub Actions Jobs API](https://docs.github.com/en/rest/actions/workflow-jobs), [HACS repository configuration](https://www.hacs.xyz/docs/publish/start/#hacsjson).
+References: [GitHub schedule and dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows), [GitHub Rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets), [GitHub Actions Jobs API](https://docs.github.com/en/rest/actions/workflow-jobs), [Marketplace repository metadata](https://contributors.home-assistant.io/marketplace/reference/hacs-json/).
+
+
+## README indicators
+
+Only CI, HA Stable, HA Compatibility and HA Beta are planned. Until the workflows are active on `main` and give trustworthy evidence for the current SHA, the README links here instead of displaying badge images.
+
+| Badge | Required evidence | Current status |
+| --- | --- | --- |
+| CI | Product Foundation CI push on the current main SHA, including build, tests and integrity | Deferred. The native main badge is green for foundation-only run 47572779376. Use the native main push badge once the product workflow is active and verified. |
+| HA Stable | Successful exact latest stable Core suite for the current main SHA | Deferred |
+| HA Compatibility | Successful exact representative for each of the three stable series on that same SHA | Deferred |
+| HA Beta | Successful exact current beta suite on that same SHA | Deferred |
+
+A workflow-level result may be green when a row is pending, not applicable or absent. Neither it nor a successful run on another ref is evidence for an individual badge. Review exact report rows and job links instead. Selecting a trustworthy dynamic status mechanism for the three per-target badges is deferred until the report is active. No external badge service, credentials, write access or separately maintained badge jobs are needed for this checkpoint.
