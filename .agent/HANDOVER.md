@@ -22,3 +22,10 @@ The recovery push of 7b672ce was confirmed. A focused local correction
 requires separate fast-forward approval before publication. Obtain the exact
 new SHA in a fresh directory outside the laboratory, then have the programmer
 run the negative browser control and one full validation. E2E is separate.
+
+Latest human evidence: a7381a2 Windows setup passed. The first negative run
+was blocked by malformed JUnit; ordinary suites, coverage and E2E remain open.
+After specific fast-forward approval, update the existing validation copy in
+place, preserve compatible environments, run self-test and then full. Ask for
+the compact UTF-8 summary first. Compatibility minimum and constraints review
+is pending without any matrix or workflow change.

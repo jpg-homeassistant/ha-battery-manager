@@ -56,3 +56,9 @@ Only CI, HA Stable, HA Compatibility and HA Beta are planned. Until the workflow
 | HA Beta | Successful exact current beta suite on that same SHA | Deferred |
 
 A workflow-level result may be green when a row is pending, not applicable or absent. Neither it nor a successful run on another ref is evidence for an individual badge. Review exact report rows and job links instead. Selecting a trustworthy dynamic status mechanism for the three per-target badges is deferred until the report is active. No external badge service, credentials, write access or separately maintained badge jobs are needed for this checkpoint.
+
+Pending compatibility review: verify the explicitly supported minimum
+Python against tagged Core metadata and actual fixture requirements, audit
+the exact dependency constraints for each selected Core revision, and
+validate the declared Home Assistant minimum even when outside the rolling
+window. No matrix expansion or workflow activation is implied.

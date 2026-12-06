@@ -1,7 +1,9 @@
 """Regressions for candidate identity and fail-closed validation reporting."""
 
+import io
 import json
 import subprocess
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -106,3 +108,55 @@ def test_synthetic_requires_exact_completed_scope(tmp_path: Path, monkeypatch: M
             report.verify_step("synthetic")
     write(names)
     report.verify_step("synthetic")
+
+    write(names)
+    suite = ET.parse(junit)
+    grouping = suite.find("testcase[@name='grouping.html']")
+    assert grouping is not None
+    failure = ET.SubElement(grouping, "failure", message="Error: DBM_EXPECTED_NEGATIVE_ASSERTION")
+    suite.write(junit, encoding="utf-8")
+    report.verify_step("synthetic", negative=True)
+    with pytest.raises(ValueError):
+        report.verify_step("synthetic")
+
+    failure.set("message", 'Error: Óptica <x> & "msg"\nsegunda')
+    suite.write(junit, encoding="utf-8")
+    with pytest.raises(ValueError, match="exactly the expected"):
+        report.verify_step("synthetic", negative=True)
+    report.write("failed")
+    errors = (report.path / "errors.md").read_text(encoding="utf-8")
+    assert 'Error: Óptica <x> & "msg"' in errors
+    assert "Malformed JUnit" not in errors
+
+    junit.write_bytes(b"<testsuite>\x1b</testsuite>")
+    with pytest.raises(ValueError, match="readable JUnit"):
+        report.verify_step("synthetic", negative=True)
+    report.write("failed")
+    assert "Malformed JUnit" in (report.path / "errors.md").read_text(encoding="utf-8")
+
+
+def test_report_presentation_on_ascii_redirects(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
+    root = tmp_path / "validación 測試"
+    root.mkdir()
+    identity = {"sha": "a" * 40, "dirty": False, "fingerprint": "b" * 64}
+    monkeypatch.setattr("scripts.validation_report.candidate", lambda _: identity)
+    monkeypatch.setattr(dev, "candidate", lambda _: identity)
+    monkeypatch.setattr(dev, "ROOT", root)
+    monkeypatch.setattr(dev, "execute", lambda report, step: None)
+    with (
+        io.TextIOWrapper(io.BytesIO(), encoding="ascii", write_through=True) as stdout,
+        io.TextIOWrapper(io.BytesIO(), encoding="ascii", write_through=True) as stderr,
+        monkeypatch.context() as redirect,
+    ):
+        redirect.setattr(sys, "stdout", stdout)
+        redirect.setattr(sys, "stderr", stderr)
+        # A directory cannot be opened for appending the optional summary.
+        assert dev.validate("lint", ("lint",), summary_file=root) == 0
+        stdout.seek(0)
+        stderr.seek(0)
+        location = stdout.read().strip().removeprefix("Evidence: ")
+        assert location.startswith("test-results/") and location.endswith("/summary.md")
+        assert "Status: **passed**" in (root / location).read_text(encoding="utf-8")
+        diagnostic = stderr.read()
+        assert "Could not copy the report summary" in diagnostic
+        assert r"validaci\xf3n" in diagnostic

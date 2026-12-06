@@ -6,9 +6,12 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
-const canary = process.env.DBM_SYNTHETIC_NEGATIVE_CONTROL === "1";
+import { junit } from "./junit.mjs";
+
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const [mode, results] = process.argv.slice(2);
+const [mode, results, option] = process.argv.slice(2);
+const canary = mode === "synthetic" && option === "--negative-control";
+const negativeMarker = "DBM_EXPECTED_NEGATIVE_ASSERTION";
 const expected = JSON.parse(await readFile(new URL("./fixtures.json", import.meta.url), "utf8"));
 const fixtures = Object.keys(expected);
 const labCase = "UX-011_FUNC-001_FUNC-002_read_only_lab";
@@ -21,7 +24,6 @@ const routes = new Map([
 ]);
 const timeout = 15_000;
 const records = [];
-const xml = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 
 async function listen() {
   const server = createServer(async (request, response) => {
@@ -32,7 +34,7 @@ async function listen() {
     try {
       const file = await readFile(resolve(root, "." + path));
       const body = canary && path.endsWith("/grouping.html")
-        ? file.toString("utf8").replace('output.textContent = "Passed"', 'throw Error("Negative control")')
+        ? file.toString("utf8").replace('output.textContent = "Passed"', `check(false, "${negativeMarker}")`)
         : file;
       response.writeHead(200, {"content-type": type}).end(body);
     } catch { response.writeHead(500).end(); }
@@ -48,16 +50,18 @@ async function synthetic(browser) {
   const server = await listen();
   const origin = "http://127.0.0.1:" + server.address().port;
   try {
-    for (const file of canary ? fixtures.slice(0, 1) : fixtures) {
+    for (const file of fixtures) {
       const context = await browser.newContext();
       const page = await context.newPage();
       const errors = [];
+      const pageErrors = [];
+      let assertions = 0;
       const start = Date.now();
       page.on("requestfailed", (request) => errors.push(request.url()));
       page.on("response", (response) => {
         if (!response.ok()) errors.push(`${response.status()} ${response.url()}`);
       });
-      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("pageerror", (error) => pageErrors.push(error.message));
       page.on("console", (message) => {
         if (message.type() === "error") errors.push(message.text());
       });
@@ -68,13 +72,21 @@ async function synthetic(browser) {
           return output && output !== "Running";
         }, null, {timeout});
         const output = page.locator("output");
-        assert.equal(await output.textContent(), "Passed");
-        const assertions = Number(await output.getAttribute("data-assertions"));
+        const result = await output.textContent();
+        assertions = Number(await output.getAttribute("data-assertions"));
+        assert.deepEqual(errors, [], "Browser reported network or console errors");
+        if (result !== "Passed") {
+          if (canary && file === "grouping.html" && result === `Error: ${negativeMarker}`) {
+            assert.equal(assertions, expected[file], "Fixture stopped before the negative assertion");
+            assert.deepEqual(pageErrors, [negativeMarker], "Unexpected page error");
+          }
+          throw new Error(result || "Fixture did not report a result");
+        }
         assert.equal(assertions, expected[file], "Fixture assertion count differs");
-        assert.deepEqual(errors, [], "Browser reported errors");
+        assert.deepEqual(pageErrors, [], "Browser reported page errors");
         records.push({name: file, assertions, seconds: (Date.now() - start) / 1000});
       } catch (error) {
-        records.push({name: file, seconds: (Date.now() - start) / 1000, failure: error.message});
+        records.push({name: file, assertions, seconds: (Date.now() - start) / 1000, failure: error.message});
         await page.screenshot({path: resolve(results, file + ".png"), timeout: 2_000}).catch(() => {});
       } finally {
         await context.close();
@@ -171,12 +183,8 @@ try {
   await browser?.close();
 }
 const failed = records.filter((row) => row.failure).length;
-const cases = records.map(({name, failure, seconds, assertions}) =>
-  '<testcase classname="' + xml(mode) + '" name="' + xml(name) + '" time="' + seconds + '" assertions="' + (assertions ?? 0) + '">' +
-  (failure ? '<failure message="' + xml(failure.slice(0, 1000)) + '"/>' : "") + "</testcase>");
-await writeFile(resolve(results, "junit.xml"), '<testsuite tests="' + records.length + '" failures="' +
-  failed + '">' + cases.join("") + "</testsuite>\n", "utf8");
+await writeFile(resolve(results, "junit.xml"), junit(mode, records), "utf8");
 const planned = mode === "synthetic" ? fixtures : [labCase];
-process.exitCode = Number(canary && mode === "synthetic" || failed > 0 ||
+process.exitCode = Number(failed > 0 ||
   records.length !== planned.length || planned.some((name) =>
     records.filter((row) => row.name === name).length !== 1));

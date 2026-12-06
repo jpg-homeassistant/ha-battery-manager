@@ -24,3 +24,10 @@
 **Quality deliverable:** `quality_scale.yaml` required by Quality is not present at the audited checkpoint; prepare and verify applicable rule evidence in a separately authorized implementation increment before applicable promotion/stable gates. P0 audit of 4b4d405 was favorable with conditions; documentary corrections are recorded in Validation, documentary closure confirmed by the owner.
 
 P0 documentary recovery is closed. Actual interruption recovery and final continuity transfer remain pending. The current development-only validation infrastructure is prepared for programmer execution and publication review; see [Validation tooling](VALIDATION_TOOLING.md).
+
+At a7381a2 the owner completed native Windows preparation with Git 2.56.1,
+Python 3.14.10, Node 24.22.3/npm 11.19.1, exact Core and fixture 2026.12.0,
+and Chromium v1255. The first negative run ae977158f9b94c08959c2f318eb84e66
+exited 1 but produced malformed JUnit and zero counted tests. It did not
+verify the deliberate failure. The correction awaits a programmer-run
+self-test. Ordinary suites, coverage and real E2E are still unverified.

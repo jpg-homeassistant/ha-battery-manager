@@ -1,18 +1,59 @@
 # Portable validation commands and evidence
 
-Run from the repository root with Git, Python 3.14.2+ in the 3.14 series
-(the CI pin is in `.python-version`) and, for frontend checks, Node.js
-24.22.3. The programmer runs these commands. Agents inspect and edit code
-but require explicit permission to install or execute validation tools.
-Setup creates isolated repo-local environments and downloads the frozen
-requirements. Normal validation never installs dependencies.
+## Preparation on a fresh machine
 
-| Setup | Effect |
-| --- | --- |
-| `python scripts/dev.py setup` | Installs development tools into `.venv` |
-| `python scripts/dev.py setup-core` | Installs pinned Core, its fixture dependencies and tools into `.venv-ha` |
-| `npm --prefix frontend ci --no-audit --no-fund` | Installs locked frontend tools including Playwright |
-| From `frontend/`, `npx --no-install playwright install chromium` | Downloads the Playwright-pinned Chromium build; the host needs its standard browser libraries |
+Use Git, the Python 3.14.10 CI pin from `.python-version` (the current
+setup guard allows Python 3.14.2+ in the same series), and Node.js 24.22.3
+with npm. The setup guard is a tooling setting, not a verified minimum for
+every Core release. Windows native preparation was observed with Git
+2.56.1, Python 3.14.10, Node.js 24.22.3, npm 11.19.1, Core and
+pytest-homeassistant 2026.12.0, and Playwright Chromium v1255.
+Linux and macOS instructions are intended for native use; this candidate
+has no fresh human preparation or full validation evidence there.
+
+- Windows: WinGet can install Git (`winget install --id Git.Git --exact`).
+  Use `winget show --id Python.Python.3.14 --exact --versions` and
+  `winget show --id OpenJS.NodeJS --exact --versions` to check availability
+  before selecting the exact pins via `winget install --id <id> --exact --version <pin>`.
+  For unavailable pins use the official [Git](https://git-scm.com/download/win),
+  [Python 3.14.10](https://www.python.org/downloads/release/python-31410/)
+  and [Node.js 24.22.3](https://nodejs.org/dist/v24.22.3/) installers.
+  Reopen PowerShell and check `git --version`, `py -3.14 --version`,
+  `node --version`, and `npm.cmd --version`. WSL and Docker are unnecessary.
+- Linux and macOS: provision the exact Python and Node versions using the
+  official distributions or a version manager and use the native terminal.
+  Check `git --version`, `python3.14 --version`, `node --version`, and
+  `npm --version`. Chromium needs the platform libraries documented
+  by [Playwright](https://playwright.dev/docs/browsers).
+  If Linux lacks host libraries, a programmer may provision them separately
+  with `npx --no-install playwright install-deps chromium` from `frontend/`.
+  This can require administrator privileges and is outside setup-all.
+
+Clone into a new directory outside any existing checkout or lab mount:
+`git clone --branch feature/initial-integration --single-branch https://github.com/jpg-homeassistant/ha-battery-manager.git dbm-validation`.
+Enter that directory, run `git switch --detach <reviewed-full-SHA>`,
+verify `git rev-parse HEAD` against the requested SHA, and check
+`git status --porcelain` before proceeding.
+
+Run `py -3.14 scripts/dev.py setup-all` on Windows or
+`python3.14 scripts/dev.py setup-all` on Linux/macOS. It runs Python setup
+for `.venv` and `.venv-ha`, locked npm installation, then Playwright's
+Chromium installation, stopping on failure. Setup is explicit and is run
+by the programmer. Normal validation never installs dependencies.
+On Windows the runner uses `npm.cmd` and `npx.cmd`; use those names for
+manual invocations if PowerShell blocks the .ps1 shims.
+
+If setup is interrupted, keep the same checkout and environments. Check
+the exact SHA and tool versions again. Resume only the failed stage:
+`scripts/dev.py setup`, `scripts/dev.py setup-core`,
+`npm ci --no-audit --no-fund` inside `frontend/`, or
+`npx --no-install playwright install chromium` inside `frontend/`.
+Use the correct Python launcher and Windows .cmd shims for these commands.
+After updating within the same checkout, reuse environments if Python,
+Node, requirements and the lockfile are unchanged. Keep cached Chromium.
+An interrupted test run is incomplete; start a new run for the missing
+scope. Preserve prior reports and compare fingerprints before combining
+evidence.
 
 The browser tooling is development-only. Playwright and playwright-core
 1.65.2 are Apache-2.0. Playwright Core owns the Chromium revision and
@@ -35,23 +76,22 @@ Commands below use the prefix `python scripts/dev.py`.
 | `full` | All ordinary candidate checks, with each Python suite running once with coverage |
 | `e2e` | Separately authorized real-lab, read-only browser check |
 
-To validate failure propagation, set `DBM_SYNTHETIC_NEGATIVE_CONTROL=1`
-in the shell and run `python scripts/dev.py synthetic`. On PowerShell,
-use `$env:DBM_SYNTHETIC_NEGATIVE_CONTROL = '1'`; on POSIX use
-`DBM_SYNTHETIC_NEGATIVE_CONTROL=1 python scripts/dev.py synthetic`.
-Expect one failed fixture and a nonzero exit; unset the variable before
-the normal run. The server modifies only the served assertion for that
-run. It does not modify the source. Never count the canary as passing
-validation. Use `frontend-ci` or `full` to establish that synthetic
-checks use a bundle that matches the candidate source. The gate requires
-one successful case for each fixture in the manifest, with its exact
-assertion count. Empty, duplicate, skipped, failed or partial evidence
-cannot pass.
+Run `scripts/dev.py self-test` once for the candidate, using the Python
+launcher above. It checks serialization and runs the four fixtures with a
+deliberate final assertion failure in grouping. Success requires browser
+exit 1, valid JUnit, all four expected counts, the exact grouping error
+`DBM_EXPECTED_NEGATIVE_ASSERTION`, and three passing peers. No environment
+variables or edits are required. Follow with `scripts/dev.py full` for the
+ordinary suite. The self-test's expected failure is separate evidence.
+Use `frontend-ci` or `full` to pair synthetic checks with a verified build.
 
 ## Evidence contract
 
 Each invocation creates `test-results/<run-id>/` and prints the path to
-`summary.md`. A separate directory prevents runs overwriting one another.
+`summary.md` relative to the repository, using forward slashes. Reports remain UTF-8.
+If the optional CI summary copy fails, its warning does not change the result
+of the completed validation. A separate directory prevents runs overwriting one another.
+In PowerShell read reports with `Get-Content -Raw -Encoding UTF8 <path>`.
 Share the compact summary first, then `errors.md` or
 `coverage-summary.json` only if needed. Read targeted module/line entries
 from `coverage.json` only for diagnosis. Inspect native JUnit, synthetic
@@ -82,7 +122,7 @@ A missing tracked path changes the fingerprint; a symbolic link contributes
 its link target string. Untracked inputs count only in these paths, with
 extensions .py, .ts, .js, .mjs, .json, .yaml, .yml, .html, .txt or .toml,
 and only when Git does not ignore them and the local/private-name filter
-allows them. The browser negative control also gets its own fingerprint.
+allows them. The self-test records its own run and scope.
 
 This is validation-input identity. The separate Git dirty flag describes
 the wider worktree. Root documentation, private lab data and authentication,

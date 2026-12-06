@@ -170,3 +170,12 @@ and guards writes in the lab, defines the validation-input fingerprint, and
 rejects local-only packaging entries. The old CI is historical. No tools were
 installed or validation executed for this correction. Coverage remains a
 measurement without a new gate.
+
+Owner prepared native Windows successfully at a7381a2. Negative run
+ae977158f9b94c08959c2f318eb84e66 yielded malformed JUnit and no counted tests.
+The correction sanitizes XML, verifies exact deliberate failure and peers,
+and adds setup-all/self-test. No agent-run validation or installations.
+- Static portability follow-up: report locations are repository-relative
+  ASCII paths. Redirected diagnostics escape unsupported characters, and
+  an optional summary-copy failure does not alter the recorded outcome.
+  The focused regression has not been run.

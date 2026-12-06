@@ -2,7 +2,6 @@
 
 import hashlib
 import json
-import os
 import platform
 import re
 import subprocess
@@ -61,8 +60,6 @@ def candidate(root: Path) -> dict[str, Any]:
         ):
             paths.add(path)
     digest = hashlib.sha256()
-    if os.environ.get("DBM_SYNTHETIC_NEGATIVE_CONTROL") == "1":
-        digest.update(b"browser-negative-control\0")
     for path in sorted(paths, key=lambda entry: entry.as_posix()):
         file = root / path
         content = (
@@ -101,7 +98,7 @@ class Report:
         self.blocked: list[str] = []
         self.write("incomplete")
 
-    def verify_step(self, step: str) -> None:
+    def verify_step(self, step: str, *, negative: bool = False) -> None:
         if step not in SUITES:
             return
         file = self.path / SUITES[step] / "junit.xml"
@@ -109,8 +106,8 @@ class Report:
             tests = list(ET.parse(file).iter("testcase"))
         except (OSError, ET.ParseError) as error:
             raise ValueError(f"{step} did not produce readable JUnit evidence.") from error
-        if not tests or any(test.find(key) is not None for test in tests for key, _ in OUTCOMES):
-            raise ValueError(f"{step} did not complete every required test successfully.")
+        if not tests:
+            raise ValueError(f"{step} produced no test cases.")
         if step == "synthetic":
             manifest = self.root / "frontend/tests/fixtures.json"
             expected = json.loads(manifest.read_text(encoding="utf-8"))
@@ -120,7 +117,20 @@ class Report:
                 or actual != {name: str(count) for name, count in expected.items()}
                 or any(test.get("classname") != "synthetic" for test in tests)
             ):
-                raise ValueError("Synthetic JUnit does not match the planned fixtures and assertions.")
+                raise ValueError(
+                    "Synthetic JUnit does not match the planned fixtures and assertions."
+                )
+        failed = [
+            (test.get("name"), tag, entry.get("message"))
+            for test in tests
+            for tag, _ in OUTCOMES
+            for entry in test.findall(tag)
+        ]
+        if negative:
+            if failed != [("grouping.html", "failure", "Error: DBM_EXPECTED_NEGATIVE_ASSERTION")]:
+                raise ValueError("Control did not record exactly the expected grouping assertion.")
+        elif failed:
+            raise ValueError(f"{step} did not complete every required test successfully.")
 
     def write(self, status: str) -> None:
         totals = dict.fromkeys(("passed", "failed", "skipped", "blocked", "not_run"), 0)
@@ -148,7 +158,9 @@ class Report:
                     if file.parent.name == "frontend":
                         error = test.find("failure")
                         if error is not None and error.get("message"):
-                            failures.append(f"  {error.get('message', '').splitlines()[0][:300]}")
+                            message = error.get("message", "").splitlines()
+                            if message:
+                                failures.append(f"  {message[0][:300]}")
             suites[file.parent.name] = suite_counts
             for key, count in suite_counts.items():
                 totals[key] += count
@@ -185,6 +197,8 @@ class Report:
         lines.extend(f"- {name}: exit {self.steps.get(name, 'not run')}" for name in self.expected)
         if (self.path / "coverage-summary.json").is_file():
             lines.append("- Coverage: [summary](coverage-summary.json)")
+        if self.scope == "self-test" and self.steps.get("negative-control") == 0:
+            lines.append("- Expected grouping failure detected; the other fixtures passed.")
         if failures:
             lines.append("- [Failed test identifiers](errors.md)")
         summary = "\n".join(lines) + "\n"

@@ -32,6 +32,7 @@ CORE_WARNINGS = (
     "DeprecationWarning:backoff._async",
 )
 GROUPS = {
+    "self-test": ("junit-serialization", "negative-control"),
     "check": ("doctor", "lint", "typing", "test"),
     "ci": ("doctor", "lint", "typing", "test"),
     "core-ci": ("core-doctor", "core-typing", "core"),
@@ -62,11 +63,20 @@ def run(*args: str, cwd: Path = ROOT, env: dict[str, str] | None = None) -> None
     subprocess.run(args, cwd=cwd, env=env, check=True)
 
 
-def npm(*args: str) -> None:
-    executable = shutil.which("npm.cmd" if os.name == "nt" else "npm")
+def frontend_tool(name: str, *args: str) -> None:
+    executable = shutil.which(f"{name}.cmd" if os.name == "nt" else name)
     if executable is None:
         raise FileNotFoundError("Install the Node.js version declared in frontend/package.json.")
     run(executable, *args, cwd=FRONTEND)
+
+
+def setup_python(core: bool) -> None:
+    if sys.version_info[:2] != MIN_PYTHON[:2] or sys.version_info[:3] < MIN_PYTHON:
+        raise SystemExit("Use Python 3.14.2 or newer in the 3.14 series.")
+    python = interpreter(core)
+    run(sys.executable, "-m", "venv", str(Path(python).parent.parent))
+    requirements = "home-assistant-test" if core else "development"
+    run(python, "-m", "pip", "install", "-r", f"requirements/{requirements}.txt")
 
 
 def pytest_suite(report: Report, step: str, core: bool, coverage: bool) -> None:
@@ -99,7 +109,13 @@ def coverage_report(report: Report) -> None:
         raise ValueError("Both suites must produce coverage data for this run.")
     env = {**os.environ, "COVERAGE_FILE": str(report.path / ".coverage")}
     run(
-        interpreter(), "-m", "coverage", "combine", "--keep", *(str(path) for path in files), env=env
+        interpreter(),
+        "-m",
+        "coverage",
+        "combine",
+        "--keep",
+        *(str(path) for path in files),
+        env=env,
     )
     output = report.path / "coverage.json"
     run(interpreter(), "-m", "coverage", "json", "-o", str(output), env=env)
@@ -207,16 +223,38 @@ def execute(report: Report, step: str) -> None:
         case "coverage-report":
             coverage_report(report)
         case "build":
-            npm("run", "check")
-            npm("run", "build")
+            frontend_tool("npm", "run", "check")
+            frontend_tool("npm", "run", "build")
         case "package":
             verify_package(report)
-        case "synthetic" | "e2e":
-            directory = report.path / ("frontend" if step == "synthetic" else "e2e")
+        case "junit-serialization":
+            run("node", "--test", str(FRONTEND / "tests" / "junit.test.mjs"))
+        case "synthetic" | "e2e" | "negative-control":
+            mode = "synthetic" if step == "negative-control" else step
+            directory = report.path / ("e2e" if mode == "e2e" else "frontend")
             directory.mkdir(exist_ok=True)
-            run("node", str(FRONTEND / "tests" / "browser.mjs"), step, str(directory))
+            command = ("node", str(FRONTEND / "tests" / "browser.mjs"), mode, str(directory))
+            if step == "negative-control":
+                try:
+                    run(*command, "--negative-control")
+                except subprocess.CalledProcessError as error:
+                    if error.returncode != 1:
+                        raise
+                    report.verify_step("synthetic", negative=True)
+                else:
+                    raise ValueError("The negative control unexpectedly exited successfully.")
+            else:
+                run(*command)
         case _:
             raise ValueError(f"Unknown validation: {step}")
+
+
+def diagnostic(message: str) -> None:
+    try:
+        print(message, file=sys.stderr)
+    except UnicodeEncodeError:
+        escaped = message.encode("ascii", errors="backslashreplace").decode("ascii")
+        print(escaped, file=sys.stderr)
 
 
 def validate(command: str, steps: tuple[str, ...], summary_file: Path | None = None) -> int:
@@ -232,7 +270,7 @@ def validate(command: str, steps: tuple[str, ...], summary_file: Path | None = N
             report.steps[step] = error.returncode
             result = 1
         except (OSError, ValueError, KeyError) as error:
-            print(f"{step}: {error}", file=sys.stderr)
+            diagnostic(f"{step}: {error}")
             report.steps[step] = 2
             report.blocked.append(step)
             result = 1
@@ -244,9 +282,12 @@ def validate(command: str, steps: tuple[str, ...], summary_file: Path | None = N
     report.write("passed" if complete else "stale" if changed else "failed")
     summary = report.path / "summary.md"
     if summary_file is not None:
-        with summary_file.open("a", encoding="utf-8") as destination:
-            destination.write(summary.read_text(encoding="utf-8"))
-    print(f"Evidence: {summary}")
+        try:
+            with summary_file.open("a", encoding="utf-8") as destination:
+                destination.write(summary.read_text(encoding="utf-8"))
+        except OSError as error:
+            diagnostic(f"Could not copy the report summary: {error}")
+    print(f"Evidence: {summary.relative_to(ROOT).as_posix()}")
     return 0 if complete else 1
 
 
@@ -257,6 +298,7 @@ def main() -> None:
         choices=[
             "setup",
             "setup-core",
+            "setup-all",
             "format",
             "doctor",
             "lint",
@@ -273,13 +315,13 @@ def main() -> None:
     parser.add_argument("--append-summary", type=Path)
     args = parser.parse_args()
     command = args.command
-    if command in {"setup", "setup-core"}:
-        if sys.version_info[:2] != MIN_PYTHON[:2] or sys.version_info[:3] < MIN_PYTHON:
-            raise SystemExit("Use Python 3.14.2 or newer in the 3.14 series.")
-        core = command == "setup-core"
-        run(sys.executable, "-m", "venv", str(Path(interpreter(core)).parent.parent))
-        requirements = "home-assistant-test" if core else "development"
-        run(interpreter(core), "-m", "pip", "install", "-r", f"requirements/{requirements}.txt")
+    if command == "setup-all":
+        setup_python(False)
+        setup_python(True)
+        frontend_tool("npm", "ci", "--no-audit", "--no-fund")
+        frontend_tool("npx", "--no-install", "playwright", "install", "chromium")
+    elif command in {"setup", "setup-core"}:
+        setup_python(command == "setup-core")
     elif command == "format":
         run(interpreter(), "-m", "ruff", "format", ".")
     else:
