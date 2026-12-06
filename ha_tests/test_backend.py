@@ -263,6 +263,12 @@ async def test_websocket_permissions_reload_and_disconnect(
     )
     assert (await admin.receive_json())["success"]
 
+    # The visible set now has a complete identity, independent of the hidden source.
+    event = (await client.receive_json())["event"]
+    (visible_set,) = event["items"][0]["sets"]
+    assert [source["id"] for source in visible_set["sources"]] == [percent.id]
+    assert visible_set["parts"]["automatic"] == {"battery_type": None, "battery_quantity": None}
+
     assert await hass.config_entries.async_reload(entry.entry_id)
     assert not (await client.receive_json())["event"]["available"]
     assert (await client.receive_json())["event"]["available"]

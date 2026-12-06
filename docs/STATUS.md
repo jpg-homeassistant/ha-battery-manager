@@ -19,7 +19,7 @@ At baseline main and develop were foundation-only at f11d674d63ccaa071ee34323a82
 
 The focused independent review concluded APTO DOCUMENTALMENTE on 738abd4 with no documentary blockers. Final transfer and inspection after authorized removal of `.agent/` still remain. See [Validation](VALIDATION.md#independent-documentation-audit--2026-12-06).
 
-Next: pause feature work and run the [lab and observation procedure](VALIDATION.md#stabilization-and-experimental-validation). Experimental production installation is a separate owner decision. The stabilized panel has a measured 59,938-byte raw bundle and 19,586 bytes gzip, with 62 raw bytes of margin. Catalog, manual inclusion and notifications may add UI payload. Measure a scoped design before their implementation; reconsider the cap or code layout only with evidence and authorization. Keep the compatibility workflow, installation floor and README indicators unchanged.
+Next: complete the CI gate for the offline catalog, then run the [lab and observation procedure](VALIDATION.md#stabilization-and-experimental-validation) after owner authorization. Experimental production installation is a separate owner decision. The pre-catalog baseline measured 59,938 bytes raw and 19,586 bytes gzip. Keep the compatibility workflow, installation floor and README indicators unchanged.
 
 
 The offline catalog is bundled from Battery Notes and the proposed central update remains inactive. Repository rules, distribution minimum, compatibility activation and production use remain separately authorized gates.

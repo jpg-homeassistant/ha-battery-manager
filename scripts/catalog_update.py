@@ -28,7 +28,7 @@ FILES = {
 
 def fetch(url: str) -> bytes:
     with urlopen(url, timeout=20) as response:
-        content = response.read(MAX_BYTES + 1)
+        content: bytes = response.read(MAX_BYTES + 1)
     if len(content) > MAX_BYTES:
         raise ValueError("Upstream resource exceeds size limit")
     return content
