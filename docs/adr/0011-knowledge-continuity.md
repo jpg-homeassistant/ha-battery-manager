@@ -8,7 +8,7 @@ Temporary agent records are removed before squash merge.
 
 ## Decision
 
-Maintain permanent docs, ADRs, traceability and status; reconcile changes and cold-read affected docs; transfer lasting knowledge before authorized .agent removal. Require independent context-free review before initial merge.
+Maintain permanent docs, ADRs, traceability and status; reconcile changes and cold-read affected docs; transfer lasting knowledge before authorized .agent removal. Require independent context-free review before initial merge. **Owner clarification (2026-12-06):** the repository is the source of truth even if all ChatGPT/Codex conversations disappear. A cold agent given only the repo URL and branch must discover AGENTS and progressively recover the implemented state, decisions, authorizations, constraints, blockers and next safe action from committed sources, independently of chats. On active temporary branches, keep .agent checkpoints current **during** work, not only at completion; publish recovery checkpoints only within owner-authorized push scope. After temporary records are removed, the permanent tree must still support cold project, feature, hotfix and review onboarding. A generic resume request grants no new implementation authority.
 
 ## Consequences
 

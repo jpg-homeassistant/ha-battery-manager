@@ -16,7 +16,7 @@ Stable identifiers below are navigation aids for approved requirements, not new 
 | NOT-001 | Native notifications, deduplication, recovery and restart | Specification | Planned |
 | COMP-001 | Exact rolling stable window, beta preventive | scripts/compatibility.py, tests/test_compatibility.py (`test_environment_and_history_are_exact`, `test_report_classifies_native_job_results`) | Prepared; activation pending |
 | GOV-001 | Protected promotion, hotfix and sync routing | scripts/branch_route.py, scripts/github_policy.py, policy tests | Prepared; adoption/approval pending |
-| DOC-001 | Documentation integrity and knowledge continuity | AGENTS.md, ADR index, PR checklist | Focused audit closed as documentarily suitable; final transfer pending |
+| DOC-001 | Documentation integrity and knowledge continuity; context-free repo+branch recovery | AGENTS.md, ADR-0011, STATUS, ROADMAP, .agent/HANDOVER on active branch, PR checklist | Recovery entry points reconciled after latest candidate; independent cold-resume test and final .agent transfer pending |
 | FUNC-001 / FUNC-002 | Persistent orphan values and joint mode | Manager, WebSocket, panel, Core orphan and catalogue fixtures | Candidate; lab verification pending |
 | FUNC-003 | Shared display name, original name and authorized duplicate context | Manager, WebSocket, panel and Core orphan fixture | Candidate; lab verification pending |
 | UX-007–UX-014 | Contextual editor and information rows | Panel and browser regressions | Candidate; owner confirmation pending |

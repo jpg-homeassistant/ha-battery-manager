@@ -1,27 +1,22 @@
-# Project status
+# Project status — current recovery entry point
 
-Functional evidence baseline: [a1d8b06bb4ac916925987c35f0a90eb325884a59](https://github.com/jpg-homeassistant/ha-battery-manager/commit/a1d8b06bb4ac916925987c35f0a90eb325884a59), [CI run 47663567427](https://github.com/jpg-homeassistant/ha-battery-manager/actions/runs/47663567427), 2026-12-06. Inspect Git HEAD before work.
+**Source of truth:** inspect the named branch HEAD and its matching CI; the links below are fixed evidence, not a claim that no newer commit exists. For agent resume see [AGENTS.md](../AGENTS.md) and the [branch handover](../.agent/HANDOVER.md) when `.agent/` exists. Permanent documents must remain usable without `.agent/` after authorized transfer.
 
-| Area | State |
+**Latest independently verified functional checkpoint:** `667d289316d572296d7bdfc3a537000a3a5e96d4` on `feature/initial-integration` (2026-12-06), [CI 47677276383](https://github.com/jpg-homeassistant/ha-battery-manager/actions/runs/47677276383): seven successful jobs (Core, frontend, Windows/Linux/macOS quality, branch policy, foundation gate). Documentation-only continuity commits may follow; verify their own CI. At that checkpoint, `main` and `develop` remained foundation-only at `f11d674d63ccaa071ee34323a820a29c2ff148e1`. Recheck before making claims about current heads.
+
+| Area | State and evidence boundary |
 | --- | --- |
-| UI setup, discovery, assignments, live inventory | Implemented; Core fixture and unit evidence |
-| Panel search, grouping, sorting, filters, personal card/table preferences, information links | Implemented; automated build and reported synthetic Chromium evidence; final lab acceptance pending |
-| Battery icon fill | Corrected SVG namespace issue; reported synthetic checks at 0/10/12/50/90/99/100 and mixed binary/percent; real frontend check pending |
-| Frontend budget | Offline catalog baseline 63,291 raw / 20,582 gzip; candidate 61,798 raw / 19,720 gzip; 3,202 raw bytes of margin |
-| Offline catalog and manual type/quantity | Implemented; exact upstream provenance, isolated Core/Chromium evidence streams and separate real lab gate |
-| Manual inclusion/monitoring mappings and notifications | Planned; not implemented |
-| Compatibility | Prepared, not activated; exact 2026.10.4 fixture pending; declared minimum 2026.12.0 unchanged; technical floor unknown |
-| Marketplace and release | Not listed; no stable release claimed |
+| ConfigFlow, discovery, assignments, live authorized inventory, grouping, filters and panel | Implemented; Core/CI and synthetic browser tests; latest real-HA acceptance pending |
+| Frontend presentation and accessibility | Owner previously confirmed grouping retention and full-row detail activation in an isolated lab. UX-001 switch alignment has synthetic LTR/RTL/long-label checks, **owner acceptance pending**; themes, keyboard/screen reader and real navigation remain lab gates |
+| Offline Battery Notes catalog, joint automatic/custom type/quantity, orphan overrides, shared custom battery names and contextual information | Implemented and covered by Core/synthetic checks; physical device matches, orphan reassociation, legacy partial persistence and real storage need lab evidence |
+| Panel translations | EN/ES JSON loaded on demand, localized per individual user; native flow/action translations remain. Sidebar title uses server language. Full official HA locales, linguistic review and actual language-change lab evidence pending; see [ADR-0013](adr/0013-panel-localization.md) |
+| JavaScript budget | Final reported CI artifact **61,798 B raw / 19,720 B gzip**, cap **65,000 B raw**, margin **3,202 B**; local locale JSON resources outside JS |
+| Native `device_battery_manager.get_batteries` | Authenticated response action with read-permission projection, confirmed sets and pending readings separate; in-memory Core tests. Unattended calls with no user fail closed |
+| Native unattended attention trigger, global event and three Blueprints | **Blocked, not implemented**, pending owner-approved secure principal/scope/revocation model; see [AUTOMATIONS](AUTOMATIONS.md) |
+| Inclusion of manual devices, attribute/source mappings, notification policy | Planned separately; not implemented |
+| Compatibility | Matrix/workflows prepared but not activated; exact Core 2026.10.4 fixture still pending; declared minimum 2026.12.0 unchanged; technical floor not independently established |
+| Initial merge, Marketplace, release, production | Not authorized; real HA and owner gates remain |
 
-GitHub run at the baseline completed all seven jobs successfully. Implementer reported 36 quality tests and 9 Core tests; synthetic Chromium checks are reported, not independent real-HA evidence. Owner has reviewed earlier panel builds in isolated Rancher Desktop. Latest panel acceptance, actual device/permission/lifecycle evidence as required by [Testing](TESTING.md), themes, assistive technology, browser/system back, HA OS and full stable localization remain distinct gates. See [Validation](VALIDATION.md).
+**Current priority:** preserve a self-contained repository/branch recovery path and independently test a context-free resume. A generic "resume repo X, branch Y" request does **not** authorize implementation or promotion. Next seek owner lab acceptance for the latest candidate, then separately resolve the unattended authorization design and complete all supported locales **before** the intended prolonged functional-development pause. See [Roadmap](ROADMAP.md), [Testing](TESTING.md), [Validation](VALIDATION.md) and [Traceability](TRACEABILITY.md).
 
-At baseline main and develop were foundation-only at f11d674d63ccaa071ee34323a820a29c2ff148e1. No compatibility schedule, required-check change or release is authorized. Four README indicators remain deferred; see [Compatibility](COMPATIBILITY.md).
-
-The focused independent review concluded APTO DOCUMENTALMENTE on 738abd4 with no documentary blockers. Final transfer and inspection after authorized removal of `.agent/` still remain. See [Validation](VALIDATION.md#independent-documentation-audit--2026-12-06).
-
-Next: validate the localization and lab candidate in CI, then run the [lab and observation procedure](VALIDATION.md#stabilization-and-experimental-validation) after owner authorization. Experimental production installation is a separate owner decision. The pre-catalog baseline measured 59,938 bytes raw and 19,586 bytes gzip. Keep the compatibility workflow, installation floor and README indicators unchanged.
-
-
-The offline catalog is bundled from Battery Notes and the proposed central update remains inactive. Repository rules, distribution minimum, compatibility activation and production use remain separately authorized gates.
-
-The owner confirmed grouping retention and full-row detail activation in the isolated lab for the offline catalog baseline. The owner reopened UX-001 for switch alignment. The candidate measures actual column positions in synthetic Chromium, with owner acceptance pending. The authenticated inventory action fails closed for anonymous automation contexts.
+**Evidence and limitations:** Codex reported 40 quality tests per platform, 12 Core in-memory tests, strict frontend compilation and synthetic Chromium scenarios. The seven GitHub jobs were checked separately, but the latest functionality was **not** independently exercised in real Home Assistant. The previous [focused documentation audit](VALIDATION.md#independent-documentation-audit--2026-12-06) found the former document set suitable; it does not certify the newer code or this continuity correction. Permanent knowledge transfer, a fresh cold-resume test and the final post-`.agent/` tree review remain pending. No new dependencies, protected-branch changes, maintenance schedules or production changes are authorized by this status page.
