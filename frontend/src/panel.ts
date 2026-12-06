@@ -144,6 +144,7 @@ class DeviceBatteryPanel extends LitElement {
     }
     .search { flex: 1 1 12rem; min-inline-size: 0; max-inline-size: 30rem; }
     .search input { min-inline-size: 0; flex: 1; }
+    .search input::-webkit-search-cancel-button { appearance: none; }
     .icon { justify-content: center; min-inline-size: 2.75rem; }
     svg { flex: none; }
     .link { border-color: transparent; background: transparent; padding-inline: .2rem; text-align: start; }
@@ -353,6 +354,7 @@ class DeviceBatteryPanel extends LitElement {
     this.search = this.searchDraft = "";
     this.filters = {};
     this.refreshQuery();
+    this.renderRoot.querySelector<HTMLInputElement>("input[type=search]")?.focus();
   }
 
   private get locale(): string {
@@ -535,7 +537,10 @@ class DeviceBatteryPanel extends LitElement {
   }
 
   private renderDetails(item: Item | undefined) {
-    const source = this.editing;
+    const source = item && this.editing
+      ? [...item.unassigned, ...item.sets.flatMap((set) => set.sources)].find(
+          (candidate) => candidate.id === this.editing?.id,
+        ) : undefined;
     const groups = [...new Set(item?.sets.flatMap(
       (set) => set.assignment_id ? [set.assignment_id] : [],
     ) ?? [])];
@@ -563,12 +568,11 @@ class DeviceBatteryPanel extends LitElement {
           }}>
             <h3>${this.t("configure")} · ${this.sourceName(source)}</h3>
             <label>${this.t("assignment")}<select id="assignment-choice" name="choice"
-              .value=${this.editorChoice}
               @change=${(event: Event) => this.editorChoice = (event.target as HTMLSelectElement).value}>
-              <option value="automatic">${this.t("reset")}</option>
-              <option value="pending">${this.t("pending")}</option>
-              ${groups.map((name) => html`<option value=${`existing:${name}`}>${name}</option>`)}
-              <option value="new">${this.t("createSet")}</option>
+              <option value="automatic" ?selected=${this.editorChoice === "automatic"}>${this.t("reset")}</option>
+              <option value="pending" ?selected=${this.editorChoice === "pending"}>${this.t("pending")}</option>
+              ${groups.map((name) => html`<option value=${`existing:${name}`} ?selected=${this.editorChoice === `existing:${name}`}>${name}</option>`)}
+              <option value="new" ?selected=${this.editorChoice === "new"}>${this.t("createSet")}</option>
             </select></label>
             ${this.editorChoice === "new" ? html`
               <label>${this.t("assignment")}<input name="name" maxlength="48" required></label>`
@@ -602,11 +606,11 @@ class DeviceBatteryPanel extends LitElement {
         <input type="checkbox" .checked=${this.preferences[field]} @change=${(event: Event) =>
           this.setPreferences({ [field]: (event.target as HTMLInputElement).checked })}>
         ${this.t(field)}</label>`)}
-      <label>${this.t("cardsOrder")}<select .value=${this.preferences.cards}
+      <label>${this.t("cardsOrder")}<select
         @change=${(event: Event) => this.setPreferences({
           cards: (event.target as HTMLSelectElement).value as Column,
         })}>
-        ${COLUMNS.map((column) => html`<option value=${column}>${this.t(column)}</option>`)}
+        ${COLUMNS.map((column) => html`<option value=${column} ?selected=${this.preferences.cards === column}>${this.t(column)}</option>`)}
       </select></label>
       <label class="checkbox"><input type="checkbox" .checked=${this.preferences.cardDescending}
         @change=${(event: Event) => this.setPreferences({
