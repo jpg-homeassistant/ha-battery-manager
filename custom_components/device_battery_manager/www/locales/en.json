@@ -119,5 +119,10 @@
   "noInformationResults": "No entities match the search.",
   "informationLoadError": "Could not load available information.",
   "configureBattery": "Battery settings",
-  "partialSave": "Some changes were saved. Review the remaining changes and try again."
+  "partialSave": "Some changes were saved. Review the remaining changes and try again.",
+  "localNameOnly": "Custom names apply only in Device Battery Manager.",
+  "resultCount": "{count} results",
+  "editName": "Edit name",
+  "confirm": "Confirm",
+  "none": "None"
 }

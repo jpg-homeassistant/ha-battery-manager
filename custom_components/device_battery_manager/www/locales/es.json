@@ -119,5 +119,10 @@
   "noInformationResults": "No hay entidades que coincidan con la búsqueda.",
   "informationLoadError": "No se pudo cargar la información disponible.",
   "configureBattery": "Configuración de la batería",
-  "partialSave": "Se guardaron algunos cambios. Revisa los cambios pendientes y vuelve a intentarlo."
+  "partialSave": "Se guardaron algunos cambios. Revisa los cambios pendientes y vuelve a intentarlo.",
+  "localNameOnly": "El nombre personalizado solo se usa en Device Battery Manager.",
+  "resultCount": "{count} resultados",
+  "editName": "Editar nombre",
+  "confirm": "Confirmar",
+  "none": "Ninguno"
 }

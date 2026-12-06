@@ -18,7 +18,13 @@ const panel = document.createElement("device-battery-manager-panel");
 const messages = [];
 let publish;
 let fail = true;
-const snapshot = () => ({available: true, items: [structuredClone(item)], next_offset: null, total: 1});
+const info = {id: "charge", entity_id: "binary_sensor.charging", name: "Charging", label: "Charge status", unit: "", value: "off"};
+const option = {...info, id: "another", name: "Another", label: ""};
+const snapshot = () => ({
+  available: true, items: [structuredClone(item)], next_offset: null, total: 1,
+  summary: {inventory: 1, options: {states: ["critical", "low", "normal"]},
+    attention: {critical: 0, low: 1, normal: 12}, groups: {"": 12}},
+});
 panel.hass = {
   language: "en", user: {id: "lab-corrections", is_admin: true},
   connection: {
@@ -30,8 +36,12 @@ panel.hass = {
   },
   async callWS(message) {
     messages.push(message);
-    if (message.type.endsWith("/save_battery_name")) {
-      item.name = item.custom_name = message.name;
+    if (message.type.endsWith("/information_options")) return [info, option];
+    if (message.type.endsWith("/save_information")) {
+      item.information = message.fields.map((field) => ({...info, ...field}));
+    } else if (message.type.endsWith("/save_battery_name")) {
+      item.custom_name = message.name;
+      item.name = message.name || item.original_name;
     } else {
       if (fail) { fail = false; throw new Error("Write error"); }
       item.orphan_parts.manual = message.changes[0].manual;
@@ -94,6 +104,102 @@ try {
     messages[2].type.endsWith("/save_battery_parts"), "Orphan identity or retry scope was incorrect");
   check(root().querySelector("#details h2").textContent.trim() === "Window", "Effective title not displayed");
   check(root().querySelector("#details").textContent.includes("Original name: Original"), "Original name missing");
+  await until(() => root().querySelector(".saved")?.textContent.includes("Changes saved"), "Save status missing");
+  check(root().querySelector(".saved").getAttribute("role") === "status", "Save message must be a live status");
+  click("#details header button.close");
+  item.device_id = "device";
+  item.information = [info];
+  publish(snapshot());
+  await panel.updateComplete;
+  click("button.card");
+  await until(() => root().querySelector("#details[open] .information-row"), "Added information missing");
+  check(root().querySelector(".information-row").textContent.includes("Charge status") &&
+    root().querySelector(".information-row").textContent.includes("Charging"), "Effective and original information names missing");
+  click("#details button.settings");
+  await panel.updateComplete;
+  check(!root().querySelector("#details .field-row"), "Inherited controls must be hidden");
+  click("#details input[role=switch]");
+  await panel.updateComplete;
+  check(root().querySelector("#details .field-row"), "Individual controls missing");
+  const level = root().querySelector("#details [data-field=level] input");
+  const originalLevel = level.checked;
+  level.click();
+  await panel.updateComplete;
+  click("#details input[role=switch]");
+  await panel.updateComplete;
+  click("#details input[role=switch]");
+  await panel.updateComplete;
+  check(root().querySelector("#details [data-field=level] input").checked !== originalLevel,
+    "Temporary inheritance lost individual choices");
+  click("#details input[role=switch]");
+  await panel.updateComplete;
+  click(".information-row button.edit");
+  await panel.updateComplete;
+  check(root().activeElement?.id === "info-edit", "Inline editor did not receive focus");
+  change(root().querySelector("#info-edit"), "Discard me");
+  click(".information-row button.close");
+  await panel.updateComplete;
+  check(root().querySelector(".information-row").textContent.includes("Charge status"), "Inline cancel lost the label");
+  click(".information-row button.edit");
+  await panel.updateComplete;
+  change(root().querySelector("#info-edit"), "Battery charging");
+  check(root().querySelector("#details .primary").disabled, "An open inline editor must block Save");
+  click(".information-row button.normal");
+  await panel.updateComplete;
+  check(root().querySelector(".information-row").textContent.includes("Battery charging") &&
+    !messages.some(({type}) => type.endsWith("/save_information")), "Inline confirmation persisted early");
+  const add = [...root().querySelectorAll("#details button")].find((button) => button.textContent.trim() === "Add information");
+  add.click();
+  await until(() => root().querySelector(".information-picker .area-options"), "Picker did not load");
+  check(root().querySelectorAll(".information-picker .area-options button").length === 1,
+    "An already linked entity appeared in the picker");
+  click("#details .primary");
+  await until(() => item.information[0].label === "Battery charging", "Save did not persist the label");
+  await panel.updateComplete;
+  click("#details button.settings");
+  await panel.updateComplete;
+  change(root().querySelector("#details input[placeholder='Original']"), "");
+  await panel.updateComplete;
+  click("#details .primary");
+  await until(() => item.name === "Original", "Clearing custom name did not restore original");
+  await panel.updateComplete;
+  check(root().querySelector("#details h2").textContent.trim() === "Original" &&
+    !root().querySelector("#details h2 + small"), "Original name appeared twice");
+  click("#details header button.close");
+  check(root().querySelector(".area h2 .count").textContent === "12", "Group uses the server total");
+  const search = root().querySelector(".top input[type=search]");
+  const width = search.getBoundingClientRect().width;
+  change(search, "Original");
+  await panel.updateComplete;
+  const clear = root().querySelector('.top button[aria-label="Clear search text"]');
+  check(clear && search.getBoundingClientRect().width === width &&
+    clear.getBoundingClientRect().right <= search.getBoundingClientRect().right,
+    "Clear button must fit inside the search without resizing it");
+  clear.click();
+  await panel.updateComplete;
+  check(!search.value && root().activeElement === search &&
+    search.getBoundingClientRect().width === width, "Clearing must preserve focus and width");
+  const heading = root().querySelector(".area h2");
+  const groupBadge = heading.querySelector(".count");
+  heading.firstElementChild.textContent = "A long area title ".repeat(9);
+  for (const dir of ["ltr", "rtl"]) {
+    heading.dir = dir;
+    const edge = dir === "ltr" ? "right" : "left";
+    check(Math.abs(heading.getBoundingClientRect()[edge] - groupBadge.getBoundingClientRect()[edge]) < 2,
+      "A long title must leave the count at the heading end in " + dir);
+  }
+  click("#open-filters");
+  await panel.updateComplete;
+  const badges = [...root().querySelectorAll("#filters input[name=states]")].map((input) =>
+    input.parentElement.querySelector(".count"));
+  check(badges.map((badge) => badge.textContent).join() === "0,1,12", "State counts or zero missing");
+  for (const dir of ["ltr", "rtl"]) {
+    root().querySelector("#filters").dir = dir;
+    const edge = dir === "ltr" ? "right" : "left";
+    check(badges.every((badge) =>
+      Math.abs(badge.getBoundingClientRect()[edge] - badge.parentElement.getBoundingClientRect()[edge]) < 2),
+    "Counters must align to the row end in " + dir);
+  }
   output.dataset.assertions = String(assertions);
   output.textContent = "Passed";
 } catch (error) {

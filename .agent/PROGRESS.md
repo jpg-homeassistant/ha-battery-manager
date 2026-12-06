@@ -232,3 +232,17 @@ no suites, installations, builds, CI or push.
   Owner approved a dedicated non-internal bridge. The local correction
   has static review only; the owner must verify it using the same volume
   and image. LAB-002 and LAB-003 are recorded in VALIDATION.
+
+Owner verified LAB-001 at 602ccff on Windows/Rancher Desktop. The UX increment
+covers UX-011, UX-015–031 and UX-033–035 per owner scope; UX-032 is deferred.
+Implement panel and authorized aggregate refinements, rebuild with existing
+pinned tools if available, then preserve a single local commit.
+
+- Completed UX implementation and shipped bundle. Strict TypeScript,
+  production build, focused Ruff, translation check and synthetic Chromium
+  passed. The expanded fixture executed all 30 expected assertions.
+- Package verification passed using the existing helper in isolation.
+  Bundle: 64,329 B raw, 20,494 B gzip, 671 B raw headroom.
+- Owner evidence closes LAB-001 only for the documented setup at 602ccff.
+  Core regression, real E2E and functional acceptance of this UX candidate
+  remain pending. See [Validation](../docs/VALIDATION.md#consolidated-ux-candidate).

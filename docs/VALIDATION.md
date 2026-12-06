@@ -55,7 +55,8 @@ docker compose -f environments/testing/compose.yaml down
   inspect reported `{"8123/tcp":null}`, and `Test-NetConnection` failed.
   The internal-only network prevented publication in this environment.
   The owner approved a dedicated non-internal bridge with outbound access.
-  The Compose correction awaits owner verification. [Moby discussion](https://github.com/moby/moby/discussions/53256)
+  Resolved in the owner's documented environment at 602ccff.
+  [Moby discussion](https://github.com/moby/moby/discussions/53256)
 - **LAB-002 — Demo tracker warning.** Core warned that the legacy
   `demo.device_tracker` platform will be removed in 2027.5. Track for a
   later review of the lab fixtures. Demo entities are unchanged.
@@ -188,3 +189,65 @@ environments inside Linux, checking existing tools first, and deferring
 container tooling until real laboratory work. The guide now leads with
 that path. The exercise did not execute a fresh installation or recover
 an interrupted run. It does not establish lab E2E or product acceptance.
+
+
+## Owner lab evidence at 602ccff
+
+On Windows with Rancher Desktop, Docker context `default` and Compose
+v5.7.0, the owner used the clean detached checkpoint
+`602ccff649e81198f20093524147f54e617e215b` and the cached Linux amd64
+Core 2026.12.0 image recorded above. The owner recreated the lab container
+and network, retained the named volume and used `--pull never`.
+Inspect returned `{"8123/tcp":[{"HostIp":"127.0.0.1","HostPort":"18123"}]}`
+and `Test-NetConnection` returned `TcpTestSucceeded : True`. The owner
+completed onboarding, installed the integration and opened the panel
+from the sidebar. This closes LAB-001 for that setup. Onboarding took
+place after recreation, so persistence of an earlier customized
+configuration remains unverified. Outbound access follows host policy.
+
+LAB-002 and LAB-003 recurred and remain future follow-up and informational,
+respectively. Core also emitted its standard custom-integration warning.
+
+The owner saw four results in Spanish: Battery test level at 0% critical,
+Battery test low signal normal without a percentage, Carbon dioxide at
+99% normal and Outside Temperature at 12% low. Table view identified
+unassigned readings. The owner added Battery Charging, confirmed it
+was removed from the selector and saw the native state “No está cargando”.
+The new “Estado de carga” and “Temperatura” labels persisted on reopening.
+The original device name remained available in details and configuration.
+Searches for `Tempe`, `Temperature` and `Temperatura` showed correct
+counts. Zero results and clearing back to four cards worked. Table and
+cards switched both ways. Level grouping showed two results in 0–20%,
+one above 80% and one without a percentage. Dialog headers and footers
+remained fixed during scrolling.
+
+## Consolidated UX candidate
+
+Focused validation used existing tools. Strict TypeScript checking, Vite
+production build, focused Ruff checks and the panel translation unit
+check passed. Synthetic Chromium passed grouping, preference switches,
+localization and the expanded lab-corrections fixture (30 assertions).
+The last fixture covers save and partial failure, local label edits,
+focus, inheritance, duplicate prevention, search width and logical-end
+counts in LTR and RTL. It uses a simulated Home Assistant connection.
+
+The existing package-verification function ran in isolation because the
+host Python cannot run the full developer CLI. It checked the archive,
+required catalog, locale and license files and byte equality of the
+built and shipped JavaScript and notices. The bundle went from 61,798 B
+to 64,329 B (+2,531 B), and from 19,826 B to 20,494 B gzip (+668 B).
+Raw headroom against 65,000 B is 671 B.
+
+The Normal count now comes from the same authorized inventory aggregation
+as other states, before pagination. A Core regression covers permissions
+and totals across pages and awaits execution in the owner's environment.
+Search and filter semantics and alert thresholds remain unchanged.
+
+On the exact reviewed SHA, confirm the new layout, editing, search and
+counts in the isolated lab, including the unfiltered expectation of
+Critical 1, Low 1 and Normal 2. Live updates, all availability states,
+filter combinations and cancellation, ranges and sorting, all groupings,
+multiple information rows and field inheritance combinations, restarts,
+assignments and permissions, mobile, themes, full accessibility, prolonged
+stability and real E2E remain open. Continuity transfer, coverage,
+compatibility, translations and safe unattended automation remain tracked.

@@ -136,8 +136,11 @@ SHA. It does not establish real laboratory E2E or functional acceptance.
 The owner also completed the [documentation cold-start review](VALIDATION.md#repository-only-documentation-cold-start-at-a7628da)
 with a minor observation about the initial platform recommendation.
 
-**Lab startup checkpoint:** LAB-001 prevents loopback access on the
-owner's Rancher Desktop setup. The corrected bridge awaits owner
-verification with the cached image and existing named volume. LAB-002
-(demo tracker legacy warning) and LAB-003 (swap-limit support) were also
-observed. See [lab findings and recovery](VALIDATION.md#laboratory-startup-findings).
+**Lab startup checkpoint.** LAB-001 is closed on the owner's Windows
+and Rancher Desktop setup at 602ccff. LAB-002 (demo tracker legacy
+warning) and LAB-003 (swap-limit support) were observed again.
+See [owner evidence](VALIDATION.md#owner-lab-evidence-at-602ccff).
+
+The consolidated UX candidate passed focused synthetic checks and package
+verification. Functional acceptance of the new SHA, Core tests and real
+E2E remain pending. See [candidate evidence](VALIDATION.md#consolidated-ux-candidate).

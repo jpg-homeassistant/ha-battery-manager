@@ -260,7 +260,7 @@ def _query_rows(rows: list[dict[str, Any]], query: dict[str, Any]) -> dict[str, 
     counts = dict.fromkeys(
         ("low", "critical", "devices", "sets", "pending", "pending_attention"), 0
     )
-    attention = dict.fromkeys(("critical", "low", "no_data"), 0)
+    attention = dict.fromkeys((*_SEVERITY, "no_data"), 0)
     items = []
     for item in rows:
         values = _describe_row(item)
@@ -269,8 +269,8 @@ def _query_rows(rows: list[dict[str, Any]], query: dict[str, Any]) -> dict[str, 
                 facets[key].update(options)
             if item["area"]:
                 rooms[item["area"]["id"]] = item["area"]["name"]
-            for status in ("low", "critical"):
-                attention[status] += int(status in values["states"])
+            for status in values["states"]:
+                attention[status] += 1
             attention["no_data"] += int(item["availability"] in {"unknown", "unavailable"})
             counts["devices"] += int(item["device_id"] is not None)
             counts["sets"] += len(item["sets"])

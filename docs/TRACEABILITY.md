@@ -31,3 +31,21 @@ Canonical requirements: [Specification](SPECIFICATION.md), [Quality](QUALITY.md)
 P0 audit-specific findings and dispositions: [Validation](VALIDATION.md#p0-continuity-audit-of-4b4d405--2026-12-06).
 
 Validation tooling adds candidate identity / reporting regressions in tests/test_validation_report.py and reuses the four existing browser fixtures. The isolated read-only path targets UX-011, FUNC-001 and FUNC-002. Execution of the new harness remains pending.
+
+
+### Consolidated owner lab UX feedback
+
+| IDs | Change | Evidence |
+| --- | --- | --- |
+| UX-015, UX-016, UX-031 | Effective name first, original when different, with a local-only name explanation | Synthetic candidate fixture |
+| UX-016–UX-019, UX-027 | Compact information rows, local label editor, eligible options and duplicate prevention | Synthetic candidate fixture |
+| UX-020, UX-022 | Read-only automatic parts, unknown values and manual inputs | Synthetic candidate fixture |
+| UX-024, UX-026 | Inherited presentation summary and preserved individual drafts | Synthetic candidate fixture |
+| UX-011, UX-028 | Save gating, partial failure recovery and status feedback | Synthetic candidate fixture |
+| UX-021, UX-023, UX-025, UX-029–UX-031 | Details presentation, secondary controls and scroll separation | Candidate implementation; owner visual review pending |
+| UX-033 | Search clear control in the field with stable width and restored focus | Synthetic candidate fixture |
+| UX-034, UX-035 | Logical-end group and filter badges with authorized pre-pagination state totals | Synthetic layout fixture; Core regression pending |
+| UX-032 | Direct Home Assistant links | Deferred by owner |
+
+See [validation](VALIDATION.md#consolidated-ux-candidate) for evidence and
+remaining gates.

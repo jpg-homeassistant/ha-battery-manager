@@ -32,10 +32,10 @@ does not extend to later documentation or code commits.
 
 ## Next safe action
 
-After publication of the exact reviewed SHA, the owner should recreate
-the lab container and network using the
-[LAB-001 recovery procedure](../docs/VALIDATION.md#recreate-only-the-existing-lab-project).
-Preserve the named volume and cached image. Confirm the loopback binding,
-TCP connection and existing configuration before resuming functional
-acceptance. LAB-002 and LAB-003 are recorded separately. No lab test,
-installation, promotion or publication is authorized by this handover.
+The owner confirmed loopback publication and lab startup at 602ccff.
+See the [owner evidence](../docs/VALIDATION.md#owner-lab-evidence-at-602ccff)
+and [UX checks](../docs/VALIDATION.md#consolidated-ux-candidate).
+Review the single UX commit against 602ccff and verify its publication
+state with Git. With separate authorization, publish the exact reviewed
+SHA, then have the owner accept it in the existing isolated lab with the
+cached image and named volume. LAB-002 and LAB-003 remain tracked.
