@@ -1,89 +1,246 @@
 # Portable validation commands and evidence
 
-## Preparation on a fresh machine
+## Choose a platform
 
-Use Git, the Python 3.14.10 CI pin from `.python-version` (the current
-setup guard allows Python 3.14.2+ in the same series), and Node.js 24.22.3
-with npm. The setup guard is a tooling setting, not a verified minimum for
-every Core release. Windows native preparation was observed with Git
-2.56.1, Python 3.14.10, Node.js 24.22.3, npm 11.19.1, Core and
-pytest-homeassistant 2026.12.0, and Playwright Chromium v1255.
-Linux and macOS instructions are intended for native use; this candidate
-has no fresh human preparation or full validation evidence there.
+| Platform | Recommended scope | Evidence |
+| --- | --- | --- |
+| Native Linux | All checks, including Core fixtures and combined coverage | Reference platform; local full validation of this candidate is pending |
+| Ubuntu on WSL2 | Same Linux workflow in an independent Linux checkout | Basic prerequisites confirmed on Ubuntu 26.04.1 LTS x86_64; project setup and full run pending |
+| Native Windows | Independent Python, frontend, packaging and browser checks | Owner verified 44 independent cases, Vite build, four browser fixtures and the self-test on the prior SHA; packaging did not run |
+| macOS | Independent Python and frontend commands; Core is exploratory | Prior CI covered independent Python; complete native Core validation is unverified |
 
-- Windows: WinGet can install Git (`winget install --id Git.Git --exact`).
-  Use `winget show --id Python.Python.3.14 --exact --versions` and
-  `winget show --id OpenJS.NodeJS --exact --versions` to check availability
-  before selecting the exact pins via `winget install --id <id> --exact --version <pin>`.
-  For unavailable pins use the official [Git](https://git-scm.com/download/win),
-  [Python 3.14.10](https://www.python.org/downloads/release/python-31410/)
-  and [Node.js 24.22.3](https://nodejs.org/dist/v24.22.3/) installers.
-  Reopen PowerShell and check `git --version`, `py -3.14 --version`,
-  `node --version`, and `npm.cmd --version`. WSL and Docker are unnecessary.
-- Linux and macOS: provision the exact Python and Node versions using the
-  official distributions or a version manager and use the native terminal.
-  Check `git --version`, `python3.14 --version`, `node --version`, and
-  `npm --version`. Chromium needs the platform libraries documented
-  by [Playwright](https://playwright.dev/docs/browsers).
-  If Linux lacks host libraries, a programmer may provision them separately
-  with `npx --no-install playwright install-deps chromium` from `frontend/`.
-  This can require administrator privileges and is outside setup-all.
+Core's test startup imports the runner and needs `fcntl`, which native
+Windows lacks. Successful installation of Core packages or the presence of
+`fcntl` on another OS does not establish a working Core test environment.
+Use native Linux or WSL2 for full acceptance. The script never starts WSL.
+Git, Python, Node and Chromium are development tools. WSL, Docker, Rancher
+Desktop and a real Home Assistant instance are unnecessary for independent
+checks. The Core suite uses in-memory fixtures. E2E is separate.
 
-Clone into a new directory outside any existing checkout or lab mount:
-`git clone --branch feature/initial-integration --single-branch https://github.com/jpg-homeassistant/ha-battery-manager.git dbm-validation`.
-Enter that directory, run `git switch --detach <reviewed-full-SHA>`,
-verify `git rev-parse HEAD` against the requested SHA, and check
-`git status --porcelain` before proceeding.
+## Install or open Ubuntu on WSL2
 
-Run `py -3.14 scripts/dev.py setup-all` on Windows or
-`python3.14 scripts/dev.py setup-all` on Linux/macOS. It runs Python setup
-for `.venv` and `.venv-ha`, locked npm installation, then Playwright's
-Chromium installation, stopping on failure. Setup is explicit and is run
-by the programmer. Normal validation never installs dependencies.
-On Windows the runner uses `npm.cmd` and `npx.cmd`; use those names for
-manual invocations if PowerShell blocks the .ps1 shims.
+Microsoft documents the installation shortcut for Windows 11 or Windows 10
+version 2004 (build 19041) or later. WSL2 needs hardware virtualization and
+the Virtual Machine Platform feature. Check your Windows version with
+`winver`; verify virtualization in Task Manager or your system documentation
+and use [Microsoft's WSL install guide](https://learn.microsoft.com/windows/wsl/install)
+for prerequisites and supported troubleshooting. This is a documented
+procedure; the project observed an existing WSL2 installation.
 
-If setup is interrupted, keep the same checkout and environments. Check
-the exact SHA and tool versions again. Resume only the failed stage:
-`scripts/dev.py setup`, `scripts/dev.py setup-core`,
-`npm ci --no-audit --no-fund` inside `frontend/`, or
-`npx --no-install playwright install chromium` inside `frontend/`.
-Use the correct Python launcher and Windows .cmd shims for these commands.
-After updating within the same checkout, reuse environments if Python,
-Node, requirements and the lockfile are unchanged. Keep cached Chromium.
-An interrupted test run is incomplete; start a new run for the missing
-scope. Preserve prior reports and compare fingerprints before combining
-evidence.
+From PowerShell, inspect existing distributions:
 
-The browser tooling is development-only. Playwright and playwright-core
-1.65.2 are Apache-2.0. Playwright Core owns the Chromium revision and
-distribution. The browser and its notices stay in the local Playwright
-cache. No browser dependency ships with the integration. No synthetic test
-requires an actual Home Assistant installation, container or login.
+```powershell
+wsl --version
+wsl --status
+wsl --list --verbose
+```
 
-Commands below use the prefix `python scripts/dev.py`.
+If Ubuntu is missing, use an administrator PowerShell:
 
-| Command | Scope |
-| --- | --- |
-| `doctor`, `lint`, `typing`, `test` | Dependencies, non-mutating style, strict typing and independent Python tests |
-| `check`, `ci` | All four independent checks |
-| `format` | Explicitly formats the local source tree; review the resulting diff |
-| `core`, `core-ci` | Core fixtures; `core-ci` adds dependency and adapter typing checks |
-| `coverage` | Independent and Core tests with line/branch instrumentation, then combined JSON |
-| `build`, `package` | Typecheck and build, or compare the built and shipped bundle and verify the tracked ZIP |
-| `synthetic` | Four existing HTML regressions, loopback and Chromium, against shipped JS |
-| `frontend-ci` | Build, package and synthetic Chromium |
-| `full` | All ordinary candidate checks, with each Python suite running once with coverage |
-| `e2e` | Separately authorized real-lab, read-only browser check |
+```powershell
+wsl --install -d Ubuntu
+```
 
-Run `scripts/dev.py self-test` once for the candidate, using the Python
-launcher above. It checks serialization and runs the four fixtures with a
-deliberate final assertion failure in grouping. Success requires browser
-exit 1, valid JUnit, all four expected counts, the exact grouping error
-`DBM_EXPECTED_NEGATIVE_ASSERTION`, and three passing peers. No environment
-variables or edits are required. Follow with `scripts/dev.py full` for the
-ordinary suite. The self-test's expected failure is separate evidence.
-Use `frontend-ci` or `full` to pair synthetic checks with a verified build.
+Reboot if Windows requests it. Open Ubuntu to complete first launch and create
+its Linux username and password. Confirm the Ubuntu row in
+`wsl --list --verbose` shows version 2. For WSL1, follow Microsoft's conversion
+procedure only for the chosen Ubuntu distribution after backing it up. Leave
+container-tool distributions alone. Use `wsl --update` only if the installed
+WSL needs updating for these steps. Enter Ubuntu with:
+
+```powershell
+wsl -d Ubuntu
+```
+
+The remaining Linux commands run in Ubuntu Bash. Windows programs on WSL's
+inherited PATH can report an npm version while still targeting Windows.
+Prefer the Linux Node directory in PATH and verify Node reports Linux.
+
+## Check host tools and capacity
+
+On Linux or WSL2:
+
+```bash
+cat /etc/os-release
+uname -m
+git --version
+python3.14 --version
+node --version
+npm --version
+command -v git python3.14 node npm
+type -a npm
+node -p "process.platform + ' ' + process.arch"
+df -h "$HOME"
+free -h
+python3.14 -c 'import fcntl'
+```
+
+On native macOS use `sw_vers` for the OS and `vm_stat` for memory.
+On Windows use PowerShell:
+
+```powershell
+Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, OSArchitecture, FreePhysicalMemory
+Get-PSDrive -PSProvider FileSystem
+Get-Command git, py, node, npm.cmd, npx.cmd | Select-Object Name, Source
+git --version
+py -3.14 --version
+node --version
+npm.cmd --version
+node -p "process.platform + ' ' + process.arch"
+```
+
+In WSL, `df` reports filesystem capacity inside the virtual disk. To find the
+Windows volume backing Ubuntu, inspect its registered location in PowerShell,
+then check free space on that volume. The host volume can fill before Linux
+reports low space.
+
+```powershell
+Get-ChildItem HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss |
+  Get-ItemProperty | Select-Object DistributionName, BasePath
+Get-PSDrive -PSProvider FileSystem
+```
+
+There is no measured project minimum for memory or disk space.
+
+## Prepare Python, Node and npm
+
+The development runner accepts Python 3.14.2+ in the same series. CI pins
+3.14.10 in `.python-version`. Per-Core runtime compatibility is a separate
+decision. Ubuntu Python 3.14.4 passed the basic venv and fcntl checks; full
+project validation on it remains pending. In Ubuntu install
+`python3.14-venv` if missing and available for your Python distribution:
+
+```bash
+sudo apt install --no-install-recommends python3.14-venv
+(
+  set -e
+  probe=$(mktemp -d)
+  trap 'rm -rf -- "$probe"' EXIT
+  python3.14 -m venv "$probe/venv"
+  "$probe/venv/bin/python" -m pip --version
+)
+```
+
+For native Windows, use `winget install --id Git.Git --exact` or the
+[official Git installer](https://git-scm.com/download/win). Inspect the
+versions for `Python.Python.3.14` and `OpenJS.NodeJS` with
+`winget show --id <package-id> --exact --versions`. Install the selected
+version with `winget install --id <package-id> --exact --version <version>`.
+Use the official [Python](https://www.python.org/downloads/) and
+[Node.js](https://nodejs.org/dist/) installers when the pins are absent.
+Reopen PowerShell after changes. On macOS or Linux, install the matching
+Python and Node releases using a trusted system package or official release
+appropriate for your platform and architecture.
+
+Node is pinned to 24.22.3 in `frontend/package.json` (see `engines.node`).
+If Linux packages differ, install the [official binary](https://nodejs.org/dist/)
+without privileges. The example uses Linux x64; use `arm64` only on a matching
+host. Use the repository pin instead of changing it to match a system package.
+
+```bash
+(
+  set -e
+  version=24.22.3
+  archive="node-v${version}-linux-x64.tar.xz"
+  url="https://nodejs.org/dist/v${version}"
+  scratch=$(mktemp -d)
+  trap 'rm -rf -- "$scratch"' EXIT
+  cd "$scratch"
+  curl -fsSLo "$archive" "$url/$archive"
+  curl -fsSLo SHASUMS256.txt "$url/SHASUMS256.txt"
+  awk -v file="$archive" '$2 == file { print }' SHASUMS256.txt > expected.sha256
+  test -s expected.sha256
+  sha256sum --check expected.sha256
+  mkdir -p "$HOME/.local/opt"
+  test ! -e "$HOME/.local/opt/${archive%.tar.xz}"
+  tar -xJf "$archive" -C "$HOME/.local/opt"
+)
+export PATH="$HOME/.local/opt/node-v24.22.3-linux-x64/bin:$PATH"
+hash -r
+command -v node npm
+type -a npm
+node -p "process.platform + ' ' + process.arch"
+node --version
+npm --version
+```
+
+To persist the PATH, put the export once in the appropriate shell startup
+file (such as `~/.bashrc` for an interactive Ubuntu Bash). Update it when
+switching pins. Remove only an obsolete user-local version directory which
+you have confirmed is unused. Do not mix Windows and Linux Python environments,
+Node binaries, node_modules or browser installations.
+
+## Clone, prepare and validate
+
+Clone outside your development checkout and any lab mount. In WSL use the
+Linux home filesystem; avoid executing this workflow under `/mnt/c/`.
+
+```bash
+cd "$HOME"
+git clone --branch feature/initial-integration --single-branch https://github.com/jpg-homeassistant/ha-battery-manager.git dbm-validation-linux
+cd dbm-validation-linux
+# Supply the full reviewed SHA when prompted.
+read -r -p "Reviewed full SHA: " sha
+git switch --detach "$sha" &&
+  test "$(git rev-parse HEAD)" = "$sha" &&
+  test -z "$(git status --porcelain)"
+```
+
+On Windows use the same clone and checkout commands in PowerShell, using
+`Read-Host 'Reviewed full SHA'` for the SHA and checking `$LASTEXITCODE`
+after checkout. Check `git rev-parse HEAD` and `git status --porcelain`.
+Each candidate must match its exact SHA. Enter the checkout root to run
+the following commands.
+
+```bash
+python3.14 scripts/dev.py setup-all &&
+python3.14 scripts/dev.py self-test &&
+python3.14 scripts/dev.py full
+```
+
+`setup-all` checks platform compatibility before installation. It prepares
+`.venv`, `.venv-ha` (exact Core and fixture dependencies), locked npm
+packages and Playwright's pinned Chromium, stopping on failure. It installs
+no OS packages. On Linux, if Playwright reports missing system libraries,
+consult [Playwright's browser docs](https://playwright.dev/docs/browsers).
+The explicit `npx --no-install playwright install-deps chromium` from
+`frontend/` may need administrator privileges; use it only if required.
+The Chromium npm and browser installations are development-only.
+
+On native Windows use partial setup and validation from PowerShell:
+
+```powershell
+py -3.14 scripts/dev.py setup
+npm.cmd --prefix frontend ci --no-audit --no-fund
+Push-Location frontend
+try { npx.cmd --no-install playwright install chromium } finally { Pop-Location }
+py -3.14 scripts/dev.py check
+py -3.14 scripts/dev.py self-test
+py -3.14 scripts/dev.py frontend-ci
+```
+
+Stop and inspect any failing command before continuing. Windows skips
+neither Core nor its required coverage silently: `setup-core` and
+`setup-all` refuse before installing, and `full` can collect independent
+evidence but reports an unsatisfied gate. `core-doctor` checks installed pins,
+imports the Core runtime and fixture package, and checks dependencies; it does
+not initialize an instance. macOS can use the native partial commands with
+`python3.14`, `npm` and `npx`. A successful Core preflight permits attempting
+the suite and does not establish macOS compatibility.
+
+`self-test` verifies JUnit serialization and a real deliberate final assertion
+failure in grouping. It passes only if the browser runner reports exit 1,
+valid JUnit, the exact `DBM_EXPECTED_NEGATIVE_ASSERTION` and three passing peers.
+It does not validate the product. `full` installs nothing. It runs independent
+tooling and Python coverage, attempts Core coverage when ready, combines only
+both same-run datasets, typechecks/builds the frontend, verifies package bytes
+and the 65,000-byte cap, and runs all browser fixtures. Packaging requires a
+successful build in that run. Other failures do not skip packaging or
+independent browser and Python checks. Any unsatisfied required step prevents
+the overall pass. Use `build`, `package`, `synthetic`, `coverage`, `test`,
+`core` or `core-ci` for a targeted investigation. `package` on its own
+checks the existing build output. `format` deliberately edits source;
+review that diff before starting a new validation.
 
 ## Evidence contract
 
@@ -101,13 +258,22 @@ content before sharing. E2E records contain a generic failure only, with no
 screenshots, traces, URLs, credentials or browser state. CI appends a short
 summary and does not upload test-result directories or screenshots.
 
-`results.json` records scope, step exit codes, test counts, time, host Python
-and candidate identity. `quality-summary.md` records check status.
+`results.json` keeps `steps` for available numeric exit codes and
+`blocked_steps` for blocked names. The new `step_states` and `step_details`
+distinguish passed, failed, blocked, not run and infrastructure error.
+`test_totals` now counts actual cases only, including framework skips,
+case errors, and the verified expected failure of self-test. A suite that
+never started contributes no cases. Platform, tool versions where checked,
+run ID, elapsed time, SHA, dirty flag and input fingerprint identify evidence.
+Tool failure excerpts are bounded and filtered; review before sharing.
+`quality-summary.md` records check status.
 Suite subdirectories contain native JUnit. The frontend subdirectory
 also contains the verified package and size metadata when applicable.
 The manifest starts incomplete and can pass only after successful required
-checks and an unchanged identity. A failed, partial, missing, skipped or
-stale required result cannot pass a gate. Diagnostic output may survive a
+checks and an unchanged identity. Failed, partial, missing or stale required
+steps cannot pass a gate. Legitimate Python framework skips are counted
+separately; an entirely skipped suite cannot pass. All planned browser cases
+remain required. Diagnostic output may survive a
 failed run. Match SHA and fingerprint before citing evidence from multiple
 suites. Keep real-lab evidence separate from Core and synthetic checks.
 
@@ -138,6 +304,46 @@ plus integration module gaps. Coverage does not establish requirements
 coverage or behavior on hardware. Browser source coverage is pending
 separate instrumentation. No new coverage threshold is enforced until
 the baseline and adoption decision are reviewed.
+
+## Update, recover or clean up
+
+Record the current SHA, check for changes, then use
+`git fetch origin feature/initial-integration` and
+`git switch --detach <reviewed-full-SHA>`. Verify exact HEAD and a clean tree.
+Compare the two SHAs using:
+
+```bash
+git diff --name-only OLD_SHA NEW_SHA -- .python-version requirements/ frontend/package.json frontend/package-lock.json
+```
+
+Substitute the two actual commits. Keep environments in the same checkout
+if platform, interpreter, requirements and lockfile are compatible. Restart
+only the failed setup stage: `setup`, `setup-core`, `npm ci` in frontend,
+or Playwright browser installation there. Preserve separate reports for
+earlier runs. An interrupted or partial report cannot satisfy a later gate.
+Rerun the affected scope first if diagnosing a failure, then run one full
+candidate check when required.
+
+To reclaim space, verify you are at the intended validation checkout root
+and keep `test-results/` and evidence. Remove repo-local environments only
+when no validation uses them. In Bash, use `pwd`, `git rev-parse
+--show-toplevel`, and `rm -rf -- .venv .venv-ha frontend/node_modules
+frontend/dist` only after confirming the paths. In PowerShell, inspect with
+`Get-Location` and `git rev-parse --show-toplevel`. Then use
+`Remove-Item -Recurse -LiteralPath .venv,.venv-ha,frontend/node_modules,frontend/dist -Confirm`
+for the existing paths you intend to remove. Check disk space and
+`git status --short` after cleaning.
+
+If you also intend to remove Chromium, run Playwright's
+`npx --no-install playwright uninstall` from frontend (use `npx.cmd`
+on Windows) **before** removing node_modules. Browser caches may be shared.
+Do not pass `--all` as ordinary cleanup. If node_modules is already gone,
+leave the cache intact or inspect Playwright's [browser cache guidance](https://playwright.dev/docs/browsers)
+and remove only the known unneeded revisions after checking other projects;
+do not reinstall Playwright just for cleanup. Purging pip's cache forces
+future downloads and leaves installed packages untouched. Leave shared caches,
+globally used Git/Python/Node installs, other WSL distributions, container
+images, volumes and Home Assistant data alone.
 
 ## Isolated real Home Assistant
 

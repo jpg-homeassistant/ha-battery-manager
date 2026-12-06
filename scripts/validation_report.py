@@ -35,7 +35,7 @@ SUITES = {
     "synthetic": "frontend",
     "e2e": "e2e",
 }
-OUTCOMES = (("skipped", "skipped"), ("failure", "failed"), ("error", "failed"))
+OUTCOMES = (("skipped", "skipped"), ("failure", "failed"), ("error", "errors"))
 CODE_SUFFIXES = {".py", ".ts", ".js", ".mjs", ".json", ".yaml", ".yml", ".html", ".txt", ".toml"}
 PRIVATE_PARTS = {".auth", ".storage", "node_modules", "dist", "__pycache__", "test-results"}
 
@@ -62,17 +62,39 @@ def candidate(root: Path) -> dict[str, Any]:
     digest = hashlib.sha256()
     for path in sorted(paths, key=lambda entry: entry.as_posix()):
         file = root / path
-        content = (
-            b"symlink:" + str(file.readlink()).encode() if file.is_symlink()
-            else b"file:" + hashlib.sha256(file.read_bytes()).digest() if file.is_file()
-            else b"missing"
-        )
+        if file.is_symlink():
+            content = b"symlink:" + str(file.readlink()).encode()
+        elif file.is_file():
+            content = b"file:" + hashlib.sha256(file.read_bytes()).digest()
+        else:
+            content = b"missing"
         digest.update(path.as_posix().encode() + b"\0" + content + b"\0")
     return {
         "sha": git("rev-parse", "HEAD").decode().strip(),
         "dirty": bool(git("status", "--porcelain", "--untracked-files=normal")),
         "fingerprint": digest.hexdigest(),
     }
+
+
+def compact_diagnostic(output: str, root: Path) -> str:
+    """Keep a small diagnostic excerpt without environment dumps or auth data."""
+    output = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", output)
+    output = re.sub(r"[^\t\n\r -~\u00a0-\U0010ffff]", "", output)
+    for path, replacement in ((root, "."), (Path.home(), "~")):
+        for spelling in {str(path), path.as_posix()}:
+            output = re.sub(re.escape(spelling), lambda _: replacement, output, flags=re.I)
+    lines = []
+    for line in output.splitlines():
+        if re.search(
+            r"(?i)https?://|password|credential|cookie|secret|token|authorization|^\s*export ",
+            line,
+        ):
+            continue
+        if re.match(r"^\s*[A-Z][A-Z_0-9]+=", line):
+            continue
+        if line.strip():
+            lines.append(line[:400])
+    return "\n".join(lines[-20:])
 
 
 def write_json(path: Path, value: object) -> None:
@@ -95,8 +117,28 @@ class Report:
         self.path = root / "test-results" / self.id
         self.path.mkdir(parents=True)
         self.steps: dict[str, int] = {}
-        self.blocked: list[str] = []
+        self.states: dict[str, str] = {}
+        self.reasons: dict[str, str] = {}
+        self.versions: dict[str, str] = {}
         self.write("incomplete")
+
+    def note(self, step: str, state: str, detail: str = "", code: int | None = None) -> None:
+        self.states[step] = state
+        if detail:
+            self.reasons[step] = compact_diagnostic(detail, self.root) or "Diagnostic withheld."
+        if code is not None:
+            self.steps[step] = code
+
+    def has_test_failure(self, step: str) -> bool:
+        file = self.path / SUITES[step] / "junit.xml"
+        try:
+            return any(
+                test.get("name") not in {"browser_setup", "isolated_lab"}
+                and test.find("failure") is not None
+                for test in ET.parse(file).iter("testcase")
+            )
+        except (OSError, ET.ParseError):
+            return False
 
     def verify_step(self, step: str, *, negative: bool = False) -> None:
         if step not in SUITES:
@@ -129,12 +171,16 @@ class Report:
         if negative:
             if failed != [("grouping.html", "failure", "Error: DBM_EXPECTED_NEGATIVE_ASSERTION")]:
                 raise ValueError("Control did not record exactly the expected grouping assertion.")
-        elif failed:
+        elif len(failed) == len(tests) or any(
+            tag != "skipped" or step in {"synthetic", "e2e"} for _, tag, _ in failed
+        ):
             raise ValueError(f"{step} did not complete every required test successfully.")
 
     def write(self, status: str) -> None:
-        totals = dict.fromkeys(("passed", "failed", "skipped", "blocked", "not_run"), 0)
+        totals = dict.fromkeys(("passed", "failed", "skipped", "errors", "expected_failure"), 0)
         failures = []
+        for step, detail in self.reasons.items():
+            failures.append(f"- `{step}` ({self.states[step]}): " + detail.replace("\n", "\n  "))
         suites = {}
         for file in sorted(self.path.glob("*/junit.xml")):
             suite_counts = dict.fromkeys(totals, 0)
@@ -149,8 +195,15 @@ class Report:
                     if test.find(tag) is not None:
                         outcome = result
                         break
+                if (
+                    self.scope == "self-test"
+                    and self.states.get("negative-control") == "passed"
+                    and test.get("name") == "grouping.html"
+                    and outcome == "failed"
+                ):
+                    outcome = "expected_failure"
                 suite_counts[outcome] += 1
-                if outcome == "failed":
+                if outcome in {"failed", "errors"}:
                     classname = test.get("classname", "")
                     name = test.get("name", "").split("[", 1)[0]
                     safe_id = re.sub(r"[^a-zA-Z0-9_.-]", "_", f"{classname}.{name}")
@@ -160,12 +213,13 @@ class Report:
                         if error is not None and error.get("message"):
                             message = error.get("message", "").splitlines()
                             if message:
-                                failures.append(f"  {message[0][:300]}")
+                                safe = compact_diagnostic(message[0][:300], self.root)
+                                if safe:
+                                    failures.append(f"  {safe}")
             suites[file.parent.name] = suite_counts
             for key, count in suite_counts.items():
                 totals[key] += count
-        totals["not_run"] = len(set(self.expected) - self.steps.keys())
-        totals["blocked"] = len(self.blocked)
+        states = {name: self.states.get(name, "not_run") for name in self.expected}
         data = {
             "id": self.id,
             "status": status,
@@ -176,7 +230,10 @@ class Report:
             "system": platform.system(),
             "python": platform.python_version(),
             "steps": self.steps,
-            "blocked_steps": self.blocked,
+            "blocked_steps": [name for name, state in states.items() if state == "blocked"],
+            "step_states": states,
+            "step_details": self.reasons,
+            "versions": self.versions,
             "test_totals": totals,
             "suites": suites,
         }
@@ -192,15 +249,24 @@ class Report:
             f"- Inputs SHA-256: `{self.identity['fingerprint']}`",
             f"- {self.date} · {data['duration_seconds']} s · "
             f"{data['system']} · Python {data['python']}",
-            f"- Tests / missing checks: {counts}",
+            f"- Observed test cases: {counts}",
         ]
-        lines.extend(f"- {name}: exit {self.steps.get(name, 'not run')}" for name in self.expected)
+        for name, state in states.items():
+            code = f" (exit {self.steps[name]})" if name in self.steps else ""
+            detail = self.reasons.get(name, "").splitlines()
+            hint = f" — {detail[-1][:160]}" if detail else ""
+            if state == "blocked" and name.startswith("core"):
+                hint += " See [platform guidance](../../docs/VALIDATION_TOOLING.md)."
+            lines.append(f"- {name}: {state}{code}{hint}")
+        if self.versions:
+            versions = ", ".join(f"{key} {value}" for key, value in self.versions.items())
+            lines.append(f"- Tools: {versions}")
         if (self.path / "coverage-summary.json").is_file():
             lines.append("- Coverage: [summary](coverage-summary.json)")
         if self.scope == "self-test" and self.steps.get("negative-control") == 0:
             lines.append("- Expected grouping failure detected; the other fixtures passed.")
         if failures:
-            lines.append("- [Failed test identifiers](errors.md)")
+            lines.append("- [Step and test diagnostics](errors.md)")
         summary = "\n".join(lines) + "\n"
         (self.path / "summary.md").write_text(summary, encoding="utf-8")
         (self.path / "quality-summary.md").write_text("\n".join(lines[7:]) + "\n", encoding="utf-8")

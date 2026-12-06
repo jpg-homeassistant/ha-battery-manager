@@ -30,3 +30,10 @@ Use the transfer inventory in Development for all four known temporary files and
 3. Prepare the Chromium harness and fail-closed read-only E2E selection.
 4. Hand the candidate to the programmer for validation. Read summary first.
 5. Seek specific publication approval after reviewing matching evidence.
+
+## Local consolidation from 0e726c4
+
+1. Reconcile owner Windows evidence and WSL2 readiness. Complete.
+2. Separate Core readiness, independent steps and bounded diagnostic evidence.
+3. Add focused regressions and consolidate the platform-to-cleanup guide.
+4. Commit locally and await authorization. Programmer validates the exact SHA.

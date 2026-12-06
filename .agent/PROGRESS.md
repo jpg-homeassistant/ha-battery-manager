@@ -179,3 +179,12 @@ and adds setup-all/self-test. No agent-run validation or installations.
   ASCII paths. Redirected diagnostics escape unsupported characters, and
   an optional summary-copy failure does not alter the recorded outcome.
   The focused regression has not been run.
+
+Windows owner evidence at 0e726c4: self-test b460437cbf894398b41b22f17a1f878b
+passed. Full bd5c6dbe6ec640bb80b2a15cac857987 failed on formatting, typing
+and Core startup (fcntl); 44 independent and four browser cases passed.
+Ubuntu/WSL2 prerequisites were prepared without project setup or validation.
+- Implemented platform and runtime preflight, explicit step prerequisites,
+  bounded diagnostics and distinct case/step evidence. Added isolated
+  regression source. Consolidated the permanent WSL2 and cleanup guide.
+  Only static inspection and Git checks performed; no publication.

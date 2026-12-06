@@ -17,17 +17,27 @@
 | Compatibility | Matrix/workflows prepared but not activated; exact Core 2026.10.4 fixture still pending; declared minimum 2026.12.0 unchanged; technical floor not independently established |
 | Initial merge, Marketplace, release, production | Not authorized; real HA and owner gates remain |
 
-**Current priority:** preserve a self-contained repository/branch recovery path and independently test a context-free resume. A generic "resume repo X, branch Y" request does **not** authorize implementation or promotion. Next seek owner lab acceptance for the latest candidate, then separately resolve the unattended authorization design and complete all supported locales **before** the intended prolonged functional-development pause. See [Roadmap](ROADMAP.md), [Testing](TESTING.md), [Validation](VALIDATION.md) and [Traceability](TRACEABILITY.md).
+**Current priority:** validate the consolidated tooling on Ubuntu/WSL2. Documentary cold recovery is closed; interrupted execution and final transfer remain pending. A generic "resume repo X, branch Y" request does **not** authorize implementation or promotion. Next seek owner lab acceptance for the latest candidate, then separately resolve the unattended authorization design and complete all supported locales **before** the intended prolonged functional-development pause. See [Roadmap](ROADMAP.md), [Testing](TESTING.md), [Validation](VALIDATION.md) and [Traceability](TRACEABILITY.md).
 
 **Evidence and limitations:** Codex reported 40 quality tests per platform, 12 Core in-memory tests, strict frontend compilation and synthetic Chromium scenarios. The seven GitHub jobs were checked separately, but the latest functionality was **not** independently exercised in real Home Assistant. The previous [focused documentation audit](VALIDATION.md#independent-documentation-audit--2026-12-06) found the former document set suitable; it does not certify the newer code or this continuity correction. Permanent knowledge transfer, a fresh cold-resume test and the final post-`.agent/` tree review remain pending. No new dependencies, protected-branch changes, maintenance schedules or production changes are authorized by this status page.
 
-**Quality deliverable:** `quality_scale.yaml` required by Quality is not present at the audited checkpoint; prepare and verify applicable rule evidence in a separately authorized implementation increment before applicable promotion/stable gates. P0 audit of 4b4d405 was favorable with conditions; documentary corrections are recorded in Validation, documentary closure confirmed by the owner.
+**Quality deliverable:** `quality_scale.yaml` now exists in the integration.
+The historical P0 review predated that file; documentary closure was
+confirmed and does not establish practical recovery or tool validation.
 
-P0 documentary recovery is closed. Actual interruption recovery and final continuity transfer remain pending. The current development-only validation infrastructure is prepared for programmer execution and publication review; see [Validation tooling](VALIDATION_TOOLING.md).
+**Published tooling checkpoint:** `0e726c46bcc54d28af5a0af237b2641863dd5894`.
+Owner Windows x64 evidence uses Python 3.14.10, Node.js 24.22.3/npm 11.19.1,
+and pinned Core, fixture and Chromium. Self-test
+`b460437cbf894398b41b22f17a1f878b` passed (three browser cases passed and one
+deliberate failure). Full run `bd5c6dbe6ec640bb80b2a15cac857987` did not pass.
+It verified 44 independent Python cases, four synthetic browser cases, the
+Vite build and Core static typing. Ruff formatting and independent Mypy
+failed. Core could not initialize because native Windows lacks `fcntl`.
+Combined coverage and packaging were not executed. Vite's approximate size
+output is not package verification. Real E2E was not run.
 
-At a7381a2 the owner completed native Windows preparation with Git 2.56.1,
-Python 3.14.10, Node 24.22.3/npm 11.19.1, exact Core and fixture 2026.12.0,
-and Chromium v1255. The first negative run ae977158f9b94c08959c2f318eb84e66
-exited 1 but produced malformed JUnit and zero counted tests. It did not
-verify the deliberate failure. The correction awaits a programmer-run
-self-test. Ordinary suites, coverage and real E2E are still unverified.
+**Linux readiness:** owner verified Ubuntu 26.04.1 LTS x86_64 on WSL2,
+Git 2.53.0, Python 3.14.4 with fcntl and venv/pip, and native Node.js
+24.22.3/npm 11.19.1. Project checkout, setup-all, self-test and full have
+not run on Linux. No complete compatibility claim follows from readiness.
+See [Validation tooling](VALIDATION_TOOLING.md) for the next exact action.

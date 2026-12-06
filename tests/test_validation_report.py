@@ -160,3 +160,117 @@ def test_report_presentation_on_ascii_redirects(tmp_path: Path, monkeypatch: Mon
         diagnostic = stderr.read()
         assert "Could not copy the report summary" in diagnostic
         assert r"validaci\xf3n" in diagnostic
+
+
+def test_full_keeps_independent_steps_after_blockers(
+    tmp_path: Path, monkeypatch: MonkeyPatch
+) -> None:
+    identity = {"sha": "a" * 40, "dirty": False, "fingerprint": "b" * 64}
+    monkeypatch.setattr("scripts.validation_report.candidate", lambda _: identity)
+    monkeypatch.setattr(dev, "candidate", lambda _: identity)
+    monkeypatch.setattr(dev, "ROOT", tmp_path)
+    called: list[str] = []
+
+    def execute(report: Report, step: str) -> None:
+        called.append(step)
+        if step == "lint":
+            raise subprocess.CalledProcessError(
+                1, ["ruff"], output="scripts/dev.py:20: format error\nTOKEN=hidden"
+            )
+        if step == "core-doctor":
+            raise dev.Blocked("Core requires fcntl")
+        if step == "coverage-python":
+            pytest_dir = report.path / "python"
+            pytest_dir.mkdir()
+            (pytest_dir / "junit.xml").write_text(
+                '<testsuite><testcase name="example"/></testsuite>', encoding="utf-8"
+            )
+
+    monkeypatch.setattr(dev, "execute", execute)
+    steps = (
+        "lint",
+        "core-doctor",
+        "coverage-python",
+        "coverage-core",
+        "coverage-report",
+        "build",
+        "package",
+    )
+    assert dev.validate("full", steps) == 1
+    assert called == ["lint", "core-doctor", "coverage-python", "build", "package"]
+    data_file = next((tmp_path / "test-results").glob("*/results.json"))
+    data = json.loads(data_file.read_text(encoding="utf-8"))
+    assert data["step_states"]["coverage-core"] == "blocked"
+    assert data["step_states"]["coverage-report"] == "not_run"
+    assert data["step_states"]["package"] == "passed"
+    assert data["test_totals"]["passed"] == 1
+    assert "blocked" not in data["test_totals"]
+    errors = data_file.with_name("errors.md").read_text(encoding="utf-8")
+    assert "scripts/dev.py:20" in errors
+    assert "hidden" not in errors
+
+
+def test_core_readiness_separates_platform_environment_and_runtime(
+    tmp_path: Path, monkeypatch: MonkeyPatch
+) -> None:
+    python = tmp_path / "python"
+    monkeypatch.setattr(sys, "platform", "win32")
+    with pytest.raises(dev.Blocked, match="WSL2"):
+        dev.core_ready(str(python))
+    monkeypatch.setattr(sys, "platform", "linux")
+    with pytest.raises(dev.Blocked, match="missing"):
+        dev.core_ready(str(python))
+    python.touch()
+
+    def failed(*args: str) -> str:
+        assert "import homeassistant.runner" in args[2]
+        raise subprocess.CalledProcessError(1, args, output="ModuleNotFoundError: fcntl")
+
+    monkeypatch.setattr(dev, "run", failed)
+    with pytest.raises(dev.Blocked, match="ModuleNotFoundError: fcntl"):
+        dev.core_ready(str(python))
+    monkeypatch.setattr(dev, "run", lambda *args: "Core probe passed")
+    assert dev.core_ready(str(python)) == "Core probe passed"
+
+
+def test_pytest_startup_error_is_not_an_invented_test_failure(
+    tmp_path: Path, monkeypatch: MonkeyPatch
+) -> None:
+    identity = {"sha": "a" * 40, "dirty": False, "fingerprint": "b" * 64}
+    monkeypatch.setattr("scripts.validation_report.candidate", lambda _: identity)
+    monkeypatch.setattr(dev, "candidate", lambda _: identity)
+    monkeypatch.setattr(dev, "ROOT", tmp_path)
+
+    def execute(report: Report, step: str) -> None:
+        raise subprocess.CalledProcessError(3, ["pytest"], output="ModuleNotFoundError: fcntl")
+
+    monkeypatch.setattr(dev, "execute", execute)
+    assert dev.validate("core", ("core",)) == 1
+    data_file = next((tmp_path / "test-results").glob("*/results.json"))
+    data = json.loads(data_file.read_text(encoding="utf-8"))
+    assert data["step_states"]["core"] == "infrastructure_error"
+    assert data["test_totals"]["failed"] == 0
+    assert data["suites"] == {}
+
+
+def test_failed_build_prevents_stale_package_but_runs_independent_steps(
+    tmp_path: Path, monkeypatch: MonkeyPatch
+) -> None:
+    identity = {"sha": "a" * 40, "dirty": False, "fingerprint": "b" * 64}
+    monkeypatch.setattr("scripts.validation_report.candidate", lambda _: identity)
+    monkeypatch.setattr(dev, "candidate", lambda _: identity)
+    monkeypatch.setattr(dev, "ROOT", tmp_path)
+    called: list[str] = []
+
+    def execute(report: Report, step: str) -> None:
+        called.append(step)
+        if step == "build":
+            raise subprocess.CalledProcessError(1, ["npm"], output="Build failed")
+
+    monkeypatch.setattr(dev, "execute", execute)
+    assert dev.validate("frontend-ci", ("build", "package", "lint")) == 1
+    assert called == ["build", "lint"]
+    data_file = next((tmp_path / "test-results").glob("*/results.json"))
+    data = json.loads(data_file.read_text(encoding="utf-8"))
+    assert data["step_states"]["package"] == "not_run"
+    assert "build" in data["step_details"]["package"]

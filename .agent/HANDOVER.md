@@ -1,31 +1,21 @@
-# Active handover — validation infrastructure
+# Active handover — local validation consolidation
 
-Base a21f68a3b4d6d7096076c46682556e2097ae8da3, CI 47678757844 successful;
-permanent heads verified unchanged. P0 documentary cold recovery is closed;
-actual interrupted execution recovery and final continuity transfer remain open.
+Published and clean starting point: 0e726c46bcc54d28af5a0af237b2641863dd5894
+on feature/initial-integration. The owner confirmed Windows self-test and a
+partial full run. Native Core startup failed on fcntl. Ubuntu/WSL2 prerequisites
+are prepared; project setup and full Linux validation have yet to run.
 
-Authorized scope: portable validation, reports, measured coverage and browser
-harness preparation. No product edits, agent-run validation, installations,
-GitHub dispatch, or publication without separate approval. Playwright dependency
-and CI event policy were presented for approval. Continue portable implementation
-independently. Read the current plan and Validation tooling documentation.
+Authorized: development tooling, reports, regressions, docs, static inspection
+and one local commit. No execution of tests/builds/packages, installations, CI,
+push, workflow changes or product edits. No operation is in flight.
+Current action: fix platform checks, step dependencies and evidence reporting.
+After the local review, await publication approval.
 
-Current candidate: shared dev runner, report provenance and coverage,
-tracked packaging, self-assessed Core quality rules, Chromium fixtures,
-read-only laboratory path, and approved CI event policy are implemented
-locally. Next: programmer runs setup, the negative browser control and
-one full validation in this candidate worktree. Share only summary.md
-first. Coverage, package, browser, Core and lab results are not established
-for this candidate. No push or final publication is authorized.
-
-The recovery push of 7b672ce was confirmed. A focused local correction
-requires separate fast-forward approval before publication. Obtain the exact
-new SHA in a fresh directory outside the laboratory, then have the programmer
-run the negative browser control and one full validation. E2E is separate.
-
-Latest human evidence: a7381a2 Windows setup passed. The first negative run
-was blocked by malformed JUnit; ordinary suites, coverage and E2E remain open.
-After specific fast-forward approval, update the existing validation copy in
-place, preserve compatible environments, run self-test and then full. Ask for
-the compact UTF-8 summary first. Compatibility minimum and constraints review
-is pending without any matrix or workflow change.
+Implementation and static review complete. The unpublished local commit
+can be identified with git rev-parse HEAD; it descends directly from the
+published SHA above. Await explicit publication approval. In the approved
+Ubuntu/WSL2 validation copy, check exact SHA and native runtime, then run
+setup-all, self-test and full in order. Collect summary.md first; inspect
+errors.md and coverage-summary.json only as indicated. Laboratory E2E,
+coverage baseline, interruption recovery and final continuity transfer
+remain separate.

@@ -8,6 +8,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -15,7 +16,13 @@ ROOT = Path(__file__).resolve().parents[1]
 if __package__ in (None, ""):
     sys.path.insert(0, str(ROOT))
 
-from scripts.validation_report import Report, candidate, write_json  # noqa: E402
+from scripts.validation_report import (  # noqa: E402
+    SUITES,
+    Report,
+    candidate,
+    compact_diagnostic,
+    write_json,
+)
 
 FRONTEND = ROOT / "frontend"
 INTEGRATION = "custom_components/device_battery_manager"
@@ -53,30 +60,102 @@ GROUPS = {
     ),
 }
 
+PREREQUISITES = {
+    "core-typing": ("core-doctor",),
+    "core": ("core-doctor",),
+    "coverage-core": ("core-doctor",),
+    "coverage-report": ("coverage-python", "coverage-core"),
+    "package": ("build",),
+}
+
+
+class Blocked(ValueError):
+    """A missing prerequisite prevented execution."""
+
+
+class Failed(ValueError):
+    """A check ran and rejected an observed result."""
+
+
+CORE_PROBE = """
+from importlib.metadata import version
+import sys
+pins = dict(item.split("==") for item in sys.argv[1:])
+for package, expected in pins.items():
+    installed = version(package)
+    if installed != expected:
+        raise SystemExit(f"{package}: expected {expected}, found {installed}")
+import fcntl
+import homeassistant.runner
+import pytest_homeassistant
+print("Core " + pins["homeassistant"] + " / fixture " + pins["pytest-homeassistant"])
+"""
+
+
+def require_core_platform() -> None:
+    if sys.platform == "win32":
+        raise Blocked("Core requires fcntl; use native Linux or Ubuntu on WSL2.")
+
+
+def core_ready(python: str) -> str:
+    require_core_platform()
+    if not Path(python).is_file():
+        raise Blocked("Core environment is missing; run setup-core on a compatible platform.")
+    pins = [
+        line
+        for line in (ROOT / "requirements/home-assistant-test.txt").read_text(
+            encoding="utf-8"
+        ).splitlines()
+        if line.startswith(("homeassistant==", "pytest-homeassistant=="))
+    ]
+    try:
+        details = run(python, "-c", CORE_PROBE, *pins).splitlines()
+        if details:
+            return details[-1]
+        raise Blocked("Core runtime probe produced no version evidence.")
+    except (OSError, subprocess.CalledProcessError) as error:
+        detail = error.output if isinstance(error, subprocess.CalledProcessError) else str(error)
+        raise Blocked(
+            f"Core environment cannot load its pinned runtime and fixtures. {detail}"
+        ) from error
+
 
 def interpreter(core: bool = False) -> str:
     location = ROOT / (".venv-ha" if core else ".venv")
     return str(location / ("Scripts/python.exe" if os.name == "nt" else "bin/python"))
 
 
-def run(*args: str, cwd: Path = ROOT, env: dict[str, str] | None = None) -> None:
-    subprocess.run(args, cwd=cwd, env=env, check=True)
+def run(
+    *args: str, cwd: Path = ROOT, env: dict[str, str] | None = None, live: bool = False
+) -> str:
+    if live:
+        subprocess.run(args, cwd=cwd, env=env, check=True)
+        return ""
+    with tempfile.TemporaryFile() as output:
+        process = subprocess.run(args, cwd=cwd, env=env, stdout=output, stderr=subprocess.STDOUT)
+        output.seek(max(0, output.tell() - 16_384))
+        detail = compact_diagnostic(output.read().decode("utf-8", errors="replace"), ROOT)
+    if process.returncode:
+        raise subprocess.CalledProcessError(process.returncode, args, output=detail)
+    return detail
 
 
-def frontend_tool(name: str, *args: str) -> None:
+def frontend_tool(name: str, *args: str, live: bool = False) -> str:
     executable = shutil.which(f"{name}.cmd" if os.name == "nt" else name)
     if executable is None:
         raise FileNotFoundError("Install the Node.js version declared in frontend/package.json.")
-    run(executable, *args, cwd=FRONTEND)
+    return run(executable, *args, cwd=FRONTEND, live=live)
 
 
 def setup_python(core: bool) -> None:
+    if core:
+        require_core_platform()
     if sys.version_info[:2] != MIN_PYTHON[:2] or sys.version_info[:3] < MIN_PYTHON:
         raise SystemExit("Use Python 3.14.2 or newer in the 3.14 series.")
     python = interpreter(core)
-    run(sys.executable, "-m", "venv", str(Path(python).parent.parent))
+    run(sys.executable, "-m", "venv", str(Path(python).parent.parent), live=True)
     requirements = "home-assistant-test" if core else "development"
-    run(python, "-m", "pip", "install", "-r", f"requirements/{requirements}.txt")
+    run(python, "-m", "pip", "install", "-r", f"requirements/{requirements}.txt", live=True)
 
 
 def pytest_suite(report: Report, step: str, core: bool, coverage: bool) -> None:
@@ -158,12 +237,12 @@ def verify_package(report: Report) -> None:
     www = base / "www"
     for filename in ("panel.js", "panel-licenses.md"):
         if (dist / filename).read_bytes() != (www / filename).read_bytes():
-            raise ValueError(f"Built {filename} differs from the distributed file.")
+            raise Failed(f"Built {filename} differs from the distributed file.")
     bundle = (dist / "panel.js").read_bytes()
     compressed = len(gzip.compress(bundle, mtime=0))
     print(f"Bundle raw {len(bundle)} B; gzip {compressed} B")
     if len(bundle) > BUNDLE_LIMIT:
-        raise ValueError(f"Bundle exceeds {BUNDLE_LIMIT} raw bytes.")
+        raise Failed(f"Bundle exceeds {BUNDLE_LIMIT} raw bytes.")
     directory = report.path / "frontend"
     directory.mkdir(exist_ok=True)
     write_json(
@@ -177,11 +256,15 @@ def verify_package(report: Report) -> None:
     with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in ("LICENSE", *(entry for entry in tracked if entry)):
             parts = Path(path).parts
-            if (ROOT / path).is_symlink() or any(
-                part.startswith(".") or part in {"node_modules", "test-results", "__pycache__"}
-                for part in parts
-            ) or path.endswith(".storage-state.json"):
-                raise ValueError("Local-only or linked file in package inputs.")
+            if (
+                (ROOT / path).is_symlink()
+                or any(
+                    part.startswith(".") or part in {"node_modules", "test-results", "__pycache__"}
+                    for part in parts
+                )
+                or path.endswith(".storage-state.json")
+            ):
+                raise Failed("Local-only or linked file in package inputs.")
             archive.write(ROOT / path, path)
     required = [
         ROOT / "LICENSE",
@@ -198,18 +281,21 @@ def verify_package(report: Report) -> None:
     ]
     with zipfile.ZipFile(package) as archive:
         if archive.testzip() is not None:
-            raise ValueError("Distribution damaged.")
-        for path in required:
-            if archive.read(path.relative_to(ROOT).as_posix()) != path.read_bytes():
-                raise ValueError(f"Distribution resource mismatch: {path.name}")
+            raise Failed("Distribution damaged.")
+        for resource in required:
+            if archive.read(resource.relative_to(ROOT).as_posix()) != resource.read_bytes():
+                raise Failed(f"Distribution resource mismatch: {resource.name}")
 
 
 def execute(report: Report, step: str) -> None:
     python = interpreter(step.startswith("core"))
+    if step in {"core-doctor", "core", "coverage-core", "core-typing"}:
+        if report.states.get("core-doctor") != "passed":
+            report.versions["core"] = core_ready(python)
     match step:
         case "doctor" | "core-doctor":
             print(f"Host Python: {platform.python_version()}")
-            run(python, "--version")
+            report.versions[f"{step} Python"] = run(python, "--version")
             run(python, "-m", "pip", "check")
         case "lint":
             run(python, "-m", "ruff", "check", ".")
@@ -223,6 +309,8 @@ def execute(report: Report, step: str) -> None:
         case "coverage-report":
             coverage_report(report)
         case "build":
+            report.versions["Node"] = run("node", "--version")
+            report.versions["npm"] = frontend_tool("npm", "--version")
             frontend_tool("npm", "run", "check")
             frontend_tool("npm", "run", "build")
         case "package":
@@ -259,26 +347,43 @@ def diagnostic(message: str) -> None:
 
 def validate(command: str, steps: tuple[str, ...], summary_file: Path | None = None) -> int:
     report = Report(ROOT, command, steps)
-    result = 0
     for step in steps:
-        if step in {"coverage-report", "package"} and result:
+        missing = [
+            prerequisite
+            for prerequisite in PREREQUISITES.get(step, ())
+            if prerequisite in steps and report.states.get(prerequisite) != "passed"
+        ]
+        if missing:
+            state = "blocked" if "core-doctor" in missing else "not_run"
+            report.note(step, state, f"Requires successful {', '.join(missing)} in this run.")
             continue
         try:
             execute(report, step)
             report.verify_step(step)
+        except Blocked as error:
+            report.note(step, "blocked", str(error))
+        except Failed as error:
+            report.note(step, "failed", str(error))
         except subprocess.CalledProcessError as error:
-            report.steps[step] = error.returncode
-            result = 1
+            if step in SUITES:
+                state = (
+                    "failed"
+                    if error.returncode == 1 and report.has_test_failure(step)
+                    else "infrastructure_error"
+                )
+            else:
+                state = "infrastructure_error" if error.returncode < 0 else "failed"
+            detail = error.output if step != "e2e" else ""
+            report.note(
+                step, state, detail or f"Tool exited with {error.returncode}.", error.returncode
+            )
         except (OSError, ValueError, KeyError) as error:
-            diagnostic(f"{step}: {error}")
-            report.steps[step] = 2
-            report.blocked.append(step)
-            result = 1
+            report.note(step, "infrastructure_error", str(error))
         else:
-            report.steps[step] = 0
+            report.note(step, "passed", code=0)
         report.write("incomplete")
     changed = report.identity != candidate(ROOT)
-    complete = not result and not changed and set(report.steps) == set(steps)
+    complete = not changed and all(report.states.get(step) == "passed" for step in steps)
     report.write("passed" if complete else "stale" if changed else "failed")
     summary = report.path / "summary.md"
     if summary_file is not None:
@@ -301,6 +406,7 @@ def main() -> None:
             "setup-all",
             "format",
             "doctor",
+            "core-doctor",
             "lint",
             "typing",
             "test",
@@ -316,14 +422,21 @@ def main() -> None:
     args = parser.parse_args()
     command = args.command
     if command == "setup-all":
+        try:
+            require_core_platform()
+        except Blocked as error:
+            parser.exit(2, f"{error} See docs/VALIDATION_TOOLING.md.\n")
         setup_python(False)
         setup_python(True)
-        frontend_tool("npm", "ci", "--no-audit", "--no-fund")
-        frontend_tool("npx", "--no-install", "playwright", "install", "chromium")
+        frontend_tool("npm", "ci", "--no-audit", "--no-fund", live=True)
+        frontend_tool("npx", "--no-install", "playwright", "install", "chromium", live=True)
     elif command in {"setup", "setup-core"}:
-        setup_python(command == "setup-core")
+        try:
+            setup_python(command == "setup-core")
+        except Blocked as error:
+            parser.exit(2, f"{error} See docs/VALIDATION_TOOLING.md.\n")
     elif command == "format":
-        run(interpreter(), "-m", "ruff", "format", ".")
+        run(interpreter(), "-m", "ruff", "format", ".", live=True)
     else:
         raise SystemExit(validate(command, GROUPS.get(command, (command,)), args.append_summary))
 
