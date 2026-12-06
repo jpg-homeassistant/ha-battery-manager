@@ -463,7 +463,7 @@ async def test_inventory_query_precedes_pagination_and_excludes_hidden_sources(
 
     await client.send_json(
         {
-            "id": 9,
+            "id": 8,
             **command,
             "group_by": "level",
             "limit": 1,
@@ -478,7 +478,7 @@ async def test_inventory_query_precedes_pagination_and_excludes_hidden_sources(
     assert page["summary"]["attention"] == {"critical": 1, "low": 0, "no_data": 0}
 
     await client.send_json(
-        {"id": 8, "type": f"{DOMAIN}/subscribe_inventory", "limit": 1, "low_only": True}
+        {"id": 9, "type": f"{DOMAIN}/subscribe_inventory", "limit": 1, "low_only": True}
     )
     assert (await client.receive_json())["success"]
     page = (await client.receive_json())["event"]
@@ -517,3 +517,68 @@ async def test_pending_attention_is_separate_from_confirmed_sets(
     counts = result["summary"]["counts"]
     assert counts["critical"] == counts["sets"] == 0
     assert counts["pending_attention"] == 1
+
+
+async def test_information_links_remain_read_only_and_permission_filtered(
+    hass: HomeAssistant, hass_ws_client: Callable[..., Awaitable[ClientWebSocketResponse]]
+) -> None:
+    entry = await _configure(hass)
+    registry = er.async_get(hass)
+    origin = MockConfigEntry(domain="mqtt")
+    origin.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=origin.entry_id, identifiers={("mqtt", "backup-power")}
+    )
+    battery = registry.async_get_or_create(
+        "sensor",
+        origin.domain,
+        "battery",
+        config_entry=origin,
+        device_id=device.id,
+        original_device_class=SensorDeviceClass.BATTERY,
+    )
+    runtime = registry.async_get_or_create(
+        "sensor",
+        origin.domain,
+        "runtime",
+        config_entry=origin,
+        device_id=device.id,
+    )
+    hass.states.async_set(battery.entity_id, "90", {ATTR_UNIT_OF_MEASUREMENT: "%"})
+    hass.states.async_set(runtime.entity_id, "24", {ATTR_UNIT_OF_MEASUREMENT: "min"})
+    await hass.async_block_till_done()
+
+    admin = await hass_ws_client()
+    options = {"type": f"{DOMAIN}/information_options", "device_id": device.id}
+    save = {"type": f"{DOMAIN}/save_information", "device_id": device.id, "expected": []}
+    fields = [{"id": runtime.id, "label": "Autonomy"}]
+    await admin.send_json({"id": 1, **options})
+    (row,) = (await admin.receive_json())["result"]
+    assert row["id"] == runtime.id
+    assert row["value"] == "24"
+    await admin.send_json({"id": 2, **save, "fields": fields})
+    assert (await admin.receive_json())["success"]
+    await admin.send_json({"id": 3, **save, "fields": []})
+    assert not (await admin.receive_json())["success"]
+
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    await admin.send_json({"id": 4, "type": f"{DOMAIN}/inventory"})
+    (item,) = (await admin.receive_json())["result"]["items"]
+    assert item["level"] == 90
+    assert item["status"] == "normal"
+    assert item["information"][0]["label"] == "Autonomy"
+    assert item["information"][0]["unit"] == "min"
+
+    group = MockGroup().add_to_hass(hass)
+    group.policy = {"entities": {"entity_ids": {battery.entity_id: {"read": True}}}}
+    restricted = MockUser(groups=[group]).add_to_hass(hass)
+    token = await hass.auth.async_create_refresh_token(restricted, client_id="https://example.com/")
+    client = await hass_ws_client(access_token=hass.auth.async_create_access_token(token))
+    await client.send_json({"id": 1, "type": f"{DOMAIN}/inventory"})
+    (item,) = (await client.receive_json())["result"]["items"]
+    assert item["information"] == []
+    await client.send_json({"id": 2, **options})
+    assert not (await client.receive_json())["success"]
+    await client.send_json({"id": 3, **save, "fields": []})
+    assert not (await client.receive_json())["success"]
