@@ -25,7 +25,16 @@
 The historical P0 review predated that file; documentary closure was
 confirmed and does not establish practical recovery or tool validation.
 
-**Published tooling checkpoint:** `0e726c46bcc54d28af5a0af237b2641863dd5894`.
+**Verified tooling publication checkpoint:** `aa29fbad5976aafd51aa55136f696b53eb7d1e28`
+was confirmed at the remote tip after its authorized fast-forward push.
+Ubuntu/WSL2 local validation of that tooling candidate is pending. This SHA
+records a checked publication event. Determine live publication state by
+comparing `git rev-parse HEAD` with
+`git ls-remote --exit-code origin refs/heads/feature/initial-integration`,
+and check the working tree separately. Each future push requires explicit
+authorization for the exact candidate and branch.
+
+**Historical Windows tooling evidence:** `0e726c46bcc54d28af5a0af237b2641863dd5894`.
 Owner Windows x64 evidence uses Python 3.14.10, Node.js 24.22.3/npm 11.19.1,
 and pinned Core, fixture and Chromium. Self-test
 `b460437cbf894398b41b22f17a1f878b` passed (three browser cases passed and one

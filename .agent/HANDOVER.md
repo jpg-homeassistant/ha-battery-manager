@@ -1,21 +1,40 @@
-# Active handover — local validation consolidation
+# Active handover — Ubuntu/WSL2 validation
 
-Published and clean starting point: 0e726c46bcc54d28af5a0af237b2641863dd5894
-on feature/initial-integration. The owner confirmed Windows self-test and a
-partial full run. Native Core startup failed on fcntl. Ubuntu/WSL2 prerequisites
-are prepared; project setup and full Linux validation have yet to run.
+The tooling candidate [aa29fba](https://github.com/jpg-homeassistant/ha-battery-manager/commit/aa29fbad5976aafd51aa55136f696b53eb7d1e28)
+was verified at the remote tip of `feature/initial-integration` after its
+authorized fast-forward push. This is a fixed publication checkpoint.
+The owner has prepared the Ubuntu/WSL2 prerequisites. Project setup and
+validation of this candidate are pending.
 
-Authorized: development tooling, reports, regressions, docs, static inspection
-and one local commit. No execution of tests/builds/packages, installations, CI,
-push, workflow changes or product edits. No operation is in flight.
-Current action: fix platform checks, step dependencies and evidence reporting.
-After the local review, await publication approval.
+## Recover current state
 
-Implementation and static review complete. The unpublished local commit
-can be identified with git rev-parse HEAD; it descends directly from the
-published SHA above. Await explicit publication approval. In the approved
-Ubuntu/WSL2 validation copy, check exact SHA and native runtime, then run
-setup-all, self-test and full in order. Collect summary.md first; inspect
-errors.md and coverage-summary.json only as indicated. Laboratory E2E,
-coverage baseline, interruption recovery and final continuity transfer
-remain separate.
+Run these read-only commands in the repository:
+
+```bash
+git status --porcelain --untracked-files=all
+git rev-parse HEAD
+git ls-remote --exit-code origin refs/heads/feature/initial-integration
+```
+
+Equal SHAs confirm the local HEAD is at the published branch tip. A dirty
+tree can contain additional local changes even when the SHAs match. If the
+SHAs differ, inspect ancestry before describing the state. The local HEAD
+may be ahead, behind or diverged. If a necessary commit object or the
+remote is unavailable, record the comparison as unverified. These checks
+also apply to detached validation copies. Do not equate any historical SHA
+below or in PROGRESS with the live branch tip.
+
+Every future publication requires explicit authorization for the exact
+candidate and branch. Verify the clean tree, expected remote tip and
+fast-forward relationship before publishing. A past push authorization
+does not extend to later documentation or code commits.
+
+## Next safe action
+
+The owner should select the exact reviewed SHA in an independent Linux
+checkout and run `setup-all`, `self-test` and `full` as described in
+[Validation tooling](../docs/VALIDATION_TOOLING.md). Collect `summary.md`
+first; inspect `errors.md` and `coverage-summary.json` as indicated.
+See [STATUS](../docs/STATUS.md) for historical Windows evidence and [PLAN](PLAN.md)
+for remaining gates. No manual CI, tests, installation, product changes or
+publication is authorized by this handover.

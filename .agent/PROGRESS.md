@@ -187,4 +187,11 @@ Ubuntu/WSL2 prerequisites were prepared without project setup or validation.
 - Implemented platform and runtime preflight, explicit step prerequisites,
   bounded diagnostics and distinct case/step evidence. Added isolated
   regression source. Consolidated the permanent WSL2 and cleanup guide.
-  Only static inspection and Git checks performed; no publication.
+  Only static inspection and Git checks performed during implementation.
+
+- Publication checkpoint: aa29fbad5976aafd51aa55136f696b53eb7d1e28 was
+  confirmed at the remote branch tip after the authorized fast-forward
+  from 0e726c4. The local tree was clean and no CI run was listed for that
+  SHA at the post-push check. Ubuntu/WSL2 project validation remains pending.
+- Continuity review: current publication state comes from the live Git
+  comparison in HANDOVER. The SHA and evidence in this log are historical.

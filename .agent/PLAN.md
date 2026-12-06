@@ -23,17 +23,18 @@ Maintain `.agent/` **during** each authorized execution, at meaningful decisions
 
 Use the transfer inventory in Development for all four known temporary files and any later additions. Preserve permanent decisions and evidence, not transcripts or obsolete prototype markup. Independent follow-up must check H-01–H-11 in Validation. Actual removal and final-tree review remain separately authorized pre-promotion work.
 
-## Active validation increment
+## Tooling consolidation and remaining gates
 
-1. Confirm baseline and propose approvals. Complete.
-2. Move portable CI checks to dev.py; add isolated reports and coverage.
-3. Prepare the Chromium harness and fail-closed read-only E2E selection.
-4. Hand the candidate to the programmer for validation. Read summary first.
-5. Seek specific publication approval after reviewing matching evidence.
-
-## Local consolidation from 0e726c4
-
-1. Reconcile owner Windows evidence and WSL2 readiness. Complete.
-2. Separate Core readiness, independent steps and bounded diagnostic evidence.
-3. Add focused regressions and consolidate the platform-to-cleanup guide.
-4. Commit locally and await authorization. Programmer validates the exact SHA.
+- Completed implementation and static review of platform/runtime preflight,
+  step dependencies, bounded diagnostics, regressions and the WSL2 guide.
+  The authorized publication of aa29fba is recorded in [PROGRESS](PROGRESS.md).
+- Next: owner-run `setup-all`, `self-test` and `full` on the exact reviewed
+  SHA in a clean Ubuntu/WSL2 checkout. Review Ruff, Mypy, Core, packaging,
+  synthetic fixtures and the first combined coverage baseline.
+- Recheck publication state using [HANDOVER](HANDOVER.md). Obtain separate
+  explicit approval for each future commit and destination before any push.
+- Pending separate work: real laboratory E2E, actual interrupted-execution
+  recovery, final continuity transfer and review of the minimum Python,
+  exact Core constraints and declared Home Assistant minimum even outside
+  the rolling window. See [Compatibility](../docs/COMPATIBILITY.md).
+  No matrix expansion or new coverage gate is approved.
