@@ -77,3 +77,5 @@
 - Refined the panel and authorized server-side filtering/sorting. CI is the only authorized build environment. The installation was reported by the owner; no local or Codex cloud instance was operated.
 
 - The standalone integration tile icon remains pending. The panel uses a generic battery icon and requires no published branding. The intermediate CI identified the typed child-device metadata restriction and test formatting, which were corrected. The bundle is generated and verified only by the authorized Actions workflow.
+
+- CI 47647228011 verified the refined Python API with seven Core tests and packaged the first revised frontend. The last UI adjustment preserves existing selection when a contextual editor opens, hides cached source details on permission removal, and restores search focus after clearing. The last commit includes the bundle compiled in CI 47647351225. Real visual validation remains for the owner's isolated Rancher test instance.
