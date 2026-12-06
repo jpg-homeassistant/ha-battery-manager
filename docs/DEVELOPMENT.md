@@ -33,6 +33,12 @@ Before a ready PR, transfer lasting decisions, limitations, regression cases and
 
 ## Execution and cost boundaries
 
+Before handing off a candidate, run its relevant static checks with the
+already available pinned tooling when the checks are authorized and can
+run cheaply without preparing an environment. Record the results or the
+missing prerequisites. This does not grant permission to install tools,
+run suites, trigger CI or use other resources.
+
 Preparation must be idempotent and safe to resume. Verify tool and
 dependency compatibility before reusing an installation, complete missing
 steps without repeating successful work, and keep administrative actions

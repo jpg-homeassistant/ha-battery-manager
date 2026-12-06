@@ -210,3 +210,10 @@ is limited to static implementation and one unpublished local commit.
   graph; Rolldown and Lightning CSS arbitrate platform/libc and load their
   bindings after the lock comparison. The partial-venv repair also covers
   a missing pyvenv.cfg. Static review only; native verification remains pending.
+
+Owner validation of d780447 confirmed reuse in two setup-all runs on an
+existing Ubuntu/WSL2 installation and a passed self-test. Full passed
+76 cases and nine steps, but failed Ruff formatting and independent Mypy.
+Run IDs, fingerprint and coverage are in STATUS and TESTING. The follow-up
+addresses TOOL-007 through TOOL-011; local Ruff is authorized for this
+increment. No suites, builds, installations, CI or push are permitted.

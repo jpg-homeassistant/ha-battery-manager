@@ -2,6 +2,7 @@
 
 import io
 import json
+import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -11,7 +12,7 @@ import pytest
 from pytest import MonkeyPatch
 
 from scripts import dev
-from scripts.validation_report import Report, candidate
+from scripts.validation_report import Report, candidate, compact_diagnostic
 
 
 def test_candidate_separates_local_changes_and_ignores_generated_reports(tmp_path: Path) -> None:
@@ -311,7 +312,7 @@ def test_python_setup_reuses_pins_and_repairs_incomplete_environments(
 
 def test_browser_preflight_never_installs_native_dependencies(monkeypatch: MonkeyPatch) -> None:
     monkeypatch.setattr(sys, "platform", "linux")
-    monkeypatch.setattr(dev.shutil, "which", lambda name: name)
+    monkeypatch.setattr(shutil, "which", lambda name: name)
     calls: list[tuple[str, ...]] = []
 
     def npm(*args: str, live: bool = False) -> str:
@@ -324,7 +325,9 @@ def test_browser_preflight_never_installs_native_dependencies(monkeypatch: Monke
     assert calls == [("npx", "--no-install", "playwright", "install-deps", "--dry-run", "chromium")]
 
 
-def test_browser_preflight_only_downloads_a_missing_browser(monkeypatch: MonkeyPatch) -> None:
+def test_browser_preflight_only_downloads_a_missing_browser(
+    monkeypatch: MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     monkeypatch.setattr(dev, "browser_system_ready", lambda: None)
     installs: list[tuple[str, ...]] = []
     detail = "Chromium could not start (browser exit 127)."
@@ -349,6 +352,9 @@ def test_browser_preflight_only_downloads_a_missing_browser(monkeypatch: MonkeyP
     dev.browser_ready(install_missing=True)
     dev.browser_ready(install_missing=True)
     assert installs == [("npx", "--no-install", "playwright", "install", "chromium")]
+    output = capsys.readouterr().out
+    assert output.count("Installed Chromium and verified startup.") == 1
+    assert output.count("Verified startup of existing Chromium; reusing it.") == 1
 
 
 def test_browser_setup_and_collection_errors_are_not_functional_cases(
@@ -409,9 +415,7 @@ def test_npm_readiness_requires_package_graph_and_matching_lock(
     assert not dev.npm_ready()
 
 
-def test_python_doctor_does_not_consult_frontend(
-    tmp_path: Path, monkeypatch: MonkeyPatch
-) -> None:
+def test_python_doctor_does_not_consult_frontend(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
     monkeypatch.setattr(
         "scripts.validation_report.candidate",
         lambda _: {"sha": "a" * 40, "dirty": False, "fingerprint": "b" * 64},
@@ -545,3 +549,23 @@ def test_python_setup_completes_missing_venv_config_once(
     dev.setup_python(False)
     dev.setup_python(False)
     assert len(commands) == 1
+
+
+def test_compact_diagnostic_prioritizes_locations_and_reports_omissions(tmp_path: Path) -> None:
+    paths = ("scripts/dev.py", "scripts/validation_report.py", "tests/test_validation_report.py")
+    output = "\n".join(
+        line
+        for index, path in enumerate(paths)
+        for line in [
+            f"   --> {tmp_path.as_posix()}/{path}:12:8",
+            *(f"  {number} | source fragment from file {index}" for number in range(50)),
+        ]
+    )
+    output += "\nTOKEN=hidden\nscripts/dev.py:20: error: incompatible types [assignment]"
+    report = compact_diagnostic(output, tmp_path)
+    assert all(f"./{path}:12:8" in report for path in paths)
+    assert "incompatible types [assignment]" in report
+    assert "lines omitted" in report
+    assert "hidden" not in report
+    assert len(report.splitlines()) == 20
+    assert str(tmp_path) not in report

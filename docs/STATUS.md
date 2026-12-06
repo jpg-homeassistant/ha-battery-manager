@@ -78,3 +78,31 @@ state with Git. Pending work includes owner validation and preparation reuse,
 cold-context guide review, actual interruption recovery, isolated lab E2E,
 coverage gaps, compatibility floors and constraints, permanent continuity
 transfer and owner functional acceptance.
+
+## Owner validation of d780447
+
+At `d780447e9898068d6857766859b903ecc678be65` the owner used a clean Ubuntu
+26.04.1 LTS x86_64 checkout on WSL2, Python 3.14.4, Node.js 24.22.3/npm
+11.19.1, and Core and fixture 2026.12.0. The first setup reused Python and
+npm and adopted the existing Core environment with all reported requirements
+satisfied. The second returned 0 in 7.229 s and reused both virtual
+environments and npm. No reinstalls or downloads were observed. This
+demonstrates idempotence in that existing environment.
+
+- Self-test `d47652154adb413aaaafe0da7148b7f0` at 20:32:16 UTC on 2026-12-06
+  passed in 1.94 s. Three browser cases passed and one expected failure was
+  detected. Serialization also passed.
+- Full `4df3b8c89e65402099e8fc6bb30139e9` at 20:33:06 UTC on the same date
+  failed globally in 18.57 s. 76 cases passed, with no case failures,
+  skips, errors or expected failures. Nine of eleven steps passed,
+  including both coverage suites, combined coverage, the build, package
+  and browser fixtures. Only lint and typing failed. Cache state may have
+  affected duration.
+
+Common input fingerprint:
+`a734747e34fb49e13bae6a334f6907660d708427c7ba819d98bad7e0a696cc23`.
+See [measured coverage](TESTING.md#ubuntu-wsl2-coverage-at-d780447).
+These results apply to the historical SHA. The follow-up candidate needs
+owner validation. Cold-context documentation review, interrupted-execution
+recovery, isolated E2E, acceptance, coverage and compatibility review, and
+final continuity transfer remain pending.

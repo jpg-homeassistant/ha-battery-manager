@@ -94,3 +94,22 @@ a measured baseline, with no new gate.
 
 Review uncovered behavior in authorization, persistence, actions and
 WebSocket separately. TypeScript source coverage is still pending.
+
+## Ubuntu/WSL2 coverage at d780447
+
+Owner run `4df3b8c89e65402099e8fc6bb30139e9` at
+`d780447e9898068d6857766859b903ecc678be65` passed coverage while the full
+run failed lint and independent typing. See [STATUS](STATUS.md#owner-validation-of-d780447).
+
+| Scope | Lines | Branches |
+| --- | ---: | ---: |
+| Integration | 866/945 | 264/332 |
+| Development tooling | 648/945 | 227/384 |
+| ConfigFlow | 11/11 | 2/2 |
+
+Integration and ConfigFlow matched the previous baseline. Development
+tooling previously measured 541/817 lines and 188/334 branches.
+`__init__.py`, `actions.py`, `battery_catalog.py`, `manager.py`, and
+`websocket.py` remain below the informative module objective. Risk-based
+coverage review and TypeScript source coverage remain pending. No new gate
+or product test expansion was introduced.

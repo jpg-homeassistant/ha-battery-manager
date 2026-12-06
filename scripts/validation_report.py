@@ -93,8 +93,27 @@ def compact_diagnostic(output: str, root: Path) -> str:
         if re.match(r"^\s*[A-Z][A-Z_0-9]+=", line):
             continue
         if line.strip():
-            lines.append(line[:400])
-    return "\n".join(lines[-20:])
+            lines.append(line if len(line) <= 400 else f"{line[:388]} [truncated]")
+    if len(lines) <= 20:
+        return "\n".join(lines)
+    # Reserve room for locations and causes before showing nearby source snippets.
+    priority = [
+        index
+        for index, line in enumerate(lines)
+        if re.search(
+            r"^\s*(?:-->|(?:Would reformat|Would format):?\s|\[Diagnostic bytes omitted\])"
+            r"|\S+:\d+(?::\d+)?(?:[:\s]|$)|(?:Error|error):",
+            line,
+        )
+    ]
+    chosen = set(priority[:19])
+    for index in range(len(lines) - 1, -1, -1):
+        if len(chosen) == 19:
+            break
+        chosen.add(index)
+    return "\n".join(
+        [*(lines[index] for index in sorted(chosen)), f"[{len(lines) - len(chosen)} lines omitted]"]
+    )
 
 
 def write_json(path: Path, value: object) -> None:
@@ -155,7 +174,7 @@ class Report:
                 and test.find("failure") is not None
                 for test in ET.parse(file).iter("testcase")
             )
-        except (OSError, ET.ParseError):
+        except OSError, ET.ParseError:
             return False
 
     def verify_step(self, step: str, *, negative: bool = False) -> None:
@@ -233,9 +252,9 @@ class Report:
                     if file.parent.name == "frontend":
                         error = test.find("failure")
                         if error is not None and error.get("message"):
-                            message = error.get("message", "").splitlines()
-                            if message:
-                                safe = compact_diagnostic(message[0][:300], self.root)
+                            failure_lines = error.get("message", "").splitlines()
+                            if failure_lines:
+                                safe = compact_diagnostic(failure_lines[0][:300], self.root)
                                 if safe:
                                     failures.append(f"  {safe}")
             suites[file.parent.name] = suite_counts

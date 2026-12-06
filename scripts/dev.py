@@ -104,9 +104,9 @@ def core_ready(python: str) -> str:
         raise Blocked("Core environment is missing; run setup-core on a compatible platform.")
     pins = [
         line
-        for line in (ROOT / "requirements/home-assistant-test.txt").read_text(
-            encoding="utf-8"
-        ).splitlines()
+        for line in (ROOT / "requirements/home-assistant-test.txt")
+        .read_text(encoding="utf-8")
+        .splitlines()
         if line.startswith(("homeassistant==", "pytest-homeassistant=="))
     ]
     try:
@@ -126,16 +126,21 @@ def interpreter(core: bool = False) -> str:
     return str(location / ("Scripts/python.exe" if os.name == "nt" else "bin/python"))
 
 
-def run(
-    *args: str, cwd: Path = ROOT, env: dict[str, str] | None = None, live: bool = False
-) -> str:
+def run(*args: str, cwd: Path = ROOT, env: dict[str, str] | None = None, live: bool = False) -> str:
     if live:
         subprocess.run(args, cwd=cwd, env=env, check=True)
         return ""
     with tempfile.TemporaryFile() as output:
         process = subprocess.run(args, cwd=cwd, env=env, stdout=output, stderr=subprocess.STDOUT)
-        output.seek(max(0, output.tell() - 16_384))
-        detail = compact_diagnostic(output.read().decode("utf-8", errors="replace"), ROOT)
+        size = output.tell()
+        output.seek(0)
+        if size <= 16_384:
+            captured = output.read()
+        else:
+            head = output.read(8192)
+            output.seek(size - 8192)
+            captured = head + b"\n[Diagnostic bytes omitted]\n" + output.read()
+        detail = compact_diagnostic(captured.decode("utf-8", errors="replace"), ROOT)
     if process.returncode:
         raise subprocess.CalledProcessError(process.returncode, args, output=detail)
     return detail
@@ -243,8 +248,7 @@ def npm_ready() -> bool:
         packages = lock["packages"]
         project = json.loads((FRONTEND / "package.json").read_text(encoding="utf-8"))
         if any(
-            project.get(key) != packages[""].get(key)
-            for key in ("dependencies", "devDependencies")
+            project.get(key) != packages[""].get(key) for key in ("dependencies", "devDependencies")
         ):
             return False
         for path, entry in packages.items():
@@ -277,7 +281,7 @@ def npm_ready() -> bool:
             "fromVite('lightningcss');",
             cwd=FRONTEND,
         )
-    except (OSError, ValueError, KeyError, subprocess.CalledProcessError):
+    except OSError, ValueError, KeyError, subprocess.CalledProcessError:
         return False
     return True
 
@@ -306,8 +310,11 @@ def browser_ready(*, install_missing: bool = False) -> None:
         if install_missing and detail.startswith("Chromium executable is missing."):
             frontend_tool("npx", "--no-install", "playwright", "install", "chromium", live=True)
             run(*command)
+            print("Installed Chromium and verified startup.")
         else:
             raise Blocked(detail) from error
+    else:
+        print("Verified startup of existing Chromium; reusing it.")
 
 
 def setup_frontend() -> None:
@@ -414,9 +421,11 @@ def verify_package(report: Report) -> None:
         {"raw": len(bundle), "gzip": compressed, "limit": BUNDLE_LIMIT},
     )
     package = directory / "device-battery-manager.zip"
-    tracked = subprocess.check_output(
-        ("git", "ls-files", "-z", "--", INTEGRATION), cwd=ROOT
-    ).decode().split("\0")
+    tracked = (
+        subprocess.check_output(("git", "ls-files", "-z", "--", INTEGRATION), cwd=ROOT)
+        .decode()
+        .split("\0")
+    )
     with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in ("LICENSE", *(entry for entry in tracked if entry)):
             parts = Path(path).parts
@@ -471,7 +480,7 @@ def execute(report: Report, step: str) -> None:
             browser_ready()
         case "lint":
             run(python, "-m", "ruff", "check", ".")
-            run(python, "-m", "ruff", "format", "--check", ".")
+            run(python, "-m", "ruff", "format", "--check", "--output-format", "concise", ".")
         case "typing":
             run(python, "-m", "mypy", "scripts", "tests")
         case "core-typing":
@@ -601,6 +610,7 @@ def main() -> None:
                 setup_python(False)
                 setup_python(True)
                 setup_frontend()
+                print("Complete development environment is ready.")
             else:
                 setup_python(command == "setup-core")
         except (Blocked, OSError, subprocess.CalledProcessError) as error:

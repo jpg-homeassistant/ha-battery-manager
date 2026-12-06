@@ -1,11 +1,11 @@
 # Active handover — Ubuntu/WSL2 validation
 
-Published base for this consolidation: `f1f68e40c66a237ec7d1c1bc5be80bae405ab87a`.
-The owner verified Chromium recovery and self-test on Ubuntu/WSL2. The full
-run passed 64 cases and coverage/package steps but failed Ruff and Mypy.
-See [STATUS](../docs/STATUS.md) for run IDs and the baseline. This correction
-is statically reviewed. Recheck live local and remote state below before
-describing publication or taking action.
+Published evidence checkpoint: `d780447e9898068d6857766859b903ecc678be65`.
+The owner verified setup reuse and self-test on the existing Ubuntu/WSL2
+installation. Full ran 76 successful cases but failed the lint and typing
+steps. See [STATUS](../docs/STATUS.md#owner-validation-of-d780447).
+The follow-up addresses TOOL-007 through TOOL-011. Recheck live local and
+remote state before describing publication or taking action.
 
 ## Recover current state
 
