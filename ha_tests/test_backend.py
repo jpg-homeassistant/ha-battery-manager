@@ -473,3 +473,31 @@ async def test_inventory_query_precedes_pagination_and_excludes_hidden_sources(
     assert [item["name"] for item in page["items"]] == ["Alpha"]
     assert page["total"] == 2
     assert page["next_offset"] == 1
+
+
+async def test_pending_attention_is_separate_from_confirmed_sets(
+    hass: HomeAssistant, hass_ws_client: Callable[..., Awaitable[ClientWebSocketResponse]]
+) -> None:
+    await _configure(hass)
+    origin = MockConfigEntry(domain="template")
+    origin.add_to_hass(hass)
+    source = er.async_get(hass).async_get_or_create(
+        "sensor",
+        origin.domain,
+        "pending-zero",
+        config_entry=origin,
+        original_device_class=SensorDeviceClass.BATTERY,
+    )
+    hass.states.async_set(source.entity_id, "0", {ATTR_UNIT_OF_MEASUREMENT: "%"})
+    await hass.async_block_till_done()
+
+    admin = await hass_ws_client()
+    await admin.send_json({"id": 1, "type": f"{DOMAIN}/inventory", "summary": True})
+    result = (await admin.receive_json())["result"]
+    (item,) = result["items"]
+    assert item["level"] == 0
+    assert item["status"] == "critical"
+    assert item["sets"] == []
+    counts = result["summary"]["counts"]
+    assert counts["critical"] == counts["sets"] == 0
+    assert counts["pending_attention"] == 1

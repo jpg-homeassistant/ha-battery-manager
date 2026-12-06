@@ -81,3 +81,5 @@
 - CI 47647228011 verified the refined Python API with seven Core tests and packaged the first revised frontend. The last UI adjustment preserves existing selection when a contextual editor opens, hides cached source details on permission removal, and restores search focus after clearing. The last commit includes the bundle compiled in CI 47647351225. Real visual validation remains for the owner's isolated Rancher test instance.
 
 First-panel consolidation applies Battery Management First and freezes new product scope pending owner review. The branch separates confirmed sets from pending attention, clarifies level versus status and updates cards, table, filters and details. Validate the shipped bundle in GitHub Actions and hand back the exact commit for isolated Rancher review. No cloud Docker or HA, production changes, merges or releases are authorized.
+
+Production bundle compiled in Actions at 44,838 bytes raw and 15,488 bytes with deterministic gzip. The final gate verifies byte equality, package contents and the 45,000-byte budget. The browser review and optional mixed MQTT fixture remain pending.
