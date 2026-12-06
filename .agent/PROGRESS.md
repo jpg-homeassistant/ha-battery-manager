@@ -82,3 +82,9 @@
 
 - The consolidated panel at `22e2acb92a9946ab6797f97d025c6b6d328d9d2e` passed [CI 47650086880](https://github.com/jpg-homeassistant/ha-battery-manager/actions/runs/47650086880). It verified 28 quality tests, eight in-memory Core tests, strict types and distributable assets. Bundle size was 44,838 bytes raw and 15,488 bytes gzip. The owner acknowledged CI and reserved approval of the panel for manual review.
 - The owner clarified the first stable scope. The specification and roadmap now record it separately from the implemented slice and deferred work. This checkpoint is documentation only, with existing CI evidence reused. The feature freeze and all real-validation restrictions remain in effect.
+
+## Visual proposal
+
+The owner rejected the current panel and requested visual approval before functional changes. The standalone prototype uses fictional data and no Home Assistant instance or dependencies. The described production layout was the reference because no screenshots accompanied the available request. Browser checks covered area layout, 320 and 390 CSS pixel reflow, pointer and keyboard tooltips with Escape, sorting, filters, entity add/remove, cancellation, reload persistence, inherited preferences, orphan settings and theme switching. These checks cover the prototype only.
+
+The functional gear is gated on admin and a registry device ID. The manager rejects assignments without a device ID. Preserve that guard, allow personal presentation for readable rows, and defer orphan mappings pending explicit authorized identification of an eligible device. Scope informational selections to authorized readable entities on the existing device. Shared assignments and links belong in versioned Store data. Presentation can stay browser-local and user-scoped with stable registry identities. Existing data must migrate compatibly. Preserve the 45,000-byte budget and measure the production delta after approval.
