@@ -151,7 +151,6 @@ class DeviceBatteryPanel extends LitElement {
     .search { position: relative; }
     .search > svg { position: absolute; inset-inline-start: .65rem; pointer-events: none; }
     .search input { min-inline-size: 0; flex: 1; padding-inline-start: 2.15rem; }
-    .card-reading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .55rem; }
     .card .level { font-size: 1.15rem; font-weight: 650; }
     .search input::-webkit-search-cancel-button { appearance: none; }
     .icon { justify-content: center; min-inline-size: 2.75rem; }
@@ -512,7 +511,7 @@ class DeviceBatteryPanel extends LitElement {
           <div class="facets">${FACETS.slice(2).map((facet) => this.filterGroup(facet))}</div>
         </details></div>
         <footer class="controls">
-          <button type="button" @click=${(event: Event) => {
+          <button class="link" type="button" @click=${(event: Event) => {
             const form = (event.currentTarget as HTMLButtonElement).form;
             form?.querySelectorAll("input").forEach((input) => {
               if (input.type === "checkbox") input.checked = false;
@@ -606,7 +605,7 @@ class DeviceBatteryPanel extends LitElement {
       `)}
       <div class="dialog-body">
       ${item ? html`
-        <p class="meta">${icon("device")}
+        <p class="meta status">${icon("device")}
           ${[this.area(item), item.manufacturer, item.model].filter(Boolean).join(" · ")}</p>
         ${source && this.hass?.user?.is_admin && item.device_id ? html`
           <form id="source-editor" @submit=${(event: SubmitEvent) => {
@@ -768,10 +767,9 @@ class DeviceBatteryPanel extends LitElement {
             <div class="grid">${group.map((item) => html`
               <button class="card" aria-haspopup="dialog" @click=${() => void this.openDetails(item)}>
                 <strong>${icon("device")}${this.itemTitle(item)}</strong>
-                <small>${this.area(item)}</small>
-                <span class="card-reading">${this.level(item.level, item.status)}${this.status(item.status)}</span>
-                ${item.availability === "partial" ? html`<small>${this.t("partial")}</small>` : nothing}
-                ${item.unassigned.length ? html`<small>${this.t("unassigned")}</small>` : nothing}
+                ${this.preferences.grouped ? nothing : html`<small>${this.area(item)}</small>`}
+                ${this.level(item.level, item.status)}
+                ${this.statusFor(item)}
               </button>`)}</div></section>`) : items.length ? html`
           <div class="table"><table>
             <thead><tr>${this.preferences.columns.map((column) => html`
