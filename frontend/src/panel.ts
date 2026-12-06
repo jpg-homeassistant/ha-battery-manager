@@ -101,6 +101,7 @@ class DeviceBatteryPanel extends LitElement {
     filters: { state: true },
     searchDraft: { state: true },
     editing: { state: true },
+    configuring: { state: true },
     editorChoice: { state: true },
     offset: { state: true },
     selected: { state: true },
@@ -183,6 +184,7 @@ class DeviceBatteryPanel extends LitElement {
   private declare filters: Filters;
   private declare searchDraft: string;
   private declare editing?: Source;
+  private declare configuring: boolean;
   private declare editorChoice: string;
   private search = "";
   private debounce?: ReturnType<typeof setTimeout>;
@@ -202,6 +204,7 @@ class DeviceBatteryPanel extends LitElement {
     this.filters = {};
     this.searchDraft = "";
     this.editorChoice = "";
+    this.configuring = false;
     this.offset = 0;
     this.selected = "";
     this.failed = false;
@@ -431,6 +434,8 @@ class DeviceBatteryPanel extends LitElement {
       }
       return;
     }
+    clearTimeout(this.debounce);
+    this.search = this.searchDraft.trim();
     this.filters = filters;
     this.closeDialog();
     this.refreshQuery();
@@ -482,6 +487,7 @@ class DeviceBatteryPanel extends LitElement {
 
   private async openDetails(item: Item): Promise<void> {
     this.selected = itemKey(item);
+    this.configuring = false;
     this.editing = undefined;
     this.saveFailed = false;
     await this.updateComplete;
@@ -517,7 +523,7 @@ class DeviceBatteryPanel extends LitElement {
     return html`<li><strong>${this.sourceName(source)}</strong>
       <small>${this.t(source.kind)}${source.origin ? ` · ${source.origin}` : ""}</small>
       ${this.level(source.percent)} ${this.status(source.status)}
-      ${this.hass?.user?.is_admin && item.device_id ? this.iconButton(
+      ${this.configuring && this.hass?.user?.is_admin && item.device_id ? this.iconButton(
         "settings", `${this.t("configure")}: ${this.sourceName(source)}`, () => {
           this.editing = source;
           this.editorChoice = assignment !== null ? `existing:${assignment}`
@@ -534,8 +540,14 @@ class DeviceBatteryPanel extends LitElement {
       (set) => set.assignment_id ? [set.assignment_id] : [],
     ) ?? [])];
     return html`<dialog id="details" aria-label=${item ? this.itemTitle(item) : this.t("details")}
-      @close=${() => { this.editing = undefined; }}>
-      ${this.dialogHeader(item ? this.itemTitle(item) : this.t("details"), icon("battery"))}
+      @close=${() => { this.editing = undefined; this.configuring = false; }}>
+      ${this.dialogHeader(item ? this.itemTitle(item) : this.t("details"), html`
+        ${this.hass?.user?.is_admin && item?.device_id
+          ? this.iconButton("settings", this.t(this.configuring ? "back" : "configureDevice"), () => {
+            this.configuring = !this.configuring;
+            this.editing = undefined;
+          }) : icon("battery")}
+      `)}
       ${item ? html`
         ${item.area || item.manufacturer || item.model ? html`<p class="meta">
           ${[item.area?.name, item.manufacturer, item.model].filter(Boolean).join(" · ")}</p>` : nothing}
@@ -566,8 +578,9 @@ class DeviceBatteryPanel extends LitElement {
               <button class="primary" type="submit" ?disabled=${this.saving}>${this.t("save")}</button>
             </footer>
           </form>` : html`
-          <div class="detail-level">${this.level(item.level)} ${this.statusFor(item)}</div>
-          <p>${this.t(item.kind)} · ${this.t(item.availability)}</p>
+          ${this.configuring ? html`<h3>${this.t("configureDevice")}</h3>` : html`
+            <div class="detail-level">${this.level(item.level)} ${this.statusFor(item)}</div>
+            <p>${this.t(item.kind)} · ${this.t(item.availability)}</p>`}
           <h3>${this.t("reading")}</h3>
           ${item.sets.map((set) => html`
             ${set.assignment_id ? html`<h4>${set.assignment_id}</h4>` : nothing}

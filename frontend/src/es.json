@@ -73,5 +73,6 @@
   "noInventory": "No se han detectado baterías.",
   "devicesCount": "Dispositivos",
   "setsCount": "Conjuntos",
-  "sourcesCount": "Fuentes sin asignar"
+  "sourcesCount": "Fuentes sin asignar",
+  "configureDevice": "Configuración del dispositivo"
 }

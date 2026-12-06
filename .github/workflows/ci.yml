@@ -64,6 +64,9 @@ jobs:
             echo BEGIN:PANEL
             base64 -w76 frontend/dist/panel.js
             echo END:PANEL
+            echo BEGIN:LICENSES
+            base64 -w76 frontend/dist/panel-licenses.md
+            echo END:LICENSES
             exit 1
           fi
           cmp frontend/dist/panel-licenses.md custom_components/device_battery_manager/www/panel-licenses.md

@@ -73,5 +73,6 @@
   "noInventory": "No batteries detected.",
   "devicesCount": "Devices",
   "setsCount": "Battery sets",
-  "sourcesCount": "Unassigned sources"
+  "sourcesCount": "Unassigned sources",
+  "configureDevice": "Device settings"
 }

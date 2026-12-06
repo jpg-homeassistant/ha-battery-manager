@@ -198,6 +198,8 @@ async def test_websocket_permissions_reload_and_disconnect(
     assert by_device[visible_device.id]["sets"][0]["status"] == "low"
     assert by_device[None]["unassigned"][0]["id"] == orphan.id
     assert hidden_device.id in by_device
+    assert by_device[None]["status"] == "unavailable"
+    assert by_device[None]["level"] is None
 
     listener_count = hass.bus.async_listeners().get(EVENT_USER_UPDATED, 0)
     await client.send_json({"id": 1, "type": f"{DOMAIN}/subscribe_inventory", "limit": 1})
@@ -416,9 +418,7 @@ async def test_inventory_query_precedes_pagination_and_excludes_hidden_sources(
     assert page["summary"]["inventory"] == 3
     assert page["summary"]["counts"]["critical"] == 1
 
-    await client.send_json(
-        {"id": 5, **command, "order_by": "status", "offset": 1, "limit": 1}
-    )
+    await client.send_json({"id": 5, **command, "order_by": "status", "offset": 1, "limit": 1})
     page = (await client.receive_json())["result"]
     assert [item["name"] for item in page["items"]] == ["Alpha"]
 
