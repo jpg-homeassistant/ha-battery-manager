@@ -30,5 +30,8 @@ formatting and review right-to-left layouts and long text. No external
 runtime resources or secondary WebSocket command are required.
 
 The first externalized build measured 57,742 raw and 18,720 gzip bytes,
-down from 63,291 and 20,582. The English JSON weighs 3,950 bytes and Spanish
-4,407 before compression, with only one JSON needed for either exact locale.
+down from 63,291 and 20,582. Those are initial-build measurements. The final functional checkpoint 667d289 reports 61,798 raw / 19,720 gzip JavaScript and English 4,297 / Spanish 4,805 raw JSON bytes, with one JSON needed for either exact locale. Full official locale coverage remains a later objective.
+
+## Authorization provenance
+
+Decision recorded on 2026-12-06 in project documentation and historical branch checkpoints. The owner-reported approval is retrospective; no independently verifiable approval artifact is available here. Implementation commits and CI establish implementation/evidence, not independent authorization. Approval is limited to the decision and scope described above; new scope requires separate approval.

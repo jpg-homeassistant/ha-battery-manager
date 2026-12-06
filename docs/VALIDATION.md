@@ -92,4 +92,26 @@ The dependency-free browser regression at `frontend/tests/grouping.html` can be 
 
 ## Offline catalog lab check
 
-Use the approved isolated environment. Check one exact device match and one device with no match. Review type and quantity in the detail modal, then activate the single optional card field and verify that roster and table behavior are unchanged. Fix one automatic value without editing it, change another value manually, restart, and revert a field to automatic. Check a device with multiple physical sets, a read-only account, and a failed save that leaves the draft available. During observation record logs, CPU and memory against the previous panel build under comparable activity. A short executor measurement is not a real-HA resource baseline.
+Use the approved isolated environment. Check one exact device match and one device with no match. Review type and quantity in the detail modal, then activate the single optional card field and verify that roster and table behavior are unchanged. Select Custom for the joint type/quantity pair, prefill known values, require both valid values before saving, restart, and restore both to Automatic. Verify legacy partial records remain unchanged until explicitly replaced. Test orphan metadata by stable registry identity, rename and reassociation (separate inactive overrides), duplicate shared aliases across pages/areas, original-name search, clearing aliases, partial-save failure and retry. Check user-specific EN/ES, fallback and native state formatting, UX-001 alignment and single activation, keyboard/touch, and read/write permissions. Check a device with multiple physical sets, a read-only account, and a failed save that leaves the draft available. During observation record logs, CPU and memory against the previous panel build under comparable activity. A short executor measurement is not a real-HA resource baseline.
+
+## P0 continuity audit of 4b4d405 — 2026-12-06
+
+Owner supplied a separate cold-context audit of 4b4d40587fcf23d6bb7499bd4be2b040c9c162ce. CI 47677764379 passed seven jobs; push foundation-gate is not PR quality-gate. Reviewer inspected visible Rulesets, not the inaccessible aggregate effective-rules endpoint. Chromium fixtures exist but are not executed by CI. Verdict favorable with conditions (0 critical, 4 high, 5 medium, 2 low). Initial repo+branch recovery succeeded; four lifecycle scenarios were assessed statically, not independently executed.
+
+| Audit-specific ID | Finding and corrective disposition |
+| --- | --- |
+| H-01 | Execution restrictions at risk: consolidated in Development |
+| H-02 | Approval provenance: clarify retrospective ADR evidence and limits |
+| H-03 | Interrupted operation recovery: mandatory HANDOVER fields in AGENTS |
+| H-04 | Temporary knowledge loss: transfer inventory in Development; actual final-tree review pending |
+| H-05 | Obsolete lab steps: joint mode and current cases above |
+| H-06 | Browser evidence reproducibility: procedure in Testing; missing historical metadata remains unknown |
+| H-07 | Compose description: corrected in Testing |
+| H-08 | Quality scale deliverable: explicitly pending in Status/Traceability |
+| H-09 | Historical audit IDs: clarify below |
+| H-10 | Historical progress ambiguity: warning/index |
+| H-11 | Bootstrap ambiguity: historical-only warning |
+
+Earlier audit of 98a9c7d used a different ID namespace: H-01 real lab, H-02 frontend budget, H-03 architecture current/future distinction, H-04 persistence boundaries, H-05 policy proposed/effective distinction, H-06 approval provenance, H-07 manual owner gate, H-08 compatibility, H-09 accessibility/localization, H-10 traceability. The focused 738abd4 follow-up dispositions are in the earlier table; these short descriptions are reconstructed from available project records, not verbatim original findings. Do not conflate them with the 4b4d405 audit.
+
+Independent follow-up must verify each correction, repeat cold repo+branch recovery, and distinguish documented readiness from actual interrupted-work recovery, hotfix execution and final tree without .agent. No new execution evidence is claimed by this documentation change.

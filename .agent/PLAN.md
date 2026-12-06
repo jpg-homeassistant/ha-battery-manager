@@ -18,3 +18,7 @@ The permanent [Status](../docs/STATUS.md) and [Roadmap](../docs/ROADMAP.md) gove
 5. **Initial branch promotion:** only after real-HA evidence, independent cold-read audit, permanent knowledge transfer, explicit approval and a final tree excluding `.agent/`. Compatibility activation, main/develop changes and production/release stay separate.
 
 Maintain `.agent/` **during** each authorized execution, at meaningful decisions/tests/blockers, not solely at its end; commit/push checkpoints only when authorized. Never rely on chat history as the source of truth.
+
+## P0 transfer and closure
+
+Use the transfer inventory in Development for all four known temporary files and any later additions. Preserve permanent decisions and evidence, not transcripts or obsolete prototype markup. Independent follow-up must check H-01–H-11 in Validation. Actual removal and final-tree review remain separately authorized pre-promotion work.

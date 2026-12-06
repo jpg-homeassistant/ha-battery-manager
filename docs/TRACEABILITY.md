@@ -25,3 +25,7 @@ Stable identifiers below are navigation aids for approved requirements, not new 
 | AUTO-002 | Unattended triggers and Blueprints | AUTOMATIONS.md trust-boundary analysis | Blocked on authorization |
 
 Canonical requirements: [Specification](SPECIFICATION.md), [Quality](QUALITY.md), [Testing](TESTING.md), [Compatibility](COMPATIBILITY.md). Deferred scope is not a failed implementation requirement. Update affected rows when implementation or evidence changes; avoid duplicating detailed test results.
+
+| QUAL-001 | Applicable HA quality scale evidence and quality_scale.yaml | QUALITY.md; deliverable absent at audited checkpoint | Pending; no certification claimed |
+
+P0 audit-specific findings and dispositions: [Validation](VALIDATION.md#p0-continuity-audit-of-4b4d405--2026-12-06).

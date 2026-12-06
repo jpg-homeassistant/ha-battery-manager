@@ -1,4 +1,4 @@
-# Bootstrap GitHub
+# Bootstrap GitHub — historical reference only
 
 Historical setup procedure for a new repository only. This repository is already initialized; do not repeat these commands. See [Status](STATUS.md) and [repository policy](GITHUB_POLICY.md) for current state.
 
@@ -24,6 +24,6 @@ git switch -c feature/initial-integration
 git push -u origin feature/initial-integration
 ```
 
-Agent creates .agent records on that branch before implementation. Open draft PR to develop when useful. Do not merge until real installation, functionality, CI and owner approval. No public release yet. No actual GitHub rulesets, remote or history included in ZIP.
+Agent creates .agent records on that branch before implementation. Open draft PR to develop when useful. Do not merge until real installation, functionality, CI and owner approval. No public release yet. The original ZIP did not include GitHub rulesets, remote or history. This statement describes that historical archive, not the initialized repository.
 
 With user permission, run `python scripts/dev.py setup` then `python scripts/dev.py ci` from root; return complete sanitized output if checks fail. See the development guide for the verified Core and Python baseline.

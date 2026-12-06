@@ -24,3 +24,7 @@ No additional historical alternatives are asserted; consult the references for d
 - [docs/DEVELOPMENT.md](../../docs/DEVELOPMENT.md)
 
 See [current status](../STATUS.md) for implementation and verification limits. Functional reference: [a1d8b06](https://github.com/jpg-homeassistant/ha-battery-manager/commit/a1d8b06bb4ac916925987c35f0a90eb325884a59).
+
+## Authorization provenance
+
+Decision recorded on 2026-12-06 in project documentation and historical branch checkpoints. The owner-reported approval is retrospective; no independently verifiable approval artifact is available here. Implementation commits and CI establish implementation/evidence, not independent authorization. Approval is limited to the decision and scope described above; new scope requires separate approval.

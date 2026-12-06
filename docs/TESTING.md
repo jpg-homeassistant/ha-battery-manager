@@ -10,7 +10,7 @@ Stable gate: all approved mandatory scope including notifications, all applicabl
 
 ## Container and OS validation
 
-Recommend isolated Docker testing during development and offer experimental installation before real-system changes. Validate both HA Container and HA OS before stable release; target amd64 and arm64 and record actual coverage, including any untested combination. Container smoke tests must cover installation, config flow, telemetry fixtures, UI, notifications, persistence, restart/reload and migrations as implemented. Record exact commit, image tag/digest, architecture, Python, engine and Compose versions, results and sanitized logs. Do not treat a running container as proof that Device Battery Manager works. The initial Compose scaffold only starts HA; integration mounting and functional tests belong to the initial implementation branch. Obtain permission for local execution and any destructive cleanup.
+Recommend isolated Docker testing during development and offer experimental installation before real-system changes. Validate both HA Container and HA OS before stable release; target amd64 and arm64 and record actual coverage, including any untested combination. Container smoke tests must cover installation, config flow, telemetry fixtures, UI, notifications, persistence, restart/reload and migrations as implemented. Record exact commit, image tag/digest, architecture, Python, engine and Compose versions, results and sanitized logs. Do not treat a running container as proof that Device Battery Manager works. The current initial-integration Compose service mounts the integration and test configuration read-only; use Validation for the pinned isolated procedure. Obtain permission for local execution and any destructive cleanup.
 
 ## First installation evidence
 
@@ -61,3 +61,7 @@ The quality suite verifies unique keys, placeholders and packaged locale files.
 Repeat accessibility and entity state localization checks in the isolated
 Home Assistant lab. Exercise legacy partial data, orphan reassociation,
 duplicate names across pages, partial saves and explicit restores.
+
+## Reproducing existing synthetic browser fixtures
+
+With explicit execution authorization, serve the repository root over loopback using an existing static server (for example `python -m http.server 8765 --bind 127.0.0.1` from the root). Open each URL in Chromium: `/frontend/tests/grouping.html`, `/frontend/tests/lab-corrections.html`, `/frontend/tests/localization.html`, `/frontend/tests/preference-switches.html`. Use the shipped bundle at the exact checked-out SHA; inspect fixture output and console for failures, and stop the server afterwards. These fixtures simulate HA messages, not actual HA. Record SHA, browser version, OS, server command, fixture URL, displayed result, console errors and any skipped cases. Do not infer missing historical browser versions or results. CI currently checks types/build/package, not these HTML fixtures. No new dependency or workflow is required for this procedure.

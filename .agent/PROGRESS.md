@@ -1,5 +1,7 @@
 # Progress
 
+**Historical chronological record — not current instructions.** Use HANDOVER and STATUS first. Earlier caps (45,000/60,000), scope, pause directives and permissions may be superseded. Current cap is 65,000. Search headings for planning, technical preparation, backend, WebSocket/panel, isolated validation, validation cost, first panel, visual proposal, grouping, approved design, documentation audits, localization and published checkpoints. Read only relevant sections.
+
 ## Planning checkpoint · 2026-12-05
 
 - Read AGENTS.md, all eight docs, repository policies and all tracked foundation configuration, workflow, scripts, tests and Compose files at f11d674d63ccaa071ee34323a820a29c2ff148e1. Main and develop were identical at that commit. Created feature/initial-integration from it after checking the branch list. Only these three tracking files are in the checkpoint commit.
@@ -137,3 +139,7 @@ The owner raised the raw frontend cap to 65,000 bytes for the offline catalog in
 - Joint battery metadata editing, separate orphan persistence, shared aliases, contextual info/editor fixes, switch-alignment regression and native state formatting have synthetic Chromium and Core evidence; real owner acceptance and long-running lab checks remain pending. The owner previously verified grouping retention and click-anywhere row activation, not the new UX-001 alignment.
 - `device_battery_manager.get_batteries` is user-authenticated, ACL-filtered and response-only; automation contexts without user identity fail closed. Global attention event, unattended triggers and Blueprints are blocked on an approved scope/principal/revocation design (AUTOMATIONS.md). No owner authorization to bypass access controls.
 - Recovery audit at this checkpoint found a **current-state documentation defect**: HANDOVER and PLAN began with obsolete baseline directives, STATUS named a CI step already completed, ROADMAP led with an unconditional pause before approved localization work, and ARCHITECTURE still described two Stores and no orphan editing after later increments. A separate documentation-only continuity commit corrects these without changing functional code. Independently test cold resumption after this commit; self-review is not an independent audit.
+
+## P0 consolidation after independent 4b4d405 audit
+
+Owner authorized one documentation-only consolidation on the feature branch. Findings H-01–H-11 and dispositions are in permanent Validation. No new functional work, execution authority or standing checkpoint push policy approved. Independent follow-up and actual final-tree transfer remain pending.

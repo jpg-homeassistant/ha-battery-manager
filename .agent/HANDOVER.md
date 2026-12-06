@@ -20,3 +20,15 @@
 4. Before initial merge, transfer all durable knowledge into permanent docs, obtain context-free independent audit, confirm final tree excludes `.agent/`, complete actual lab and merge gates, and get explicit owner approval.
 
 **Prohibitions:** no cloud HA/Docker, production installation, new deps, protected branch/ruleset modifications, minimum-version changes, compatibility schedule activation, automatic catalog schedule, merge, release or deletion of `.agent/` without separate approval. `main` and `develop` were both foundation-only at `f11d674d63ccaa071ee34323a820a29c2ff148e1` when last checked; recheck before relying on this.
+
+## Current recovery fields — documentary consolidation
+
+- Active objective: close documentary findings H-01–H-11 from independent audit of 4b4d405; owner authorized documentation-only consolidation.
+- Remaining authority: this consolidation and its feature-branch publication only; no further implementation, local execution, promotion or standing checkpoint permission.
+- Last verified remote before consolidation: 4b4d40587fcf23d6bb7499bd4be2b040c9c162ce, CI 47677764379 successful. Resolve actual HEAD and matching CI on resume.
+- Local/unpublished work: remote-only editing; other workspaces unknown.
+- Operation in flight: none known after publication; verify ref and CI, do not repeat writes blindly.
+- Last completed step: independent static audit supplied by owner, favorable with conditions.
+- Next safe step: verify published diff/CI and request independent follow-up of all eleven findings.
+- Tests: no new local/browser/HA execution; prior functional evidence unchanged.
+- Blockers: independent closure, actual lab, final transfer and unattended authorization design remain pending.
