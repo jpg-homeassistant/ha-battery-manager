@@ -524,9 +524,8 @@ var X = {
 	status: "Status",
 	availability: "Availability",
 	reading: "Battery sources",
-	summary: "On this page",
-	countOne: "{count} visible item",
-	countOther: "{count} visible items",
+	countOne: "{count} matching item",
+	countOther: "{count} matching items",
 	home: "Home Assistant home",
 	empty: "No batteries match these filters.",
 	loading: "Loading batteries…",
@@ -549,7 +548,8 @@ var X = {
 	reset: "Automatic assignment",
 	previous: "Previous page",
 	next: "Next page",
-	toggleSort: "Change device name sort order"
+	toggleSort: "Change device name sort order",
+	pagination: "Results pages"
 }, Z = {
 	en: X,
 	es: {
@@ -569,9 +569,8 @@ var X = {
 		status: "Estado",
 		availability: "Disponibilidad",
 		reading: "Fuentes de batería",
-		summary: "En esta página",
-		countOne: "{count} elemento visible",
-		countOther: "{count} elementos visibles",
+		countOne: "{count} resultado",
+		countOther: "{count} resultados",
 		home: "Inicio de Home Assistant",
 		empty: "Ninguna batería coincide con estos filtros.",
 		loading: "Cargando baterías…",
@@ -594,7 +593,8 @@ var X = {
 		reset: "Asignación automática",
 		previous: "Página anterior",
 		next: "Página siguiente",
-		toggleSort: "Cambiar el orden por nombre del dispositivo"
+		toggleSort: "Cambiar el orden por nombre del dispositivo",
+		pagination: "Páginas de resultados"
 	}
 }, Q = "device_battery_manager", ge = 100, $ = (e) => e.device_id ?? e.unassigned[0]?.id ?? "", _e = class extends Y {
 	static properties = {
@@ -684,7 +684,10 @@ var X = {
 		}, {
 			type: `${Q}/subscribe_inventory`,
 			offset: this.offset,
-			limit: ge
+			limit: ge,
+			search: this.search,
+			low_only: this.lowOnly,
+			sort: this.descending ? "desc" : "asc"
 		}).then((t) => {
 			e === this.generation ? this.unsubscribe = t : t().catch(() => void 0);
 		}).catch(() => {
@@ -693,6 +696,12 @@ var X = {
 	}
 	go(e) {
 		this.offset = Math.max(0, this.offset + e), this.snapshot = void 0, this.subscribe();
+	}
+	refreshQuery() {
+		this.offset = 0, this.snapshot = void 0, this.subscribe();
+	}
+	toggleLow() {
+		this.lowOnly = !this.lowOnly, this.refreshQuery();
 	}
 	get locale() {
 		return this.hass?.locale?.language || this.hass?.language || "en";
@@ -708,10 +717,6 @@ var X = {
 	}
 	sourceName(e) {
 		return e.name || e.entity_id;
-	}
-	isLow(e) {
-		let t = (e) => e === "low" || e === "critical";
-		return e.sets.some((e) => t(e.status)) || e.unassigned.some((e) => t(e.status));
 	}
 	describe(e) {
 		return [...e.sets.map((e) => {
@@ -776,12 +781,12 @@ var X = {
     `;
 	}
 	render() {
-		let e = /^(ar|fa|he|ur|yi|ps|sd)(-|$)/i.test(this.locale), t = this.snapshot?.items ?? [], n = this.search.trim().toLocaleLowerCase(this.locale), r = new Intl.Collator(this.locale, { numeric: !0 }), i = t.filter((e) => (!this.lowOnly || this.isLow(e)) && (!n || `${this.itemTitle(e)} ${this.area(e)}`.toLocaleLowerCase(this.locale).includes(n))).sort((e, t) => (this.descending ? -1 : 1) * r.compare(this.itemTitle(e), this.itemTitle(t))), a = /* @__PURE__ */ new Map();
-		for (let e of i) {
-			let t = this.area(e), n = a.get(t);
-			n ? n.push(e) : a.set(t, [e]);
+		let e = /^(ar|fa|he|ur|yi|ps|sd)(-|$)/i.test(this.locale), t = this.snapshot?.items ?? [], n = /* @__PURE__ */ new Map();
+		for (let e of t) {
+			let t = this.area(e), r = n.get(t);
+			r ? r.push(e) : n.set(t, [e]);
 		}
-		let o = t.find((e) => $(e) === this.selected), s = new Intl.NumberFormat(this.locale).format(i.length), c = new Intl.PluralRules(this.locale).select(i.length), l = this.t(c === "one" ? "countOne" : "countOther").replace("{count}", s);
+		let r = t.find((e) => $(e) === this.selected), i = this.snapshot?.total ?? 0, a = new Intl.NumberFormat(this.locale).format(i), o = new Intl.PluralRules(this.locale).select(i), s = this.t(o === "one" ? "countOne" : "countOther").replace("{count}", a);
 		return R`
       <main lang=${this.locale} dir=${e ? "rtl" : "ltr"}>
         ${this.narrow ? R`<a href="/">${this.t("home")}</a>` : B}
@@ -789,47 +794,51 @@ var X = {
         <div class="controls">
           <button aria-pressed=${this.view === "cards"} @click=${() => this.view = "cards"}>${this.t("cards")}</button>
           <button aria-pressed=${this.view === "table"} @click=${() => this.view = "table"}>${this.t("table")}</button>
-          <button aria-pressed=${this.lowOnly} @click=${() => this.lowOnly = !this.lowOnly}>${this.t("lowOnly")}</button>
+          <button aria-pressed=${this.lowOnly} @click=${() => this.toggleLow()}>${this.t("lowOnly")}</button>
           <button aria-haspopup="dialog" @click=${() => this.showDialog("filters")}>${this.t("filters")}</button>
         </div>
-        <p role="status" class="summary">${this.failed ? this.t("loadError") : this.snapshot ? this.snapshot.available ? i.length ? `${this.t("summary")} · ${l}` : this.t("empty") : this.t("offline") : this.t("loading")}</p>
-        ${this.view === "cards" ? [...a].map(([e, t]) => R`
+        <p role="status" class="summary">${this.failed ? this.t("loadError") : this.snapshot ? this.snapshot.available ? i ? s : this.t("empty") : this.t("offline") : this.t("loading")}</p>
+        ${this.view === "cards" ? [...n].map(([e, t]) => R`
           <section><h2>${e}</h2><div class="grid">${t.map((e) => R`
             <button class="card" aria-haspopup="dialog" @click=${() => void this.openDetails(e)}>
               <strong>${this.itemTitle(e)}</strong><span>${this.describe(e)}</span>
-            </button>`)}</div></section>`) : i.length ? R`
+            </button>`)}</div></section>`) : t.length ? R`
           <div class="table"><table>
             <thead><tr>
               <th scope="col" aria-sort=${this.descending ? "descending" : "ascending"}>
                 <button aria-label=${this.t("toggleSort")}
-                  @click=${() => this.descending = !this.descending}>${this.t("device")}</button>
+                  @click=${() => {
+			this.descending = !this.descending, this.refreshQuery();
+		}}>${this.t("device")}</button>
               </th><th scope="col">${this.t("room")}</th><th scope="col">${this.t("status")}</th>
             </tr></thead>
-            <tbody>${i.map((e) => R`<tr>
+            <tbody>${t.map((e) => R`<tr>
               <th scope="row"><button aria-haspopup="dialog" @click=${() => void this.openDetails(e)}>
                 ${this.itemTitle(e)}</button></th><td>${this.area(e)}</td><td>${this.describe(e)}</td>
             </tr>`)}</tbody>
           </table></div>` : B}
         ${this.offset || this.snapshot?.next_offset != null ? R`
-          <nav class="controls pagination" aria-label=${this.t("summary")}>
+          <nav class="controls pagination" aria-label=${this.t("pagination")}>
             <button ?disabled=${this.offset === 0} @click=${() => this.go(-100)}>${this.t("previous")}</button>
             <button ?disabled=${this.snapshot?.next_offset == null} @click=${() => this.go(ge)}>${this.t("next")}</button>
           </nav>` : B}
         <dialog id="filters" aria-labelledby="filter-title">
           <h2 id="filter-title">${this.t("filters")}</h2>
-          <label>${this.t("search")}<input type="search" .value=${this.search}
-            @input=${(e) => this.search = e.target.value}></label>
+          <label>${this.t("search")}<input type="search" maxlength="128" .value=${this.search}
+            @change=${(e) => {
+			this.search = e.target.value, this.refreshQuery();
+		}}></label>
           <label class="checkbox"><input type="checkbox" .checked=${this.lowOnly}
-            @change=${(e) => this.lowOnly = e.target.checked}>${this.t("lowOnly")}</label>
+            @change=${() => this.toggleLow()}>${this.t("lowOnly")}</label>
           <form method="dialog"><button>${this.t("close")}</button></form>
         </dialog>
         <dialog id="details" aria-labelledby="device-title">
-          <h2 id="device-title">${o ? this.itemTitle(o) : this.t("details")}</h2>
-          ${o ? R`
-            ${this.hass?.user?.is_admin && o.device_id ? R`<p id="assignment-help">${this.t("assignHelp")}</p>` : B}
-            ${o.sets.map((e) => e.sources.map((t) => this.renderSource(t, o, e.assignment_id)))}
-            ${o.unassigned.length ? R`<h3>${this.t("unassigned")}</h3>
-              ${o.unassigned.map((e) => this.renderSource(e, o, null))}` : B}
+          <h2 id="device-title">${r ? this.itemTitle(r) : this.t("details")}</h2>
+          ${r ? R`
+            ${this.hass?.user?.is_admin && r.device_id ? R`<p id="assignment-help">${this.t("assignHelp")}</p>` : B}
+            ${r.sets.map((e) => e.sources.map((t) => this.renderSource(t, r, e.assignment_id)))}
+            ${r.unassigned.length ? R`<h3>${this.t("unassigned")}</h3>
+              ${r.unassigned.map((e) => this.renderSource(e, r, null))}` : B}
           ` : B}
           ${this.saveFailed ? R`<p role="alert">${this.t("saveError")}</p>` : B}
           <form method="dialog"><button>${this.t("close")}</button></form>

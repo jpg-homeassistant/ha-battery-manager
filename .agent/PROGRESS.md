@@ -58,3 +58,10 @@
 - CI 47581729071 confirmed the shipped JavaScript and notices matched the rebuild before detecting that the zipfile CLI flattened member paths. Switched packaging to preserve tracked relative paths. Added localized plural selection through Intl.PluralRules, a narrow-screen link back to Home Assistant and native device/area update assertions. The resulting frontend changes require regenerating the checked-in bundle in CI.
 
 - CI 47581729071 ran six native HA tests successfully, including restricted authorization, assignment storage across reload, disconnect cleanup, and sidebar registration/reload/removal. Existing aiohttp NotAppKeyWarning instances originated in Core. Captured the newer plural-aware bundle from the successful Vite compile in run 47581858706. The final package and all tests must pass on the current head independently. Browser, OS/Container hardware and formal accessibility/performance validation remain outstanding.
+
+## Isolated validation preparation
+
+- Verified prior approved commit 71a40da and kept permanent branches untouched. Fixed page-local search, low filter, ordering and counts by querying only the authorized projection before slicing. Added authenticated multipage and live-change regression coverage.
+- Traced all eight previous aiohttp warnings to three lines in tagged Core. Added a 2026.12.0 Compose plan, synthetic demo and template inputs, and a manual evidence checklist. Docker, browser, resource measurement and real installation require separate approval and are pending.
+
+- CI 47642648838 passed seven in-memory Core tests (including the new query regression) and the existing Python matrix. The frontend compiled and the temporary bundle comparison captured the updated output. The subsequent commit restores strict package comparison against that bundle. Nine Core warnings were visible in the expanded suite, all at the same three native call sites.

@@ -1,6 +1,6 @@
 # Initial integration plan
 
-Baseline: develop at f11d674d63ccaa071ee34323a820a29c2ff148e1. Checkpoint: permission-filtered API and panel increment. The owner approved functional development and the official fixture dependency in CI only.
+Baseline: develop at f11d674d63ccaa071ee34323a820a29c2ff148e1. Checkpoint: global inventory queries and isolated validation preparation. The owner approved functional development and the official fixture dependency in CI only.
 
 1. Identity approved and public collision checks completed. Use the server-language sidebar default when the panel is registered, with full/base/English fallback and a stable route. Test language changes, reload, and the optional shared override without duplicate registrations or subscriptions. Keep panel content localized per user. Review the trusted workflow and serialized promotion procedure with the owner.
 2. Technical preparation prepared in this branch: stable Python/tool alignment, immutable action pins, merge-parent policy, proposed Ruleset snapshot and guarded GitHub CLI procedure. Acceptance: foundation checks pass on the three hosted systems, mock policy regression tests pass, and pending owner checks and limitations are visible. No administrative apply in this phase.

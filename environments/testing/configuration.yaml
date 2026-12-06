@@ -1,0 +1,36 @@
+frontend:
+config:
+demo:
+
+input_number:
+  dbm_test_percent:
+    name: Battery test percentage
+    min: 0
+    max: 100
+    step: 1
+
+input_boolean:
+  dbm_test_low:
+    name: Battery test low indicator
+  dbm_test_online:
+    name: Battery test source online
+    initial: true
+  dbm_test_unknown:
+    name: Battery test unknown state
+
+template:
+  - sensor:
+      - name: Battery test level
+        unique_id: dbm_test_level
+        device_class: battery
+        unit_of_measurement: "%"
+        availability: "{{ is_state('input_boolean.dbm_test_online', 'on') }}"
+        state: >
+          {{ none if is_state('input_boolean.dbm_test_unknown', 'on')
+             else states('input_number.dbm_test_percent') | float(none) }}
+    binary_sensor:
+      - name: Battery test low signal
+        unique_id: dbm_test_low_signal
+        device_class: battery
+        availability: "{{ is_state('input_boolean.dbm_test_online', 'on') }}"
+        state: "{{ is_state('input_boolean.dbm_test_low', 'on') }}"

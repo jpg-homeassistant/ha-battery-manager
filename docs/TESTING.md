@@ -35,3 +35,5 @@ CI compiles the approved TypeScript/Lit panel with Node.js 24.22.3, `npm ci`, st
 The lock records npm registry integrity and licenses for build and runtime transitive packages. The Vite notice file identifies the actual bundled modules (Lit and three Lit modules, all BSD-3-Clause). Vite is MIT and TypeScript is Apache-2.0. Optional build binaries and their licenses are recorded in the lock; they are outside the bundled runtime. See [stable frontend pins](https://github.com/home-assistant/frontend/blob/20261125.4/package.json).
 
 Manual browser validation remains required for keyboard dialogue focus, mobile navigation, screen readers, contrast and themes, RTL, and the behavior of an active view during language change and reload. The first panel reads the title on setup/reload. The browser test for a future automatic refresh should verify continuity before enabling that change.
+
+Use the [isolated validation checklist](VALIDATION.md) for the Container and browser evidence. Automated pagination regressions use an authenticated Core fixture with a two-item page, mixed permissions and a live transition into the low-battery result.
