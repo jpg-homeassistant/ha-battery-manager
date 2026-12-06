@@ -10,7 +10,7 @@
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}button,input,select{border:1px solid var(--line);border-radius:10px;background:var(--panel);min-height:44px;padding:.55rem .8rem}button:hover{border-color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 svg{display:block;flex:none} label{display:block}input[type=checkbox]{min-height:1rem;accent-color:var(--accent)}
 .shell{max-width:1260px;margin:auto;padding:0 clamp(16px,4vw,48px) 36px}.mast,.toolbar,.stats,.dlghead,.actions,.settings-row,.lead{display:flex;align-items:center;gap:10px}.mast{justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--line)}.brand{font-weight:750;display:flex;align-items:center;gap:9px}.mark{background:var(--accent);color:var(--bg);width:34px;height:34px;display:grid;place-items:center;border-radius:10px}.demo{color:var(--muted);font-size:13px}.hero{padding:27px 0 16px}.hero h1{font-size:clamp(32px,6vw,52px);letter-spacing:-.05em;line-height:1;margin:0 0 14px}.stats{flex-wrap:wrap;color:var(--muted);gap:8px}.pill{border-radius:15px;padding:4px 9px;background:var(--soft);font-size:13px;color:var(--ink)}.low{color:var(--warn)}.critical{color:var(--bad)}.pill.low{background:var(--warnbg)}.pill.critical{background:var(--badbg)}.toolbar{flex-wrap:wrap;margin-bottom:20px}.search{position:relative;flex:1 1 270px}.search svg{position:absolute;inset-inline-start:12px;top:13px;color:var(--muted)}.search input{padding-inline-start:40px;width:100%}.segment{display:flex}.segment button{border-radius:0}.segment button:first-child{border-radius:10px 0 0 10px}.segment button:last-child{border-radius:0 10px 10px 0}.segment button[aria-pressed=true], #mobile[aria-pressed=true]{background:var(--soft);color:var(--accent);font-weight:750}.icon{display:inline-grid;place-items:center;padding:0;width:44px;flex:none}
-.areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,264px),1fr));align-items:start;gap:15px}.area{min-width:0;background:color-mix(in srgb,var(--panel) 54%,var(--bg));border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:7px}.area header{display:flex;align-items:center;gap:8px;padding:2px 3px 6px}.area h2{font-size:15px;margin:0;flex:1}.area header span{font-size:13px;color:var(--muted)}.card{width:100%;min-width:0;display:flex;gap:11px;text-align:start;align-items:flex-start;padding:11px;border-radius:11px}.card:hover{background:var(--soft)}.batt{color:var(--accent)}.batt.low{color:var(--warn)}.batt.critical{color:var(--bad)}.batt.off{color:var(--muted)}.cardtext{min-width:0;flex:1}.name,.fullname{overflow-wrap:anywhere}.name{display:block;font-weight:700;line-height:1.28}.compact .name,.tablename{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.reading{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:3px}.reading b{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}.extra{display:block;color:var(--muted);font-size:13px;margin-top:3px}.dense .card,.card.dense-card{padding:7px 9px}.tablewrap{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px}table{width:100%;border-collapse:collapse;min-width:520px;table-layout:fixed}th,td{text-align:start;padding:9px 13px;border-bottom:1px solid var(--line)}th:first-child{width:40%}th:nth-child(2){width:23%}th button,td button{border:0;background:transparent;text-align:start;padding:4px;max-width:100%}td .lead{gap:4px}.tablewrap tr:last-child td{border-bottom:0}
+.areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,264px),1fr));align-items:start;gap:15px}.area{min-width:0;background:color-mix(in srgb,var(--panel) 54%,var(--bg));border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:7px}.area header{display:flex;align-items:center;gap:8px;padding:2px 3px 6px}.area h2{font-size:15px;margin:0;flex:1}.area[data-status=critical] header{color:var(--bad)}.area[data-status=low] header{color:var(--warn)}.area header span{font-size:13px;color:var(--muted)}.card{width:100%;min-width:0;display:flex;gap:11px;text-align:start;align-items:flex-start;padding:11px;border-radius:11px}.card:hover{background:var(--soft)}.batt{color:var(--accent)}.batt.low{color:var(--warn)}.batt.critical{color:var(--bad)}.batt.off{color:var(--muted)}.cardtext{min-width:0;flex:1}.name,.fullname{overflow-wrap:anywhere}.name{display:block;font-weight:700;line-height:1.28}.compact .name,.tablename{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.reading{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:3px}.reading b{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}.extra{display:block;color:var(--muted);font-size:13px;margin-top:3px}.dense .card,.card.dense-card{padding:7px 9px}.tablewrap{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px}table{width:100%;border-collapse:collapse;min-width:520px;table-layout:fixed}th,td{text-align:start;padding:9px 13px;border-bottom:1px solid var(--line)}th:first-child{width:40%}th:nth-child(2){width:23%}th button,td button{border:0;background:transparent;text-align:start;padding:4px;max-width:100%}td .lead{gap:4px}.tablewrap tr:last-child td{border-bottom:0}
 #tip{position:fixed;inset:auto;margin:0;max-width:min(360px,calc(100vw - 20px));width:max-content;padding:8px 11px;background:var(--ink);color:var(--panel);border:0;border-radius:8px;overflow-wrap:anywhere;box-shadow:var(--shadow);z-index:5}
 dialog{padding:0;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);width:min(590px,calc(100% - 24px));max-height:calc(100dvh - 24px);box-shadow:var(--shadow)}dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}dialog::backdrop{background:#0b211a84}.dlghead,.body,.actions{padding:16px 19px}.dlghead{border-bottom:1px solid var(--line);align-items:flex-start}.heading{flex:1;min-width:0}.heading h2{font-size:20px;line-height:1.2;margin:0;overflow-wrap:anywhere}.heading p{margin:5px 0 0;color:var(--muted);overflow-wrap:anywhere}.body{overflow:auto;min-width:0}.actions{border-top:1px solid var(--line);justify-content:flex-end;flex-wrap:wrap}.primary{background:var(--accent);color:var(--bg);font-weight:700}.quiet{background:transparent;border-color:transparent}.detailhero{padding:14px;background:var(--soft);border-radius:12px}.detailhero strong{font-size:30px;display:block;line-height:1.1}.detailhero .lead{gap:13px}.facts{margin:15px 0}.facts div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.facts dt,.facts dd{margin:0;min-width:0;overflow-wrap:anywhere}.facts dd{font-weight:650;text-align:end}.body h3{margin:19px 0 8px;font-size:15px}.body h3:first-child{margin-top:0}.hint{color:var(--muted);font-size:13px;margin:5px 0 10px}.settings-row{justify-content:space-between;gap:5px;padding:5px 0;border-bottom:1px solid var(--line)}.settings-row label{flex:1;min-width:0;overflow-wrap:anywhere}.settings-row button{min-width:44px;padding:0 8px}.settings-row button:disabled{opacity:.45;cursor:default}.pick{display:block;margin:4px 0}.pick input,.full{width:100%}.preview{max-width:300px}.stack{display:grid;gap:7px}.group{margin:12px 0;border:1px solid var(--line);border-radius:10px;padding:10px}.group legend{padding:0 4px}.empty{padding:20px;background:var(--panel);border-radius:14px}.motion{margin-inline-start:auto}.sim{display:flex;gap:6px;align-items:center}.mobile-only{display:none}.mobile-preview .shell{max-width:390px;padding-inline:12px}.mobile-preview .compact .name,.mobile-preview .tablename{white-space:normal}.mobile-preview .search{flex-basis:100%}.mobile-preview dialog{max-width:366px}.mobile-preview .areas{grid-template-columns:1fr}
 @media(max-width:600px),(hover:none){.compact .name,.tablename{white-space:normal}.motion{margin:0}.sim button{padding-inline:7px}.mast{gap:6px}.brand{font-size:13px}.hero{padding-top:20px}.toolbar{gap:6px}.search{flex-basis:100%}.mobile-only{display:block}.dlghead,.body,.actions{padding-inline:12px}.actions{gap:5px}.actions button{padding-inline:8px}}
@@ -22,6 +22,7 @@ dialog{padding:0;border:1px solid var(--line);border-radius:18px;background:var(
 <div class="toolbar">
 <label class="search" id="mainSearch"><input type="search" id="query" placeholder="Buscar dispositivo o área" aria-label="Buscar dispositivo o área"></label>
 <div class="segment" aria-label="Vista"><button id="cards" aria-pressed="true">Tarjetas</button><button id="table" aria-pressed="false">Tabla</button></div>
+<select id="groupMode" aria-label="Agrupar tarjetas"><option value="area">Por área</option><option value="status">Por estado</option><option value="level">Por nivel</option><option value="none">Sin agrupación</option></select>
 <button id="filters">Filtros</button><button id="prefs" class="icon" aria-label="Preferencias generales"></button><button id="clear" class="quiet" hidden>Limpiar filtros</button>
 </div>
 <div id="results"></div>
@@ -49,11 +50,16 @@ const devices=[
 ];
 const sources={ups:[{id:"runtime",name:"Autonomía restante",value:"24 min"},{id:"replace",name:"Indicador de reemplazo",value:"Reemplazo necesario"},{id:"voltage",name:"Voltaje de la batería del SAI",value:"26,4 V"},{id:"temp",name:"Temperatura de la batería del SAI",value:"31 °C"},{id:"health",name:"Estado de salud comunicado por el SAI",value:"Degradada"}],left:[{id:"temp",name:"Temperatura medida junto a la ventana izquierda",value:"19,5 °C"}]};
 const states={normal:"Normal",low:"Baja",critical:"Crítica",off:"No disponible",unknown:"Desconocida"};
-const fields={level:"Nivel o lectura principal",status:"Texto de estado",area:"Área si no se agrupa"};
-const initial={prefs:{names:"compact",dense:false,group:true,fields:["level","area"]},over:{ups:{fields:["level","area","runtime","replace"]}},info:{ups:[{id:"runtime",label:""},{id:"replace",label:""}]},assign:{},theme:"light"};
+const fields={level:"Nivel o lectura principal",status:"Texto de estado",area:"Área salvo al agrupar por área"};
+const initial={prefs:{names:"compact",dense:false,grouping:"area",fields:["level","area"]},over:{ups:{fields:["level","area","runtime","replace"]}},info:{ups:[{id:"runtime",label:""},{id:"replace",label:""}]},assign:{},theme:"light"};
 const clone=data=>JSON.parse(JSON.stringify(data));
 let store=clone(initial);
-try{const saved=localStorage.getItem("dbm-visual-demo-v1");if(saved)store=JSON.parse(saved)}catch{}
+try{const saved=localStorage.getItem("dbm-visual-demo-v1");if(saved){
+ const previous=JSON.parse(saved);
+ const {group,...prefs}=previous.prefs;
+ store={...previous,prefs:{...prefs,grouping:["area","status","level","none"].includes(prefs.grouping)
+  ?prefs.grouping:group===false?"none":"area"}};
+}}catch{}
 const save=()=>{try{localStorage.setItem("dbm-visual-demo-v1",JSON.stringify(store))}catch{}};
 let view="cards",sort="name",descending=false,filter={},stage="",selected,edit,general,filterDraft,opener,choice,tipOwner,tipTimer,tipDismissed;
 const state=d=>d.status??"normal";
@@ -70,13 +76,32 @@ function card(d,pref,order,info,preview=false){
  const extra=order.map(key=>{
   if(key==="level")return '<span class="reading"><b>'+read(d)+'</b>'+(d.pct!=null?warning(d):"")+'</span>';
   if(key==="status")return d.pct==null&&order.includes("level")||state(d)!=="normal"&&order.includes("level")?"":'<span class="extra">'+states[state(d)]+'</span>';
-  if(key==="area")return pref.group?"":'<span class="extra">'+esc(d.area)+'</span>';
+  if(key==="area")return pref.grouping==="area"?"":'<span class="extra">'+esc(d.area)+'</span>';
   const entry=info.find(x=>x.id===key), value=entry&&lookup(d,entry)?.value;
   return value?'<span class="extra">'+esc(entityName(d,entry))+' · '+esc(value)+'</span>':"";
  }).join("");
  const essential=!order.includes("level")&&state(d)!=="normal"?'<span class="reading">'+warning(d)+'</span>':"";
  const tag=preview?"div":"button";
  return '<'+tag+' class="card '+pref.names+' '+(pref.dense?"dense-card":"")+'"'+(preview?"":' data-device="'+d.id+'" data-tip="'+esc(d.name+" · "+d.area)+'" aria-haspopup="dialog"')+'>'+battery(d)+'<span class="cardtext"><span class="name" dir="auto">'+esc(d.name)+'</span>'+essential+extra+'</span></'+tag+'>';
+}
+const statusGroups=[
+ ["critical","Críticas"],["low","Bajas"],["normal","Normales"],
+ ["unknown","Desconocidas"],["off","No disponibles"]
+];
+const levelGroups=[
+ [20,"0–20 %"],[50,">20–50 %"],[80,">50–80 %"],[100,">80–100 %"]
+];
+function levelGroup(percent){
+ return percent==null?"Sin porcentaje conocido":levelGroups.find(([upper])=>percent<=upper)?.[1];
+}
+function groupedRows(list,mode){
+ const groups=mode==="area"
+  ?[...new Set(list.map(d=>d.area))].map(area=>[area,list.filter(d=>d.area===area)])
+  :mode==="status"
+   ?statusGroups.map(([key,label])=>[label,list.filter(d=>state(d)===key),key])
+   :[...levelGroups.map(([,label])=>label),"Sin porcentaje conocido"]
+      .map(label=>[label,list.filter(d=>levelGroup(d.pct)===label)]);
+ return groups.filter(([,rows])=>rows.length);
 }
 function listed(){
  const q=$("query").value.trim().toLocaleLowerCase();
@@ -90,6 +115,8 @@ function render(){
  $("filters").textContent=active?"Filtros ("+active+")":"Filtros";
  $("clear").hidden=!active&&!$("query").value;
  $("cards").setAttribute("aria-pressed",view==="cards");$("table").setAttribute("aria-pressed",view==="table");
+ $("groupMode").value=store.prefs.grouping;
+ $("groupMode").hidden=view!=="cards";
  const results=$("results");results.classList.toggle("dense",store.prefs.dense);
  if(!list.length){results.innerHTML='<p class="empty">Ninguna lectura coincide con la búsqueda y los filtros.</p>';return}
  if(view==="table"){
@@ -103,14 +130,13 @@ function render(){
   const heads=[["name","Dispositivo"],["area","Área"],["pct","Nivel"],["status","Estado"]];
   results.innerHTML='<div class="tablewrap" tabindex="0" role="region" aria-label="Tabla de baterías"><table><thead><tr>'+heads.map(([key,label])=>'<th scope="col" aria-sort="'+(sort===key?(descending?"descending":"ascending"):"none")+'"><button data-sort="'+key+'">'+label+(sort===key?(descending?" ↓":" ↑"):"")+'</button></th>').join("")+'</tr></thead><tbody>'+list.map(d=>'<tr><th scope="row"><button class="tablename" data-device="'+d.id+'" data-tip="'+esc(d.name+" · "+d.area)+'" aria-haspopup="dialog" dir="auto">'+esc(d.name)+'</button></th><td>'+esc(d.area)+'</td><td><div class="lead">'+battery(d,24)+(d.pct==null?"—":read(d))+'</div></td><td class="'+state(d)+'">'+states[state(d)]+(d.partial?" · Datos parciales":"")+'</td></tr>').join("")+'</tbody></table></div>';return;
  }
- if(!store.prefs.group){
+ if(store.prefs.grouping==="none"){
   results.innerHTML='<div class="areas">'+list.map(d=>card(d,store.prefs,store.over[d.id]?.fields??store.prefs.fields,store.info[d.id]??[])).join("")+'</div>';
   return;
  }
- const groups=[...new Set(list.map(d=>d.area))];
- results.innerHTML='<div class="areas">'+groups.map(area=>{
-  const rows=list.filter(d=>d.area===area);
-  return '<section class="area"><header>'+icon("area",16)+'<h2>'+esc(area)+'</h2><span>'+rows.length+'</span></header>'+rows.map(d=>card(d,store.prefs,store.over[d.id]?.fields??store.prefs.fields,store.info[d.id]??[])).join("")+'</section>';
+ results.innerHTML='<div class="areas">'+groupedRows(list,store.prefs.grouping).map(([label,rows,status])=>{
+  const marker=store.prefs.grouping==="area"?icon("area",16):"";
+  return '<section class="area" data-status="'+(status??"")+'"><header>'+marker+'<h2>'+esc(label)+'</h2><span>'+rows.length+'</span></header>'+rows.map(d=>card(d,store.prefs,store.over[d.id]?.fields??store.prefs.fields,store.info[d.id]??[])).join("")+'</section>';
  }).join("")+'</div>';
 }
 const tip=$("tip");
@@ -181,7 +207,7 @@ function renderChoices(){
 }
 function globals(){
  stage="prefs";const sample=devices[0];
- screen("Preferencias generales","Valores iniciales para todas las tarjetas",'<label>Nombre del dispositivo <select id="nameMode"><option value="compact">Compacto (una línea en escritorio)</option><option value="full">Completo (varias líneas)</option></select></label><p class="hint">En pantallas táctiles y estrechas el nombre puede ocupar varias líneas.</p><label><input id="dense" type="checkbox" '+(general.dense?"checked":"")+'> Tarjetas más densas</label><label><input id="group" type="checkbox" '+(general.group?"checked":"")+'> Agrupar por área</label><h3>Campos visibles y orden</h3>'+reorder(Object.keys(fields),fields,general.fields)+'<h3>Vista previa</h3><div class="preview">'+card(sample,general,general.fields,[],true)+'</div>',action("close","Cancelar")+action("savePrefs","Guardar",true));
+ screen("Preferencias generales","Valores iniciales para todas las tarjetas",'<label>Nombre del dispositivo <select id="nameMode"><option value="compact">Compacto (una línea en escritorio)</option><option value="full">Completo (varias líneas)</option></select></label><p class="hint">En pantallas táctiles y estrechas el nombre puede ocupar varias líneas.</p><label><input id="dense" type="checkbox" '+(general.dense?"checked":"")+'> Tarjetas más densas</label><h3>Campos visibles y orden</h3>'+reorder(Object.keys(fields),fields,general.fields)+'<h3>Vista previa</h3><div class="preview">'+card(sample,general,general.fields,[],true)+'</div>',action("close","Cancelar")+action("savePrefs","Guardar",true));
  $("nameMode").value=general.names;
 }
 function filters(){
@@ -230,20 +256,20 @@ modal.addEventListener("click",e=>{
 });
 modal.addEventListener("change",e=>{
  const el=e.target,id=el.id,key=el.dataset.field;
- if(el.name==="entity"){choice=el.value;$("entityOptions").innerHTML='<label>Etiqueta opcional<input class="full" id="entityLabel" maxlength="60"></label><label><input type="checkbox" id="entityVisible" checked> Mostrar en la tarjeta</label>';return}
+ if(el.name==="entity"){const source=(sources[selected.id]??[]).find(e=>e.id===el.value);if(!source||choice===source.id)return;choice=source.id;$("entityOptions").innerHTML='<p class="hint">Selección: '+esc(source.name)+'</p><label>Etiqueta opcional<input class="full" id="entityLabel" maxlength="60"></label><label><input type="checkbox" id="entityVisible" checked> Mostrar en la tarjeta</label>';return}
  if(id==="assignment"){edit.assign=el.value;return}
  if(stage==="edit"){
-  if(id==="inherit"){edit.inherit=el.checked;edit.fields=[...store.prefs.fields];settings();restoreField("#inherit")}
+  if(id==="inherit"){edit.inherit=el.checked;settings();restoreField("#inherit")}
   if(key){edit.fields=el.checked?[...edit.fields,key]:edit.fields.filter(k=>k!==key);settings();restoreField('[data-field="'+key+'"]')}
  }
  if(stage==="prefs"){
   if(id==="nameMode")general.names=el.value;
-  if(id==="dense"||id==="group")general[id]=el.checked;
+  if(id==="dense")general.dense=el.checked;
   if(key)general.fields=el.checked?[...general.fields,key]:general.fields.filter(k=>k!==key);
   globals();restoreField(key?'[data-field="'+key+'"]':"#"+id)
  }
 });
-modal.addEventListener("input",e=>{if(e.target.id==="entityQuery"){choice=null;$("entityOptions").replaceChildren();renderChoices()}});
+modal.addEventListener("input",e=>{if(e.target.id==="entityQuery")renderChoices()});
 $("results").addEventListener("click",e=>{
  const node=e.target.closest("button");if(!node)return;
  if(node.dataset.device){opener=node;selected=devices.find(d=>d.id===node.dataset.device);hideTip();info()}
@@ -253,6 +279,7 @@ $("query").addEventListener("input",render);
 $("clear").onclick=()=>{filter={};$("query").value="";render();$("query").focus()};
 $("cards").onclick=()=>{view="cards";render()};
 $("table").onclick=()=>{view="table";render()};
+$("groupMode").onchange=()=>{store.prefs.grouping=$("groupMode").value;save();render()};
 $("filters").onclick=()=>{opener=$("filters");filterDraft={...filter};filters()};
 $("prefs").onclick=()=>{opener=$("prefs");general=clone(store.prefs);globals()};
 $("theme").onclick=()=>{store.theme=store.theme==="light"?"dark":"light";document.documentElement.dataset.theme=store.theme;save()};
