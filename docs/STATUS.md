@@ -27,8 +27,8 @@ confirmed and does not establish practical recovery or tool validation.
 
 **Verified tooling publication checkpoint:** `aa29fbad5976aafd51aa55136f696b53eb7d1e28`
 was confirmed at the remote tip after its authorized fast-forward push.
-Ubuntu/WSL2 local validation of that tooling candidate is pending. This SHA
-records a checked publication event. Determine live publication state by
+This SHA records a checked publication event. The later owner validation
+of the successor checkout is recorded below. Determine live publication state by
 comparing `git rev-parse HEAD` with
 `git ls-remote --exit-code origin refs/heads/feature/initial-integration`,
 and check the working tree separately. Each future push requires explicit
@@ -47,6 +47,34 @@ output is not package verification. Real E2E was not run.
 
 **Linux readiness:** owner verified Ubuntu 26.04.1 LTS x86_64 on WSL2,
 Git 2.53.0, Python 3.14.4 with fcntl and venv/pip, and native Node.js
-24.22.3/npm 11.19.1. Project checkout, setup-all, self-test and full have
-not run on Linux. No complete compatibility claim follows from readiness.
+24.22.3/npm 11.19.1. At the earlier checkpoint, project checkout and project validations had
+not run on Linux. See the later evidence below.
 See [Validation tooling](VALIDATION_TOOLING.md) for the next exact action.
+
+## First Ubuntu/WSL2 tooling evidence
+
+Published base `f1f68e40c66a237ec7d1c1bc5be80bae405ab87a`, clean Linux x86_64
+checkout on Ubuntu 26.04.1 LTS/WSL2. Git 2.53.0, Python 3.14.4, native Node
+24.22.3/npm 11.19.1, Core and fixture 2026.12.0, Chromium revision 1255.
+Input fingerprint for all three runs:
+`ab46c35b1f0d1373e2f868199621fc543fce549639e6ee701e677a453cc5b708`.
+
+- `e4b3dc3819d24387881301cb80636996`: first self-test stopped at browser
+  startup, missing `libnspr4.so`, exit 127; no functional browser case ran.
+- After the owner installed Playwright's APT dependencies,
+  `a73caaf1683d47b08f955a1d5041015d` passed self-test with three successful
+  cases and one expected failure. No Python/npm reinstall or browser
+  redownload was needed. This is browser recovery, not interruption recovery.
+- `e91c4dc1d3a94ea9af71b65c82bf9b0e` failed overall solely on Ruff B023 and
+  independent Mypy typing. The other nine steps passed, including Core,
+  combined coverage, build, package and synthetic Chromium. There were
+  64 passing functional cases. The package matched the shipped 61,798-byte
+  JS with 3,202 bytes of margin. The measured gzip size was 19,826 bytes;
+  no cause has been established for the difference from 19,720 historically.
+  See [coverage baseline](TESTING.md#first-ubuntu-wsl2-coverage-baseline).
+
+The new candidate is statically reviewed only. Recheck live publication
+state with Git. Pending work includes owner validation and preparation reuse,
+cold-context guide review, actual interruption recovery, isolated lab E2E,
+coverage gaps, compatibility floors and constraints, permanent continuity
+transfer and owner functional acceptance.

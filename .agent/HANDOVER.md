@@ -1,10 +1,11 @@
 # Active handover — Ubuntu/WSL2 validation
 
-The tooling candidate [aa29fba](https://github.com/jpg-homeassistant/ha-battery-manager/commit/aa29fbad5976aafd51aa55136f696b53eb7d1e28)
-was verified at the remote tip of `feature/initial-integration` after its
-authorized fast-forward push. This is a fixed publication checkpoint.
-The owner has prepared the Ubuntu/WSL2 prerequisites. Project setup and
-validation of this candidate are pending.
+Published base for this consolidation: `f1f68e40c66a237ec7d1c1bc5be80bae405ab87a`.
+The owner verified Chromium recovery and self-test on Ubuntu/WSL2. The full
+run passed 64 cases and coverage/package steps but failed Ruff and Mypy.
+See [STATUS](../docs/STATUS.md) for run IDs and the baseline. This correction
+is statically reviewed. Recheck live local and remote state below before
+describing publication or taking action.
 
 ## Recover current state
 
@@ -31,8 +32,9 @@ does not extend to later documentation or code commits.
 
 ## Next safe action
 
-The owner should select the exact reviewed SHA in an independent Linux
-checkout and run `setup-all`, `self-test` and `full` as described in
+After specific publication approval, the owner should fetch and select the
+exact reviewed SHA in the existing Linux checkout. Preserve its environments,
+then run `setup-all`, `self-test` and `full` as described in
 [Validation tooling](../docs/VALIDATION_TOOLING.md). Collect `summary.md`
 first; inspect `errors.md` and `coverage-summary.json` as indicated.
 See [STATUS](../docs/STATUS.md) for historical Windows evidence and [PLAN](PLAN.md)

@@ -2,6 +2,7 @@
 
 import argparse
 import gzip
+import hashlib
 import json
 import os
 import platform
@@ -147,15 +148,169 @@ def frontend_tool(name: str, *args: str, live: bool = False) -> str:
     return run(executable, *args, cwd=FRONTEND, live=live)
 
 
+def python_dependencies(core: bool) -> tuple[str, list[str], str]:
+    name = "home-assistant-test" if core else "development"
+    files = [ROOT / "requirements/development.txt"]
+    if core:
+        files.append(ROOT / f"requirements/{name}.txt")
+    data = b"\0".join(path.read_bytes() for path in files)
+    pins = [
+        line
+        for line in data.decode("utf-8").replace("\0", "\n").splitlines()
+        if "==" in line and not line.startswith(("#", "-"))
+    ]
+    return name, pins, hashlib.sha256(data).hexdigest()
+
+
+def python_packages_ready(python: str, pins: list[str]) -> bool:
+    probe = (
+        "from importlib.metadata import version; import sys; "
+        "sys.exit(any(version(name) != expected "
+        "for name, expected in (pin.split('==', 1) for pin in sys.argv[1:])))"
+    )
+    try:
+        run(python, "-c", probe, *pins)
+        run(python, "-m", "pip", "check")
+    except subprocess.CalledProcessError:
+        return False
+    return True
+
+
 def setup_python(core: bool) -> None:
     if core:
         require_core_platform()
     if sys.version_info[:2] != MIN_PYTHON[:2] or sys.version_info[:3] < MIN_PYTHON:
-        raise SystemExit("Use Python 3.14.2 or newer in the 3.14 series.")
+        raise Blocked("Use Python 3.14.2 or newer in the 3.14 series.")
     python = interpreter(core)
-    run(sys.executable, "-m", "venv", str(Path(python).parent.parent), live=True)
-    requirements = "home-assistant-test" if core else "development"
-    run(python, "-m", "pip", "install", "-r", f"requirements/{requirements}.txt", live=True)
+    environment = Path(python).parent.parent
+    if not Path(python).is_file():
+        other_launcher = "bin/python" if os.name == "nt" else "Scripts/python.exe"
+        if (environment / other_launcher).exists():
+            raise Blocked(
+                f"Incompatible Python environment: {environment.name}. Move it aside first."
+            )
+        # venv can complete a partial directory without removing its contents.
+        run(sys.executable, "-m", "venv", str(environment), live=True)
+    probe = (
+        "import os, sys; minimum = tuple(map(int, sys.argv[3:])); "
+        "sys.exit(sys.platform != sys.argv[1] or sys.version_info[:2] != minimum[:2] "
+        "or sys.version_info[:3] < minimum or not os.path.samefile(sys.prefix, sys.argv[2]))"
+    )
+    try:
+        run(python, "-c", probe, sys.platform, str(environment), *map(str, MIN_PYTHON))
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise Blocked(
+            f"Incompatible Python environment: {environment.name}. Move it aside first."
+        ) from error
+    try:
+        run(python, "-m", "pip", "--version")
+    except subprocess.CalledProcessError:
+        run(python, "-m", "ensurepip", "--upgrade", live=True)
+    name, pins, fingerprint = python_dependencies(core)
+    stamp = environment / ".dbm-requirements"
+    current = stamp.read_text(encoding="utf-8").strip() if stamp.is_file() else ""
+    needs_requirements = current != fingerprint and (bool(current) or core)
+    if not python_packages_ready(python, pins) or needs_requirements:
+        print(f"Checking and completing pinned dependencies in {environment.name}.")
+        run(python, "-m", "pip", "install", "-r", f"requirements/{name}.txt", live=True)
+        if not python_packages_ready(python, pins):
+            raise Blocked(f"Pinned dependency verification failed in {environment.name}.")
+    else:
+        print(f"Reusing {environment.name}.")
+    if core:
+        core_ready(python)
+    if current != fingerprint:
+        stamp.write_text(fingerprint + "\n", encoding="utf-8")
+
+
+def frontend_runtime() -> str:
+    engines = json.loads((FRONTEND / "package.json").read_text(encoding="utf-8"))["engines"]
+    version = run("node", "--version")
+    native = {"win32": "win32", "darwin": "darwin", "linux": "linux"}.get(sys.platform)
+    if version != f"v{engines['node']}" or run("node", "-p", "process.platform") != native:
+        raise Blocked(f"Use native Node.js {engines['node']} for this platform.")
+    return version
+
+
+def npm_ready() -> bool:
+    try:
+        os_name, architecture = run("node", "-p", "process.platform + ' ' + process.arch").split()
+        lock = json.loads((FRONTEND / "package-lock.json").read_text(encoding="utf-8"))
+        installed = json.loads(
+            (FRONTEND / "node_modules/.package-lock.json").read_text(encoding="utf-8")
+        )["packages"]
+        packages = lock["packages"]
+        project = json.loads((FRONTEND / "package.json").read_text(encoding="utf-8"))
+        if any(
+            project.get(key) != packages[""].get(key)
+            for key in ("dependencies", "devDependencies")
+        ):
+            return False
+        for path, entry in packages.items():
+            if not path:
+                continue
+            supported = all(
+                value in entry.get(key, [value])
+                for key, value in (("os", os_name), ("cpu", architecture))
+            )
+            if path not in installed:
+                if entry.get("optional"):
+                    continue
+                return False
+            if not supported:
+                return False
+            metadata = json.loads((FRONTEND / path / "package.json").read_text(encoding="utf-8"))
+            if metadata["version"] != entry["version"] or any(
+                installed[path].get(key) != entry.get(key)
+                for key in ("version", "resolved", "integrity")
+            ):
+                return False
+        if installed.keys() - (packages.keys() - {""}):
+            return False
+        frontend_tool("npm", "ls", "--all", "--offline")
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError):
+        return False
+    return True
+
+
+def browser_system_ready() -> None:
+    if sys.platform != "linux" or shutil.which("apt-get") is None:
+        return
+    try:
+        frontend_tool("npx", "--no-install", "playwright", "install-deps", "--dry-run", "chromium")
+    except subprocess.CalledProcessError as error:
+        detail = error.output or "Playwright did not confirm the native dependencies."
+        recovery = (
+            "From frontend, run npx --no-install playwright install-deps --dry-run chromium. "
+            "Install native libraries separately only if needed."
+        )
+        raise Blocked(f"{detail}\n{recovery}") from error
+
+
+def browser_ready(*, install_missing: bool = False) -> None:
+    browser_system_ready()
+    command = ("node", str(FRONTEND / "tests/browser-readiness.mjs"), "--probe")
+    try:
+        run(*command)
+    except subprocess.CalledProcessError as error:
+        detail = error.output or "Chromium readiness probe failed."
+        if install_missing and detail.startswith("Chromium executable is missing."):
+            frontend_tool("npx", "--no-install", "playwright", "install", "chromium", live=True)
+            run(*command)
+        else:
+            raise Blocked(detail) from error
+
+
+def setup_frontend() -> None:
+    frontend_runtime()
+    if not npm_ready():
+        print("npm installation could not be verified; running npm ci.")
+        frontend_tool("npm", "ci", "--no-audit", "--no-fund", live=True)
+        if not npm_ready():
+            raise Blocked("Installed npm packages could not be verified against the lockfile.")
+    else:
+        print("Reusing locked npm packages.")
+    browser_ready(install_missing=True)
 
 
 def pytest_suite(report: Report, step: str, core: bool, coverage: bool) -> None:
@@ -295,8 +450,16 @@ def execute(report: Report, step: str) -> None:
     match step:
         case "doctor" | "core-doctor":
             print(f"Host Python: {platform.python_version()}")
-            report.versions[f"{step} Python"] = run(python, "--version")
+            report.versions[f"{step} Python"] = run(python, "--version").removeprefix("Python ")
             run(python, "-m", "pip", "check")
+        case "frontend-doctor":
+            report.versions["Node"] = frontend_runtime()
+            report.versions["npm"] = frontend_tool("npm", "--version")
+            if not npm_ready():
+                raise Blocked(
+                    "npm installation is missing or inconsistent; run npm ci in frontend."
+                )
+            browser_ready()
         case "lint":
             run(python, "-m", "ruff", "check", ".")
             run(python, "-m", "ruff", "format", "--check", ".")
@@ -407,6 +570,7 @@ def main() -> None:
             "format",
             "doctor",
             "core-doctor",
+            "frontend-doctor",
             "lint",
             "typing",
             "test",
@@ -421,20 +585,21 @@ def main() -> None:
     parser.add_argument("--append-summary", type=Path)
     args = parser.parse_args()
     command = args.command
-    if command == "setup-all":
+    if command in {"setup", "setup-core", "setup-all"}:
         try:
-            require_core_platform()
-        except Blocked as error:
-            parser.exit(2, f"{error} See docs/VALIDATION_TOOLING.md.\n")
-        setup_python(False)
-        setup_python(True)
-        frontend_tool("npm", "ci", "--no-audit", "--no-fund", live=True)
-        frontend_tool("npx", "--no-install", "playwright", "install", "chromium", live=True)
-    elif command in {"setup", "setup-core"}:
-        try:
-            setup_python(command == "setup-core")
-        except Blocked as error:
-            parser.exit(2, f"{error} See docs/VALIDATION_TOOLING.md.\n")
+            if command == "setup-all":
+                require_core_platform()
+                setup_python(False)
+                setup_python(True)
+                setup_frontend()
+            else:
+                setup_python(command == "setup-core")
+        except (Blocked, OSError, subprocess.CalledProcessError) as error:
+            detail = (
+                error.output if isinstance(error, subprocess.CalledProcessError) else str(error)
+            )
+            diagnostic(detail or str(error))
+            parser.exit(2, "Setup stopped. See docs/VALIDATION_TOOLING.md.\n")
     elif command == "format":
         run(interpreter(), "-m", "ruff", "format", ".", live=True)
     else:

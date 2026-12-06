@@ -33,6 +33,14 @@ Before a ready PR, transfer lasting decisions, limitations, regression cases and
 
 ## Execution and cost boundaries
 
+Preparation must be idempotent and safe to resume. Verify tool and
+dependency compatibility before reusing an installation, complete missing
+steps without repeating successful work, and keep administrative actions
+explicit. Validation and doctor must never install dependencies implicitly.
+See [Validation tooling](VALIDATION_TOOLING.md) for the canonical checks
+and their limits.
+
+
 The owner rejected Codex cloud validation, including Docker probes, cloud HA, additional cloud resources and purchases (recorded in the 2026-12-06 validation-cost checkpoint). Use owner-authorized isolated local HA, separate from production, for real validation. GitHub Actions is the approved build and Core fixture environment: historical approvals covered pytest-homeassistant 2026.12.0 and Vite 8.3.8, TypeScript 6.0.3 and Lit 3.3.3 with locked dependencies. Historical synthetic browser/prevalidation work is not standing permission to install or run tools in a new workspace. Batch checks, reuse exact applicable evidence and retain mandatory gates. Ask before local execution, new dependencies, extra resources, purchases, production access or changed execution scope. No automatic catalog or compatibility activation, release, merge or protection changes without separate approval. These restrictions survive removal of temporary records.
 
 Authorization records must distinguish standing restrictions from task-specific approvals, completed/expired scope and new decisions. Record date, scope, exclusions and durable evidence when available; an implementation commit proves implementation, not independent owner approval. Do not publish private conversations. A generic resume grants no new authority.

@@ -82,7 +82,7 @@ def compact_diagnostic(output: str, root: Path) -> str:
     output = re.sub(r"[^\t\n\r -~\u00a0-\U0010ffff]", "", output)
     for path, replacement in ((root, "."), (Path.home(), "~")):
         for spelling in {str(path), path.as_posix()}:
-            output = re.sub(re.escape(spelling), lambda _: replacement, output, flags=re.I)
+            output = re.sub(re.escape(spelling), replacement, output, flags=re.I)
     lines = []
     for line in output.splitlines():
         if re.search(
@@ -129,11 +129,29 @@ class Report:
         if code is not None:
             self.steps[step] = code
 
+    def _infrastructure_case(self, suite: str, test: ET.Element) -> bool:
+        name = test.get("name")
+        if suite in {"frontend", "e2e"}:
+            return name in {"browser_setup", "isolated_lab"}
+        error = test.find("error")
+        return error is not None and error.get("message", "").casefold().startswith(
+            ("collection failure", "internal error")
+        )
+
+    def infrastructure_diagnostic(self, suite: str, test: ET.Element) -> str:
+        if suite == "e2e":
+            return "Lab infrastructure or readiness check failed. Review the lab locally."
+        evidence = test.find("failure")
+        if evidence is None:
+            evidence = test.find("error")
+        message = evidence.get("message", "") if evidence is not None else ""
+        return compact_diagnostic(message, self.root)[:400] or "No compact diagnostic available."
+
     def has_test_failure(self, step: str) -> bool:
         file = self.path / SUITES[step] / "junit.xml"
         try:
             return any(
-                test.get("name") not in {"browser_setup", "isolated_lab"}
+                not self._infrastructure_case(SUITES[step], test)
                 and test.find("failure") is not None
                 for test in ET.parse(file).iter("testcase")
             )
@@ -190,6 +208,10 @@ class Report:
                 failures.append(f"- Malformed JUnit evidence: {file.parent.name}")
                 continue
             for test in tests:
+                if self._infrastructure_case(file.parent.name, test):
+                    message = self.infrastructure_diagnostic(file.parent.name, test)
+                    failures.append(f"- Infrastructure ({file.parent.name}): {message}")
+                    continue
                 outcome = "passed"
                 for tag, result in OUTCOMES:
                     if test.find(tag) is not None:
@@ -253,8 +275,8 @@ class Report:
         ]
         for name, state in states.items():
             code = f" (exit {self.steps[name]})" if name in self.steps else ""
-            detail = self.reasons.get(name, "").splitlines()
-            hint = f" — {detail[-1][:160]}" if detail else ""
+            detail_lines = self.reasons.get(name, "").splitlines()
+            hint = f" — {detail_lines[-1][:160]}" if detail_lines else ""
             if state == "blocked" and name.startswith("core"):
                 hint += " See [platform guidance](../../docs/VALIDATION_TOOLING.md)."
             lines.append(f"- {name}: {state}{code}{hint}")

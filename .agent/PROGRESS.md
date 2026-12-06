@@ -195,3 +195,13 @@ Ubuntu/WSL2 prerequisites were prepared without project setup or validation.
   SHA at the post-push check. Ubuntu/WSL2 project validation remains pending.
 - Continuity review: current publication state comes from the live Git
   comparison in HANDOVER. The SHA and evidence in this log are historical.
+
+Owner WSL2 evidence at f1f68e4: initial self-test stopped at missing
+libnspr4.so; explicit Playwright system dependency installation recovered
+without reinstalling project tooling. Self-test then passed; full ran 64
+passing cases, covering all steps except Ruff/Mypy. Tooling consolidation
+is limited to static implementation and one unpublished local commit.
+- Implemented static Ruff/Mypy fixes, repeatable setup checks, browser
+  readiness and bounded technical case diagnostics. Stored the measured
+  coverage baseline in TESTING. Candidate remains unvalidated; no tests,
+  builds, installations, package checks or CI were executed.

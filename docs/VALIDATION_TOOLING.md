@@ -4,8 +4,8 @@
 
 | Platform | Recommended scope | Evidence |
 | --- | --- | --- |
-| Native Linux | All checks, including Core fixtures and combined coverage | Reference platform; local full validation of this candidate is pending |
-| Ubuntu on WSL2 | Same Linux workflow in an independent Linux checkout | Basic prerequisites confirmed on Ubuntu 26.04.1 LTS x86_64; project setup and full run pending |
+| Native Linux | All checks, including Core fixtures and combined coverage | Reference platform; consolidated candidate validation is pending |
+| Ubuntu on WSL2 | Same Linux workflow in an independent Linux checkout | Owner ran setup and validation at f1f68e4. Browser recovery and self-test passed; full failed static checks |
 | Native Windows | Independent Python, frontend, packaging and browser checks | Owner verified 44 independent cases, Vite build, four browser fixtures and the self-test on the prior SHA; packaging did not run |
 | macOS | Independent Python and frontend commands; Core is exploratory | Prior CI covered independent Python; complete native Core validation is unverified |
 
@@ -198,14 +198,56 @@ python3.14 scripts/dev.py self-test &&
 python3.14 scripts/dev.py full
 ```
 
-`setup-all` checks platform compatibility before installation. It prepares
-`.venv`, `.venv-ha` (exact Core and fixture dependencies), locked npm
-packages and Playwright's pinned Chromium, stopping on failure. It installs
-no OS packages. On Linux, if Playwright reports missing system libraries,
-consult [Playwright's browser docs](https://playwright.dev/docs/browsers).
-The explicit `npx --no-install playwright install-deps chromium` from
-`frontend/` may need administrator privileges; use it only if required.
-The Chromium npm and browser installations are development-only.
+### Reuse and check Chromium
+
+`setup-all` checks platform compatibility before preparing `.venv`,
+`.venv-ha`, locked npm packages and the pinned Chromium browser. Repeated
+setup verifies compatible Python interpreters, exact direct pins and
+`pip check` before reusing an environment. It completes missing packages
+and repairs missing pip where possible. If an interpreter is incompatible,
+move that environment aside explicitly. Setups do not delete it. Changed
+requirements invalidate the preparation fingerprint. An existing Core
+environment without a fingerprint reconciles the pinned constraint once;
+pip may fetch the constraints file even when the packages already satisfy
+it. This is not a byte audit of the installed Python tree.
+
+The npm check requires compatible native Node, lock metadata, matching
+installed package versions and an offline `npm ls --all`. Missing or
+inconsistent evidence triggers the official clean `npm ci`. These checks
+are not an exhaustive audit of every installed file. A successful pinned
+Chromium launch reuses its installation; only an absent executable leads
+to `playwright install chromium` during explicit setup. Neither doctor
+nor validation installs dependencies.
+
+On Ubuntu/WSL2, Playwright's pinned Linux dry-run simulates the APT install
+and exits nonzero when packages are missing. Windows dry-run prints an
+installation command, so the script does not use it as a readiness signal.
+On macOS and Linux without APT, the minimal launch provides the readiness
+check. Every supported path actually starts and closes Chromium without
+opening a page. An available command, browser cache or dry-run alone does
+not establish that the browser can start.
+
+The owner recovered `libnspr4.so`/exit 127 on Ubuntu 26.04.1 as follows,
+from the existing checkout. The middle command is an explicit administrative
+action only if the first identifies missing packages:
+
+```bash
+cd frontend
+npx --no-install playwright install-deps --dry-run chromium
+npx --no-install playwright install-deps chromium
+npx --no-install playwright install-deps --dry-run chromium
+cd ..
+python3.14 scripts/dev.py frontend-doctor
+```
+
+The owner observed 40 missing packages and then “All system dependencies
+are installed.” No Python reinstall or Chromium download was needed.
+If only the executable is missing, use `npx --no-install playwright install
+chromium` from frontend (use `npx.cmd` on native Windows) or repeat
+`setup-all`. For other launch failures, consult
+[Playwright's host requirements](https://playwright.dev/docs/browsers).
+The scripts never install OS packages or request elevation. `frontend-doctor`
+is separate from Python `doctor` and `core-doctor`.
 
 On native Windows use partial setup and validation from PowerShell:
 
@@ -266,6 +308,13 @@ case errors, and the verified expected failure of self-test. A suite that
 never started contributes no cases. Platform, tool versions where checked,
 run ID, elapsed time, SHA, dirty flag and input fingerprint identify evidence.
 Tool failure excerpts are bounded and filtered; review before sharing.
+Filtering is heuristic. Technical browser startup, lab readiness and pytest
+collection records can remain in JUnit and are excluded from functional
+case counts. A failure during an individual test's fixture setup is a case
+error. The JUnit serialization check is reported as a tooling step.
+The expected negative assertion still requires all four planned fixtures.
+Browser launch diagnostics retain missing library names and exit codes
+when available. Full launch arguments and private lab diagnostics are omitted.
 `quality-summary.md` records check status.
 Suite subdirectories contain native JUnit. The frontend subdirectory
 also contains the verified package and size metadata when applicable.

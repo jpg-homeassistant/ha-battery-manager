@@ -274,3 +274,155 @@ def test_failed_build_prevents_stale_package_but_runs_independent_steps(
     data = json.loads(data_file.read_text(encoding="utf-8"))
     assert data["step_states"]["package"] == "not_run"
     assert "build" in data["step_details"]["package"]
+
+
+def test_python_setup_reuses_pins_and_repairs_incomplete_environments(
+    tmp_path: Path, monkeypatch: MonkeyPatch
+) -> None:
+    monkeypatch.setattr(dev, "MIN_PYTHON", sys.version_info[:2] + (0,))
+    python = tmp_path / "venv" / "bin" / "python"
+    python.parent.mkdir(parents=True)
+    python.touch()
+    monkeypatch.setattr(dev, "interpreter", lambda core: str(python))
+    monkeypatch.setattr(dev, "python_dependencies", lambda core: ("development", ["ruff==1"], "a"))
+    ready = True
+    commands: list[tuple[str, ...]] = []
+
+    def run(*args: str, live: bool = False) -> str:
+        nonlocal ready
+        commands.append(args)
+        if args[1:4] == ("-m", "pip", "install"):
+            ready = True
+        return ""
+
+    monkeypatch.setattr(dev, "run", run)
+    monkeypatch.setattr(dev, "python_packages_ready", lambda python, pins: ready)
+    dev.setup_python(False)
+    dev.setup_python(False)
+    assert all("install" not in args for args in commands)
+    ready = False
+    dev.setup_python(False)
+    assert sum("install" in args for args in commands) == 1
+    monkeypatch.setattr(dev, "python_dependencies", lambda core: ("development", ["ruff==2"], "b"))
+    dev.setup_python(False)
+    assert sum("install" in args for args in commands) == 2
+
+
+def test_browser_preflight_never_installs_native_dependencies(monkeypatch: MonkeyPatch) -> None:
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(dev.shutil, "which", lambda name: name)
+    calls: list[tuple[str, ...]] = []
+
+    def npm(*args: str, live: bool = False) -> str:
+        calls.append(args)
+        raise subprocess.CalledProcessError(1, args, output="Missing system dependencies: libnspr4")
+
+    monkeypatch.setattr(dev, "frontend_tool", npm)
+    with pytest.raises(dev.Blocked, match="libnspr4"):
+        dev.browser_ready(install_missing=True)
+    assert calls == [("npx", "--no-install", "playwright", "install-deps", "--dry-run", "chromium")]
+
+
+def test_browser_preflight_only_downloads_a_missing_browser(monkeypatch: MonkeyPatch) -> None:
+    monkeypatch.setattr(dev, "browser_system_ready", lambda: None)
+    installs: list[tuple[str, ...]] = []
+    detail = "Chromium could not start (browser exit 127)."
+
+    def run(*args: str) -> str:
+        if detail and not installs:
+            raise subprocess.CalledProcessError(1, args, output=detail)
+        return ""
+
+    def npm(*args: str, live: bool = False) -> str:
+        installs.append(args)
+        return ""
+
+    monkeypatch.setattr(dev, "run", run)
+    monkeypatch.setattr(dev, "frontend_tool", npm)
+    with pytest.raises(dev.Blocked, match="exit 127"):
+        dev.browser_ready(install_missing=True)
+    assert installs == []
+    detail = "Chromium executable is missing."
+    with pytest.raises(dev.Blocked, match="is missing"):
+        dev.browser_ready()
+    dev.browser_ready(install_missing=True)
+    dev.browser_ready(install_missing=True)
+    assert installs == [("npx", "--no-install", "playwright", "install", "chromium")]
+
+
+def test_browser_setup_and_collection_errors_are_not_functional_cases(
+    tmp_path: Path, monkeypatch: MonkeyPatch
+) -> None:
+    identity = {"sha": "a" * 40, "dirty": False, "fingerprint": "b" * 64}
+    monkeypatch.setattr("scripts.validation_report.candidate", lambda _: identity)
+    report = Report(tmp_path, "full", ("synthetic", "core"))
+    for suite, xml in (
+        (
+            "frontend",
+            '<testcase name="browser_setup"><failure message="Chromium: libnspr4.so (exit 127)'
+            '&#10;TOKEN=hidden"/></testcase>',
+        ),
+        (
+            "core",
+            '<testcase name="collection"><error message="collection failure"/></testcase>'
+            '<testcase name="test_fixture"><error message="failed on setup"/></testcase>',
+        ),
+    ):
+        directory = report.path / suite
+        directory.mkdir()
+        (directory / "junit.xml").write_text(f"<testsuite>{xml}</testsuite>", encoding="utf-8")
+    report.write("failed")
+    results = json.loads((report.path / "results.json").read_text(encoding="utf-8"))
+    assert results["test_totals"]["failed"] == 0
+    assert results["test_totals"]["errors"] == 1
+    errors = (report.path / "errors.md").read_text(encoding="utf-8")
+    assert "libnspr4.so (exit 127)" in errors
+    assert "collection failure" in errors
+    assert "hidden" not in errors
+
+
+def test_npm_readiness_requires_package_graph_and_matching_lock(
+    tmp_path: Path, monkeypatch: MonkeyPatch
+) -> None:
+    monkeypatch.setattr(dev, "FRONTEND", tmp_path)
+    monkeypatch.setattr(dev, "run", lambda *args: "linux x64")
+    monkeypatch.setattr(dev, "frontend_tool", lambda *args: "")
+    project = {"devDependencies": {"example": "1.0.0"}}
+    installed = tmp_path / "node_modules"
+    module = installed / "example"
+    module.mkdir(parents=True)
+    metadata = {"version": "1.0.0", "integrity": "sha512-test"}
+    (tmp_path / "package.json").write_text(json.dumps(project), encoding="utf-8")
+    (tmp_path / "package-lock.json").write_text(
+        json.dumps({"packages": {"": project, "node_modules/example": metadata}}),
+        encoding="utf-8",
+    )
+    (installed / ".package-lock.json").write_text(
+        json.dumps({"packages": {"node_modules/example": metadata}}), encoding="utf-8"
+    )
+    assert not dev.npm_ready()
+    manifest = module / "package.json"
+    manifest.write_text(json.dumps({"version": "1.0.0"}), encoding="utf-8")
+    assert dev.npm_ready()
+    manifest.write_text(json.dumps({"version": "2.0.0"}), encoding="utf-8")
+    assert not dev.npm_ready()
+
+
+def test_python_doctor_does_not_consult_frontend(
+    tmp_path: Path, monkeypatch: MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        "scripts.validation_report.candidate",
+        lambda _: {"sha": "a" * 40, "dirty": False, "fingerprint": "b" * 64},
+    )
+    calls: list[tuple[str, ...]] = []
+
+    def run(*args: str) -> str:
+        calls.append(args[1:])
+        return "Python 3.14.4" if args[-1] == "--version" else ""
+
+    monkeypatch.setattr(dev, "run", run)
+    report = Report(tmp_path, "doctor", ("doctor",))
+    dev.execute(report, "doctor")
+    assert calls == [("--version",), ("-m", "pip", "check")]
+    assert report.versions["doctor Python"] == "3.14.4"

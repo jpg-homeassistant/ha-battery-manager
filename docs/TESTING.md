@@ -67,3 +67,30 @@ duplicate names across pages, partial saves and explicit restores.
 With explicit execution authorization, serve the repository root over loopback using an existing static server (for example `python -m http.server 8765 --bind 127.0.0.1` from the root). Open each URL in Chromium: `/frontend/tests/grouping.html`, `/frontend/tests/lab-corrections.html`, `/frontend/tests/localization.html`, `/frontend/tests/preference-switches.html`. Use the shipped bundle at the exact checked-out SHA; inspect fixture output and console for failures, and stop the server afterwards. These fixtures simulate HA messages, not actual HA. Record SHA, browser version, OS, server command, fixture URL, displayed result, console errors and any skipped cases. Do not infer missing historical browser versions or results. CI currently checks types/build/package, not these HTML fixtures. No new dependency or workflow is required for this procedure.
 
 The [validation tooling](VALIDATION_TOOLING.md) owns the report contract. Synthetic fixtures map UX-001 to preference-switches.html, UX-011/FUNC-001/FUNC-002/FUNC-003 to lab-corrections.html and language infrastructure to localization.html. Native I18N-001 behavior and broader real-lab evidence remain separate.
+
+## First Ubuntu/WSL2 coverage baseline
+
+Owner run `e91c4dc1d3a94ea9af71b65c82bf9b0e` on
+`f1f68e40c66a237ec7d1c1bc5be80bae405ab87a` (Ubuntu 26.04.1 LTS x86_64 on
+WSL2, Python 3.14.4 and Core 2026.12.0). Both Python suites and combined
+coverage passed; the full run failed Ruff and independent Mypy. This is
+a measured baseline, with no new gate.
+
+| Scope | Lines | Branches |
+| --- | ---: | ---: |
+| Integration | 866/945 | 264/332 |
+| Development tooling | 541/817 | 188/334 |
+| ConfigFlow | 11/11 | 2/2 |
+| Integration module | Lines | Branches |
+| `__init__.py` | 37/42 | 0/2 |
+| `actions.py` | 40/49 | 12/18 |
+| `battery_catalog.py` | 96/102 | 34/40 |
+| `config_flow.py` | 11/11 | 2/2 |
+| `const.py` | 4/4 | 0/0 |
+| `discovery.py` | 94/95 | 37/38 |
+| `manager.py` | 276/307 | 86/118 |
+| `panel.py` | 20/20 | 0/0 |
+| `websocket.py` | 288/315 | 93/114 |
+
+Review uncovered behavior in authorization, persistence, actions and
+WebSocket separately. TypeScript source coverage is still pending.

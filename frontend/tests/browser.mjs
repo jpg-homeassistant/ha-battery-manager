@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
+import { launchDiagnostic } from "./browser-readiness.mjs";
 import { junit } from "./junit.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -97,6 +98,8 @@ async function synthetic(browser) {
   }
 }
 
+let labScenarioStarted = false;
+
 async function lab(browser) {
   const local = resolve(root, "environments/testing/.auth");
   const config = JSON.parse(await readFile(resolve(local, "lab.json"), "utf8"));
@@ -144,6 +147,8 @@ async function lab(browser) {
     await settings.click();
     const dialog = panel.locator("#details[open]");
     const save = dialog.locator("button.primary");
+    await save.waitFor();
+    labScenarioStarted = true;
     assert(await save.isDisabled(), "Save enabled on an untouched draft");
     const orphanMode = dialog.locator("#battery-parts select");
     assert.equal(await orphanMode.inputValue(), "automatic");
@@ -176,8 +181,11 @@ try {
   }
 } catch (error) {
   records.push({
-    name: mode === "e2e" ? "isolated_lab" : "browser_setup", seconds: 0,
-    failure: mode === "e2e" ? "Lab identity, authentication or read-only assertion failed." : error.message,
+    name: mode === "e2e" ? (labScenarioStarted ? labCase : "isolated_lab") : "browser_setup",
+    seconds: 0,
+    failure: mode === "e2e"
+      ? "Lab identity, authentication or read-only assertion failed."
+      : browser ? "Synthetic browser infrastructure failed." : launchDiagnostic(error),
   });
 } finally {
   await browser?.close();
