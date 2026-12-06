@@ -237,7 +237,7 @@ def report(repo: str, run_id: str, rows: list[dict[str, Any]]) -> bool:
         if row["status"] != "planned":
             continue
         job = by_name.get(f"Core {row['key']}", {})
-        step = next((s for s in job.get("steps", []) if s["name"] == SUITE), {})
+        step: dict[str, Any] = next((s for s in job.get("steps", []) if s["name"] == SUITE), {})
         result = step.get("conclusion")
         row["status"] = (
             "passed"
