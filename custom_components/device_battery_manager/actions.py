@@ -1,7 +1,6 @@
 """Home Assistant response actions for the permission-filtered inventory."""
 
 from functools import partial
-from typing import Any
 
 import probatio
 from homeassistant.auth.permissions.const import POLICY_READ
@@ -13,6 +12,7 @@ from homeassistant.core import (
     callback,
 )
 from homeassistant.exceptions import HomeAssistantError, Unauthorized
+from homeassistant.util.json import JsonObjectType
 
 from .const import DOMAIN
 from .websocket import ACTIVE_MANAGER, authorized_inventory
@@ -52,8 +52,8 @@ async def _get_batteries(hass: HomeAssistant, call: ServiceCall) -> ServiceRespo
     )
     status = call.data["status"]
     area = call.data.get("area")
-    batteries: list[dict[str, Any]] = []
-    pending: list[dict[str, Any]] = []
+    batteries: list[JsonObjectType] = []
+    pending: list[JsonObjectType] = []
 
     def includes(value: str) -> bool:
         return status == "all" or (
@@ -120,6 +120,6 @@ async def _get_batteries(hass: HomeAssistant, call: ServiceCall) -> ServiceRespo
         "count": len(batteries),
         "pending_count": len(pending),
         "attention_required": any(row["status"] in _ATTENTION for row in batteries + pending),
-        "batteries": batteries,
-        "pending": pending,
+        "batteries": [*batteries],
+        "pending": [*pending],
     }

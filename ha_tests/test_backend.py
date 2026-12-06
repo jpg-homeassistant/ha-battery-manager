@@ -790,7 +790,7 @@ async def test_catalog_override_exact_values_survive_reload(
 
     # Simulate the v1 partial payload accepted before the joint mode.
     assert await hass.config_entries.async_unload(entry.entry_id)
-    legacy = {"battery_type": None, "battery_quantity": 2}
+    legacy: dict[str, str | int | None] = {"battery_type": None, "battery_quantity": 2}
     store: Store[dict[str, dict[str, dict[str, str | int | None]]]] = Store(
         hass, 1, f"{DOMAIN}.battery_parts", atomic_writes=True
     )
