@@ -1,7 +1,7 @@
 name: Foundation CI
 on:
   push:
-    branches: [main, develop, 'feature/**', 'fix/**', 'refactor/**', 'docs/**', 'test/**', 'perf/**', 'chore/**']
+    branches: [main, develop, 'feature/**', 'fix/**', 'refactor/**', 'docs/**', 'test/**', 'perf/**', 'chore/**', 'hotfix/**', 'sync/**']
   pull_request:
     branches: [main, develop]
     types: [opened, synchronize, reopened, edited, ready_for_review, converted_to_draft]
@@ -81,6 +81,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Validate branch and resulting tree
         env:
           EVENT: ${{ github.event_name }}
@@ -99,12 +100,9 @@ jobs:
             parents=$(git cat-file commit HEAD | awk '/^$/ { body = 1 } !body && /^parent / { print $2 }')
             [[ "$parents" == "$(printf '%s\n%s' "$BASE_SHA" "$HEAD_SHA")" ]]
           fi
-          if [[ "$EVENT" == pull_request && "$BASE" == main ]]; then
-            [[ "$HEAD" == develop && "$HEAD_REPO" == "$REPO" ]]
-          fi
-          if [[ "$EVENT" == pull_request && "$BASE" == develop ]]; then
-            [[ "$HEAD_REPO" == "$REPO" ]]
-            [[ "$HEAD" =~ ^(feature|fix|refactor|docs|test|perf|chore)/.+$ ]]
+          if [[ "$EVENT" == pull_request ]]; then
+            python3 scripts/branch_route.py "$BASE" "$HEAD" "$HEAD_REPO" "$REPO" \
+              "$BASE_SHA" "$HEAD_SHA" refs/remotes/origin/develop
           fi
           if [[ "$EVENT" == pull_request && "$DRAFT" != true ]] || [[ "$EVENT" == push && ( "$REF" == main || "$REF" == develop ) ]]; then
             [[ -z "$(git ls-files -- .agent)" ]]

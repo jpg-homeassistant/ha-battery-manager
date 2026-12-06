@@ -14,3 +14,5 @@ Reuse recorded evidence and batch checks for substantive changes. Codex cloud va
 8. With separate authorization for each increment, follow the order and scope in [the roadmap](../docs/ROADMAP.md) and [specification](../docs/SPECIFICATION.md). Keep metadata facets, device-specific icon mapping and integration tile branding deferred. Publication requires separate explicit approval.
 
 The approved visual direction now includes a persistent card grouping selector with area, supervisory status, percentage band and no grouping. The owner gave final approval for this narrowly scoped functional increment. In production, group the complete authorized filtered result before pagination or use an equivalent server-backed strategy. Do not infer group membership or counts from a single page.
+
+The compatibility increment prepares a read-only, SHA-resolved Core matrix, stable-window and beta discovery, native job evidence, reporting and hotfix/sync routing. See [Compatibility](../docs/COMPATIBILITY.md). Activation and Ruleset changes require separate authorization. The independently committed dialog refinement still awaits lab review.

@@ -22,3 +22,5 @@ Docker is recommended, not a runtime dependency of Device Battery Manager. On Li
 Ask permission before checking or installing software. Check `docker version` (client and server), `docker compose version`, and `docker context show`; confirm the context is an isolated local test engine, not production. Do not silently change contexts or grant privileged access. If Docker is missing, offer installation guidance and ask whether the developer wants to proceed. Explain platform prerequisites and licensing where applicable.
 
 Use the [isolated validation procedure](VALIDATION.md) for the pinned Compose service, temporary test accounts, synthetic fixtures, evidence and cleanup. HA OS installation remains a separate validation.
+
+See [Home Assistant compatibility and maintenance](COMPATIBILITY.md) for the rolling support window, Core checks and controlled production hotfix process.

@@ -1,0 +1,125 @@
+name: Home Assistant Compatibility
+on:
+  schedule:
+    - cron: '37 7 * * *'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Integration code to check
+        type: choice
+        options: [both, main, develop, ref]
+        default: both
+      target_ref:
+        description: Branch, tag or SHA when target is ref
+        type: string
+      core_selection:
+        description: Home Assistant Core selection
+        type: choice
+        options: [window, stable, beta, minimum, exact]
+        default: window
+      core_version:
+        description: Published Core version when selection is exact
+        type: string
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, edited]
+
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ha-compatibility-${{ github.event_name == 'schedule' && 'schedule' || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    outputs:
+      rows: ${{ steps.plan.outputs.rows }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - if: github.event_name == 'workflow_dispatch' && github.ref_name != github.event.repository.default_branch
+        run: |
+          echo "::error::Select the default workflow branch and use target_ref to choose the code."
+          exit 1
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ github.event_name == 'pull_request' && 'ref' || inputs.target || 'both' }}
+          TARGET_REF: ${{ github.event_name == 'pull_request' && github.sha || inputs.target_ref }}
+          CORE_SELECTION: ${{ github.event_name == 'schedule' && 'daily' || inputs.core_selection || 'window' }}
+          CORE_VERSION: ${{ inputs.core_version }}
+        run: python3 scripts/compatibility.py plan
+
+  core:
+    name: Core ${{ matrix.key }}
+    needs: plan
+    if: ${{ needs.plan.result == 'success' && fromJSON(needs.plan.outputs.matrix).include[0] != null }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install exact environment
+        env:
+          CORE: ${{ matrix.version }}
+          CORE_SHA: ${{ matrix.core_sha }}
+          FIXTURE: ${{ matrix.fixture }}
+        run: |
+          python -m pip install --retries 2 --timeout 20 "homeassistant==$CORE"             "pytest-homeassistant==$FIXTURE"             -c "https://raw.githubusercontent.com/home-assistant/core/$CORE_SHA/homeassistant/package_constraints.txt"
+          python -m pip check
+          python -c 'from importlib.metadata import version; import os; assert version("homeassistant") == os.environ["CORE"]; assert version("pytest-homeassistant") == os.environ["FIXTURE"]'
+          python --version
+          python -m pip list --format=json
+      - name: Core integration suite
+        run: >-
+          python -m pytest -p no:respx -o asyncio_mode=auto
+          -o asyncio_default_fixture_loop_scope=function -o filterwarnings=default
+          -W error::DeprecationWarning:custom_components.device_battery_manager
+          ha_tests
+
+  report:
+    name: compatibility-gate
+    if: always()
+    needs: [plan, core]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - name: Report compatibility results
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROWS: ${{ needs.plan.outputs.rows }}
+          PLAN_RESULT: ${{ needs.plan.result }}
+        run: |
+          if [ "$PLAN_RESULT" != success ]; then
+            echo "Compatibility planning failed. See the planning job for details." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          python3 scripts/compatibility.py report
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: compatibility-report
+          path: compatibility-report.json
+          if-no-files-found: ignore
+          retention-days: 30

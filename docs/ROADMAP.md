@@ -9,3 +9,5 @@ The first-panel consolidation at `22e2acb92a9946ab6797f97d025c6b6d328d9d2e` pass
 5. Complete integrated validation and prepare the first stable version, targeting 0.1.0.
 
 Each increment requires separate authorization. See the [product specification](SPECIFICATION.md) for stable requirements and deferred functionality. Required real-installation evidence, mandatory CI and explicit approvals still apply to promotion and publication.
+
+See [Home Assistant compatibility and maintenance](COMPATIBILITY.md) for the rolling support window, Core checks and controlled production hotfix process.

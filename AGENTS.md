@@ -14,6 +14,14 @@ Prioritize monitoring, maintenance, replacement and replenishment. Keep controls
 
 Design each workflow around the user's battery task. Offer useful defaults, settings on demand, predictable navigation, accessible controls and clear feedback. Present relevant information first and explain advanced settings in terms of the problem they solve. Keep registry, storage and supervision details behind the interface while preserving correctness, permission checks and performance.
 
+### Native Home Assistant UX
+
+Follow the tagged Home Assistant conventions for navigation, dialogs and form controls where they fit the integration. Prefer supported theme variables, native elements and public contracts.
+
+### Continuous Home Assistant Compatibility
+
+Device Battery Manager must maintain a verifiable compatibility strategy with supported Home Assistant versions, anticipate breaking changes, and allow production compatibility fixes independently of ongoing feature development. See [Compatibility](docs/COMPATIBILITY.md) for the rolling stable window, evidence requirements and authorized hotfix workflow.
+
 ### Critical evaluation of external references
 
 Treat examples from other integrations, Core implementation patterns, and suggestions from owners, advisers, and agents as candidates. Start with the problem and official Home Assistant documentation for supported public APIs, especially contracts intended for custom integrations. Check the exact stable source tag for behavior and investigate discrepancies. Core examples can use internal APIs. Naming and popularity do not establish support. Compare candidates with native alternatives and select the simplest suitable approach for security, performance, accessibility, localization, compatibility, and resource lifecycle. Document consequential decisions and verify relevant behavior with tests. Explain conflicting proposals and seek a decision if the choice would change approved requirements. Scale the research to the risk. Reuse third-party code only when justified, with license, provenance, exact revision and attribution verified.

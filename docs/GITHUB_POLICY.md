@@ -67,3 +67,5 @@ The script verifies the baseline, re-reads main before its only possible PUT, co
 Authorized rollback uses `python scripts/github_policy.py --apply main-strict`. The subsequent default verification will again report the expected proposed difference (strict true versus desired false). Use the read-only verification and both effective-rule outputs for evidence and redact private identifiers if applicable. These commands do not merge any PR.
 
 Source: [GitHub REST Rulesets API](https://docs.github.com/en/rest/repos/rules).
+
+The branch now prepares same-repository hotfix and development synchronization routes. Effective rules and activation remain unchanged. See [Home Assistant compatibility and maintenance](COMPATIBILITY.md) for the rolling support window, Core checks and controlled production hotfix process.
