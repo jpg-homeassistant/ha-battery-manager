@@ -18,6 +18,7 @@ from homeassistant.helpers.storage import Store
 from .const import DOMAIN, SIGNAL_INVENTORY_CHANGED
 from .discovery import Inventory, Reading, Source, SourceKind, group_readings, read_source
 
+
 class InformationField(TypedDict):
     """A read-only registry link and its optional user label."""
 
@@ -111,23 +112,28 @@ class BatteryManager:
         result = []
         for entry, label in entries:
             if (
-                entry is None or entry.device_id != device_id or entry.disabled
+                entry is None
+                or entry.device_id != device_id
+                or entry.disabled
                 or entry.domain not in {"sensor", "binary_sensor"}
-                or _source_kind(entry) is not None or not can_read(entry.entity_id)
+                or _source_kind(entry) is not None
+                or not can_read(entry.entity_id)
             ):
                 continue
             state = self.hass.states.get(entry.entity_id)
             unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) if state else None
-            result.append({
-                "id": entry.id,
-                "entity_id": entry.entity_id,
-                "label": label,
-                "name": (
-                    entry.name or entry.original_name or state and state.name or entry.entity_id
-                ),
-                "value": state.state if state else "unavailable",
-                "unit": unit if isinstance(unit, str) else "",
-            })
+            result.append(
+                {
+                    "id": entry.id,
+                    "entity_id": entry.entity_id,
+                    "label": label,
+                    "name": (
+                        entry.name or entry.original_name or state and state.name or entry.entity_id
+                    ),
+                    "value": state.state if state else "unavailable",
+                    "unit": unit if isinstance(unit, str) else "",
+                }
+            )
         return result
 
     async def async_save_information(
@@ -152,9 +158,11 @@ class BatteryManager:
             if len(ids) != len(fields) or not ids <= available:
                 return False
             hidden = [
-                row for row in self._information.get(device_id, [])
+                row
+                for row in self._information.get(device_id, [])
                 if (entry := self.entities.async_get(row["id"])) is not None
-                and entry.device_id == device_id and not can_edit(entry.entity_id)
+                and entry.device_id == device_id
+                and not can_edit(entry.entity_id)
             ]
             if len(fields) + len(hidden) > 16:
                 return False
@@ -181,7 +189,8 @@ class BatteryManager:
             row["id"] for fields in self._information.values() for row in fields
         }
         entity_ids = {
-            entry.entity_id for registry_id in self._information_ids
+            entry.entity_id
+            for registry_id in self._information_ids
             if (entry := self.entities.async_get(registry_id)) is not None and not entry.disabled
         }
         if entity_ids:

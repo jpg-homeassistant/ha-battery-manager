@@ -237,21 +237,21 @@ def _query_rows(rows: list[dict[str, Any]], query: dict[str, Any]) -> dict[str, 
     groups: dict[str, int] = {}
     if grouping != "none":
         for item in items:
-            key: str
+            group_key: str
             match grouping:
                 case "room":
-                    key = item["area"]["id"] if item["area"] else ""
+                    group_key = item["area"]["id"] if item["area"] else ""
                 case "status":
-                    key = item["status"]
+                    group_key = item["status"]
                 case _:
                     level = item["level"]
-                    key = (
+                    group_key = (
                         str(next(bound for bound in _LEVEL_BOUNDS if level <= bound))
                         if level is not None
                         else "noLevel"
                     )
-            item["group"] = key
-            groups[key] = groups.get(key, 0) + 1
+            item["group"] = group_key
+            groups[group_key] = groups.get(group_key, 0) + 1
         if grouping == "room":
             area_order = {
                 item["group"]: (
@@ -367,13 +367,16 @@ async def _assign_source(
         return
     connection.send_result(msg["id"])
 
+
 _DEVICE_ID = probatio.All(str, probatio.Length(min=1, max=64))
 
 
-@websocket_api.websocket_command({
-    "type": f"{DOMAIN}/information_options",
-    probatio.Required("device_id"): _DEVICE_ID,
-})
+@websocket_api.websocket_command(
+    {
+        "type": f"{DOMAIN}/information_options",
+        probatio.Required("device_id"): _DEVICE_ID,
+    }
+)
 @websocket_api.require_admin
 @callback
 def _information_options(
@@ -394,20 +397,24 @@ def _information_options(
 
 
 _INFORMATION_FIELDS = probatio.All(
-    [{
-        probatio.Required("id"): _DEVICE_ID,
-        probatio.Required("label"): probatio.All(str, str.strip, probatio.Length(max=60)),
-    }],
+    [
+        {
+            probatio.Required("id"): _DEVICE_ID,
+            probatio.Required("label"): probatio.All(str, str.strip, probatio.Length(max=60)),
+        }
+    ],
     probatio.Length(max=16),
 )
 
 
-@websocket_api.websocket_command({
-    "type": f"{DOMAIN}/save_information",
-    probatio.Required("device_id"): _DEVICE_ID,
-    probatio.Required("fields"): _INFORMATION_FIELDS,
-    probatio.Required("expected"): _INFORMATION_FIELDS,
-})
+@websocket_api.websocket_command(
+    {
+        "type": f"{DOMAIN}/save_information",
+        probatio.Required("device_id"): _DEVICE_ID,
+        probatio.Required("fields"): _INFORMATION_FIELDS,
+        probatio.Required("expected"): _INFORMATION_FIELDS,
+    }
+)
 @websocket_api.require_admin
 @websocket_api.async_response
 async def _save_information(

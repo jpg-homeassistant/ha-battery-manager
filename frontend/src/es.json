@@ -65,7 +65,7 @@
   "moveEarlier": "Mover hacia delante",
   "clearSearch": "Borrar texto de búsqueda",
   "clearFilters": "Limpiar filtros",
-  "noInventory": "No se han detectado baterías.",
+  "noInventory": "No hay lecturas de batería visibles.",
   "configureDevice": "Configuración del dispositivo",
   "noLevel": "Sin porcentaje",
   "searchAreas": "Buscar áreas",
@@ -89,5 +89,6 @@
   "preview": "Vista previa",
   "saved": "Cambios guardados",
   "levelBand": "{low} a {high}",
-  "levelBandAbove": "Más de {low} hasta {high}"
+  "levelBandAbove": "Más de {low} hasta {high}",
+  "emptySearch": "No hay baterías que coincidan con la búsqueda."
 }

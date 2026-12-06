@@ -65,7 +65,7 @@
   "moveEarlier": "Move earlier",
   "clearSearch": "Clear search text",
   "clearFilters": "Clear filters",
-  "noInventory": "No batteries detected.",
+  "noInventory": "No battery readings available to view.",
   "configureDevice": "Device settings",
   "noLevel": "No percentage",
   "searchAreas": "Search areas",
@@ -89,5 +89,6 @@
   "preview": "Preview",
   "saved": "Changes saved",
   "levelBand": "{low} to {high}",
-  "levelBandAbove": "Above {low} to {high}"
+  "levelBandAbove": "Above {low} to {high}",
+  "emptySearch": "No batteries match your search."
 }

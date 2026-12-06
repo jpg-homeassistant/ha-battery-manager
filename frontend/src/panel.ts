@@ -800,7 +800,8 @@ class DeviceBatteryPanel extends LitElement {
       @cancel=${(event: Event) => {
         if (this.saving || this.configuring) {
           event.preventDefault();
-          if (!this.saving) this.exitCardSettings();
+          if (this.editing) this.editing = undefined;
+          else if (!this.saving) this.exitCardSettings();
         }
       }} @close=${() => this.exitCardSettings()}>
       ${this.dialogHeader(this.configuring ? this.t("configureDevice") : item ? this.itemTitle(item) : this.t("details"),
@@ -880,16 +881,6 @@ class DeviceBatteryPanel extends LitElement {
         ${this.fieldList({ level: this.t("level"), status: this.t("status"), room: this.t("room") },
           this.preferences.fields, (fields) => this.setPreferences({ fields }))}
       </fieldset>
-      <label>${this.t("cardsOrder")}<select
-        @change=${(event: Event) => this.setPreferences({
-          cards: (event.target as HTMLSelectElement).value as Column,
-        })}>
-        ${COLUMNS.map((column) => html`<option value=${column} ?selected=${this.preferences.cards === column}>${this.t(column)}</option>`)}
-      </select></label>
-      <label class="checkbox"><input type="checkbox" .checked=${this.preferences.cardDescending}
-        @change=${(event: Event) => this.setPreferences({
-          cardDescending: (event.target as HTMLInputElement).checked,
-        })}>${this.t("reverse")}</label>
       <fieldset><legend>${this.t("columns")}</legend>
         ${(["room", "level"] as const).map((column) => html`<label class="checkbox">
           <input type="checkbox" .checked=${this.preferences.columns.includes(column)}
@@ -1038,7 +1029,13 @@ class DeviceBatteryPanel extends LitElement {
             .value=${this.preferences.grouping} @change=${(event: Event) => this.setPreferences({
               grouping: (event.target as HTMLSelectElement).value as Grouping,
             })}>${GROUPINGS.map((grouping) => html`<option value=${grouping}>
-              ${this.t(grouping === "none" ? "noGrouping" : grouping)}</option>`)}</select>` : nothing}
+              ${this.t(grouping === "none" ? "noGrouping" : grouping)}</option>`)}</select>
+            <select aria-label=${this.t("cardsOrder")} .value=${this.orderBy}
+              @change=${(event: Event) => this.setOrder((event.target as HTMLSelectElement).value as Column)}>
+              ${COLUMNS.map((column) => html`<option value=${column}>${this.t(column)}</option>`)}</select>
+            <button type="button" class="icon" aria-label=${this.t("reverse")} aria-pressed=${this.descending}
+              title=${this.t("reverse")} @click=${() => this.setOrder(this.orderBy)}>${this.descending ? "↓" : "↑"}</button>`
+            : nothing}
           <button type="button" class="icon" aria-haspopup="dialog"
             aria-label=${active ? `${this.t("filters")} (${number.format(active)})` : this.t("filters")}
             title=${this.t("filters")} @click=${() => this.openFilters()}>
@@ -1050,7 +1047,7 @@ class DeviceBatteryPanel extends LitElement {
         <div class="controls summary">
           <p role="status">${this.failed ? this.t("loadError") : !this.snapshot
             ? this.t("loading") : !this.snapshot.available ? this.t("offline")
-            : total ? count : summary?.inventory ? this.t("empty") : this.t("noInventory")}</p>
+            : total ? count : summary?.inventory ? this.t(active ? "empty" : "emptySearch") : this.t("noInventory")}</p>
           ${this.preferences.indicators && summary?.attention ? html`
             <span>${this.t("allReadings")}</span>
             ${(["critical", "low", "no_data"] as const).map((status) => {
