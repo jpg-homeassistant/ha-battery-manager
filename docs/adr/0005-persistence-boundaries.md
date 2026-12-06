@@ -12,7 +12,7 @@ Use versioned HA Stores for shared assignments and information links; rebuild te
 
 ## Consequences
 
-Personal settings are browser-local, not synchronized; preserve stable IDs and migration behavior.
+Personal settings are browser-local, not synchronized; preserve stable IDs and existing data. Both current Stores use format v1 and explicit awaited saves; inter-version migrations are not implemented or demonstrated. Future format changes require migration and recovery evidence.
 
 ## Alternatives considered
 

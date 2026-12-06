@@ -60,3 +60,19 @@ If the isolated test instance already has a test MQTT broker, use [MQTT discover
 Publish `online` to both availability topics, `90` to `dbm/review/level` and `OFF` to `dbm/review/low`. Expect one set at 90% and normal status. Change the binary topic to `ON`. The shape and number should remain at 90% and the status should become low. With the binary signal off, verify 12% low and 4% critical. At 0% and binary on, verify an empty charge icon and critical status. At 80% with the binary availability topic offline, expect normal and partial data. Set the percentage to `unknown`, return the binary availability online and publish `ON` for low with partial data and no percentage. Open the source details to compare individual readings. Clean up the discovery entries by publishing empty retained payloads to their configuration topics. Without an existing broker, use the automated mixed-source evidence and the existing orphan helpers for separate browser checks. Treat the combined browser check as pending.
 
 On cards and table, compare the overall attention indicators to the list result count while applying filters. Use an orphan source at 0% to see pending attention separately. In filters, search for an area, select it, clear the search and use Apply. Verify Reset changes the draft and Cancel, Escape or the top close button discard it. With mobile width and zoom, scroll the filter body with both action rows visible. Repeat on details and presentation, including the administrator's edit form.
+
+## Independent documentation audit — 2026-12-06
+
+Owner supplied an independent cold-context review of [98a9c7d](https://github.com/jpg-homeassistant/ha-battery-manager/commit/98a9c7ddd291b002a70379ba1b495caea29eab45). The reviewer reported static inspection of documentation, code, tests, workflows and effective Rulesets, and successful existing [CI 47664733247](https://github.com/jpg-homeassistant/ha-battery-manager/actions/runs/47664733247) (seven jobs). No new tests or real HA validation were performed. Conclusion: continuity favorable with conditions; a new agent reconstructed scope, architecture, authorization boundaries and next work. This is not a security certification or merge approval.
+
+| Findings | Disposition |
+| --- | --- |
+| H-03/H-04 current versus future architecture and persistence | Clarified current contracts, v1 Stores, explicit saves and future migration requirements; focused independent verification pending |
+| H-05/H-07 desired versus effective policy and manual owner approval | Clarified; no Ruleset changes |
+| H-06 historical authorization evidence | Future decision recording clarified; historical gaps not invented |
+| H-10 indirect traceability | Added representative critical regression references; not exhaustive coverage |
+| H-01/H-09 real acceptance, accessibility and localization | Existing applicable gates remain open |
+| H-02 frontend budget | Existing cap unchanged; review before further functional expansion |
+| H-08 compatibility activation | Remains separately authorized and pending |
+
+Before authorized .agent removal, verify transfer of lasting decisions, limitations and evidence; inspect the final tree, exact PR CI and owner approvals. A focused independent follow-up should verify the corrected findings and final continuity without temporary records. The full private conversation is not a repository dependency.

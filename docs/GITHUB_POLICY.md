@@ -2,6 +2,8 @@
 
 The [policy snapshot](../.github/repository-policy.json) describes the desired repository settings and the three repository Rulesets. Main is deliberately recorded with the proposed loose check. At this checkpoint the deployed main policy is still strict. Develop remains strict and linear with squash merges. Main uses merge commits from same-repository develop; the product branch prepares an additional explicitly authorized hotfix/* route and sync/* propagation. Permanent branches retain foundation routing until authorized adoption. The tag Ruleset protects updates and deletion of v* tags. The required successful job is quality-gate from GitHub Actions (app 15368).
 
+The snapshot is a proposal, not effective configuration or permission to apply it. Inspect live GitHub rules before operations. At the independently audited checkpoint both permanent branches required zero approving reviews; explicit owner authorization is a manual gate, not enforced by that review count. See [Validation](VALIDATION.md) for the dated audit evidence. No policy change is implied.
+
 ## Promote develop to main
 
 After the first merge commit, the new main merge commit is absent from develop even when its tree matches the last promoted develop tree. Requiring develop to contain that commit before every subsequent merge conflicts with the regular promotion procedure. With merge commits, main keeps both its past history and all promoted develop commits. Relaxing the latest-base requirement on main allows the next promotion without a routine backmerge. Exceptional divergence requires explicit reconciliation.

@@ -4,18 +4,18 @@ Stable identifiers below are navigation aids for approved requirements, not new 
 
 | ID | Requirement | Implementation / evidence | State |
 | --- | --- | --- | --- |
-| BAT-001 | Native discovery, stable physical-set identity, ambiguity | discovery.py, manager.py; tests/test_battery_discovery.py, ha_tests/test_backend.py | Implemented; partial validation |
-| BAT-002 | Zero, binary low, missing/availability distinct | discovery.py, panel.ts; discovery tests and reported SVG checks | Implemented; lab pending |
-| SEC-001 | ACL before counts, grouping and paging; admin writes | manager.py, websocket.py; ha_tests/test_backend.py | Implemented; Core evidence, lab pending |
-| LIFE-001 | Event-driven lifecycle, no source writes, cleanup | __init__.py, manager.py, panel.py; ha_tests/test_backend.py | Implemented; real lifecycle gate pending |
+| BAT-001 | Native discovery, stable physical-set identity, ambiguity | discovery.py, manager.py; tests/test_battery_discovery.py (`test_ambiguous_sources_and_explicit_sets`, `test_different_origins_and_orphan_are_unassigned`, `test_complementary_sources_form_one_set`) | Implemented; partial validation |
+| BAT-002 | Zero, binary low, missing/availability distinct | discovery.py, panel.ts; `test_percent_state`, `test_binary_never_invents_percent` in tests/test_battery_discovery.py; reported SVG checks | Implemented; lab pending |
+| SEC-001 | ACL before counts, grouping and paging; admin writes | manager.py, websocket.py; ha_tests/test_backend.py (`test_inventory_query_precedes_pagination_and_excludes_hidden_sources`, `test_websocket_permissions_reload_and_disconnect`, `test_information_links_remain_read_only_and_permission_filtered`) | Implemented; Core evidence, lab pending |
+| LIFE-001 | Event-driven lifecycle, no source writes, cleanup | __init__.py, manager.py, panel.py; ha_tests/test_backend.py (`test_discovery_rename_removal_and_reload`, `test_panel_registration_and_removal`) | Implemented; real lifecycle gate pending |
 | UX-001 | Native-style panel, filters, grouping, ordering, personal preferences | frontend/src/panel.ts; frontend CI, reported synthetic checks | Implemented; final lab pending |
 | UX-002 | Accessible localized controls and RTL | panel.ts, en.json, es.json; tests/test_panel_translations.py | Partial; full locales/manual accessibility pending |
-| DATA-001 | Persistent shared corrections, personal settings separate | manager.py, panel.ts; Core fixture suite | Implemented; partial validation |
+| DATA-001 | Persistent shared corrections, personal settings separate | manager.py, panel.ts; ha_tests/test_backend.py (`test_websocket_permissions_reload_and_disconnect`, `test_information_links_remain_read_only_and_permission_filtered`); no Store format migration evidence | Implemented; partial validation |
 | CAT-001 | Offline licensed catalog, type/quantity corrections | Specification | Planned |
 | MAN-001 | Manual registered/standalone devices and semantic mappings | Specification | Planned |
 | NOT-001 | Native notifications, deduplication, recovery and restart | Specification | Planned |
-| COMP-001 | Exact rolling stable window, beta preventive | scripts/compatibility.py, tests/test_compatibility.py | Prepared; activation pending |
+| COMP-001 | Exact rolling stable window, beta preventive | scripts/compatibility.py, tests/test_compatibility.py (`test_environment_and_history_are_exact`, `test_report_classifies_native_job_results`) | Prepared; activation pending |
 | GOV-001 | Protected promotion, hotfix and sync routing | scripts/branch_route.py, scripts/github_policy.py, policy tests | Prepared; adoption/approval pending |
-| DOC-001 | Documentation integrity and knowledge continuity | AGENTS.md, ADR index, PR checklist | Defined; independent audit pending |
+| DOC-001 | Documentation integrity and knowledge continuity | AGENTS.md, ADR index, PR checklist | Independent audit completed; focused follow-up and final transfer pending |
 
 Canonical requirements: [Specification](SPECIFICATION.md), [Quality](QUALITY.md), [Testing](TESTING.md), [Compatibility](COMPATIBILITY.md). Deferred scope is not a failed implementation requirement. Update affected rows when implementation or evidence changes; avoid duplicating detailed test results.

@@ -28,7 +28,7 @@ Treat examples from other integrations, Core implementation patterns, and sugges
 
 ### Documentation Integrity and Knowledge Continuity
 
-Documentation is a maintained engineering deliverable, not an append-only log. Identify affected documents, requirements, decisions and cross-references; reconcile existing content, remove or mark obsolete statements, and verify against actual code, tests and effective configuration. Distinguish approved, proposed, implemented, verified and pending work. Record consequential decisions in [ADRs](docs/adr/README.md).
+Documentation is a maintained engineering deliverable, not an append-only log. Identify affected documents, requirements, decisions and cross-references; reconcile existing content, remove or mark obsolete statements, and verify against actual code, tests and effective configuration. Distinguish approved, proposed, implemented, verified and pending work. Record consequential decisions in [ADRs](docs/adr/README.md), including decision date, approved scope and a durable authorization reference when available. If no reference exists, state that limitation; never invent approval or publish private conversations.
 
 Before declaring work complete, cold-read affected documentation from the perspective of a new contributor without conversation context. Correct contradictions, omissions, ambiguities, stale references and duplicated authority. Scale review to impact; significant architecture, scope or policy changes require cross-document review. Report unresolved conflicts requiring owner decisions. Self-review is not independent; before initial merge require a separate context-free comprehension review. Transfer lasting knowledge from temporary records into permanent docs/tests.
 

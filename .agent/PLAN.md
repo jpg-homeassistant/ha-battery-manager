@@ -4,7 +4,7 @@ Historical planning and evidence remain in Git and [PROGRESS](PROGRESS.md). Curr
 
 1. Consolidate permanent documentation, ADRs and traceability; reconcile contradictions and cold-read affected documents.
 2. Owner reviews latest panel in existing isolated lab; record exact environment and evidence. Resolve scoped defects only with authorization.
-3. Independent context-free documentation comprehension review; resolve findings.
+3. Independent context-free review completed; verify focused corrections and final transfer.
 4. Review all initial merge gates in [Testing](../docs/TESTING.md), obtain explicit owner approval, remove .agent only when authorized, validate final tree and CI. No merge or release authorization implied.
 5. Follow separately authorized roadmap increments.
 

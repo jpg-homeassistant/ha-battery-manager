@@ -2,7 +2,7 @@
 
 The current checkpoint and evidence are maintained in [Status](STATUS.md). Feature work remains frozen until the owner accepts the panel and authorizes the next increment.
 
-1. Complete panel review and resolve relevant defects; consolidate documentation and perform independent context-free review before initial merge.
+1. Complete panel review and resolve relevant defects; consolidate documentation and resolve independent context-free review findings and verify final continuity before initial merge.
 2. Identify battery type and quantity using the licensed offline catalog and manual corrections.
 3. Add manual devices and explicit additional monitoring source/attribute mappings. Preserve existing personal presentation.
 4. Add configurable native notifications for low, critical, degradation and replacement conditions.
