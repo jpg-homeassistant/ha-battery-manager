@@ -9,6 +9,7 @@ from homeassistant.auth.permissions.const import POLICY_READ
 from homeassistant.components import websocket_api
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.typing import VolDictType
 from homeassistant.util.hass_dict import HassKey
@@ -89,8 +90,8 @@ def _snapshot(
             "device_id": device_id,
             "name": device.name_by_user or device.name if device is not None else None,
             "area": {"id": area.id, "name": area.name} if area is not None else None,
-            "manufacturer": device.manufacturer if device is not None else None,
-            "model": device.model if device is not None else None,
+            "manufacturer": device.manufacturer if isinstance(device, dr.DeviceEntry) else None,
+            "model": device.model if isinstance(device, dr.DeviceEntry) else None,
             "sets": [],
             "unassigned": [],
         }

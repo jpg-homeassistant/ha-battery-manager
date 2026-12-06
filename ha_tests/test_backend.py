@@ -260,6 +260,21 @@ async def test_websocket_permissions_reload_and_disconnect(
         "Backup battery",
     }
 
+    await admin.send_json(
+        {
+            "id": 4,
+            "type": f"{DOMAIN}/assign_source",
+            "source_id": binary.id,
+            "assignment": "",
+        }
+    )
+    assert (await admin.receive_json())["success"]
+    await admin.send_json({"id": 5, "type": f"{DOMAIN}/inventory"})
+    result = (await admin.receive_json())["result"]
+    by_device = {item["device_id"]: item for item in result["items"]}
+    assert by_device[visible_device.id]["unassigned"][0]["id"] == binary.id
+    assert by_device[visible_device.id]["unassigned"][0]["status"] == "normal"
+
     await hass.auth.async_update_user(restricted, group_ids=[])
     event = (await client.receive_json())["event"]
     assert event == {"available": True, "items": [], "next_offset": None, "total": 0}

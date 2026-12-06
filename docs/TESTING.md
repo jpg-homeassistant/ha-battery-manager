@@ -37,3 +37,7 @@ The lock records npm registry integrity and licenses for build and runtime trans
 Manual browser validation remains required for keyboard dialogue focus, mobile navigation, screen readers, contrast and themes, RTL, and the behavior of an active view during language change and reload. The first panel reads the title on setup/reload. The browser test for a future automatic refresh should verify continuity before enabling that change.
 
 Use the [isolated validation checklist](VALIDATION.md) for the Container and browser evidence. Automated pagination regressions use an authenticated Core fixture with a two-item page, mixed permissions and a live transition into the low-battery result.
+
+### Owner-reported local panel baseline
+
+The owner reported successful installation, discovery, Spanish sidebar registration, card and table rendering, name search and sort, low filtering, and opening device details in a Rancher Desktop Home Assistant Container test environment. The exact runtime version, image digest and architecture and visual evidence for the revised panel are not recorded. On the next local review, verify live updates, restart persistence, theme and mobile behavior, keyboard focus and Escape in dialogs, accessibility, and logs. Verify search clearing, draft filter discard, zero percentages, binary and ambiguous readings, and browser-local preference restoration.

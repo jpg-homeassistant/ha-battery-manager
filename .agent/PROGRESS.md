@@ -75,3 +75,5 @@
 
 - The owner reported successful installation and onboarding on local Home Assistant Container under Rancher Desktop, a localized Spanish sidebar title, discovery, cards/table, low filter, name search and sort, and opening device details. The exact runtime version, image digest and architecture were not supplied. Live updates, restart persistence, dark mode, mobile, accessibility and logs remain pending in that environment.
 - Refined the panel and authorized server-side filtering/sorting. CI is the only authorized build environment. The installation was reported by the owner; no local or Codex cloud instance was operated.
+
+- The standalone integration tile icon remains pending. The panel uses a generic battery icon and requires no published branding. The intermediate CI identified the typed child-device metadata restriction and test formatting, which were corrected. The bundle is generated and verified only by the authorized Actions workflow.
