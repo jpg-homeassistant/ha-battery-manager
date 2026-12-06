@@ -92,10 +92,23 @@ async def test_discovery_rename_removal_and_reload(hass: HomeAssistant) -> None:
     assert battery_set.status is BatteryStatus.CRITICAL
     assert {reading.percent for reading in battery_set.readings} == {0.0, None}
 
-    hass.states.async_set(percent.entity_id, "75", {ATTR_UNIT_OF_MEASUREMENT: "%"})
-    hass.states.async_set(binary.entity_id, "on")
-    await hass.async_block_till_done()
-    assert original_manager.inventory.sets[0].status is BatteryStatus.LOW
+    for level, signal, status, availability in (
+        ("90", "off", BatteryStatus.NORMAL, BatteryAvailability.COMPLETE),
+        ("90", "on", BatteryStatus.LOW, BatteryAvailability.COMPLETE),
+        ("12", "off", BatteryStatus.LOW, BatteryAvailability.COMPLETE),
+        ("4", "off", BatteryStatus.CRITICAL, BatteryAvailability.COMPLETE),
+        ("0", "on", BatteryStatus.CRITICAL, BatteryAvailability.COMPLETE),
+        ("80", "unavailable", BatteryStatus.NORMAL, BatteryAvailability.PARTIAL),
+        ("unknown", "on", BatteryStatus.LOW, BatteryAvailability.PARTIAL),
+    ):
+        hass.states.async_set(percent.entity_id, level, {ATTR_UNIT_OF_MEASUREMENT: "%"})
+        hass.states.async_set(binary.entity_id, signal)
+        await hass.async_block_till_done()
+        (battery_set,) = original_manager.inventory.sets
+        assert battery_set.status is status
+        assert battery_set.availability is availability
+        expected_levels = {None} if level == "unknown" else {float(level), None}
+        assert {reading.percent for reading in battery_set.readings} == expected_levels
 
     new_id = "sensor.fixture_renamed"
     entity_registry.async_update_entity(percent.entity_id, new_entity_id=new_id)
@@ -432,6 +445,7 @@ async def test_inventory_query_precedes_pagination_and_excludes_hidden_sources(
     assert page["items"][0]["level"] == 0
     assert page["summary"]["inventory"] == 3
     assert page["summary"]["counts"]["critical"] == 1
+    assert page["summary"]["counts"]["pending_attention"] == 0
 
     await client.send_json({"id": 5, **command, "order_by": "status", "offset": 1, "limit": 1})
     page = (await client.receive_json())["result"]

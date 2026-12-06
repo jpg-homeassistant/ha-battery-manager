@@ -163,7 +163,9 @@ def _query_rows(rows: list[dict[str, Any]], query: dict[str, Any]) -> dict[str, 
     filters = query["filters"]
     facets: dict[str, set[str]] = {key: set() for key in _FACETS}
     rooms: dict[str, str] = {}
-    counts = dict.fromkeys(("low", "critical", "devices", "sets", "pending"), 0)
+    counts = dict.fromkeys(
+        ("low", "critical", "devices", "sets", "pending", "pending_attention"), 0
+    )
     items = []
     for item in rows:
         values = _describe_row(item)
@@ -175,6 +177,9 @@ def _query_rows(rows: list[dict[str, Any]], query: dict[str, Any]) -> dict[str, 
             counts["devices"] += int(item["device_id"] is not None)
             counts["sets"] += len(item["sets"])
             counts["pending"] += len(item["unassigned"])
+            counts["pending_attention"] += sum(
+                source["status"] in {"low", "critical"} for source in item["unassigned"]
+            )
             for group in item["sets"]:
                 if group["status"] in {"low", "critical"}:
                     counts[group["status"]] += 1

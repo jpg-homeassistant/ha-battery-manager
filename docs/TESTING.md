@@ -41,3 +41,5 @@ Use the [isolated validation checklist](VALIDATION.md) for the Container and bro
 ### Owner-reported local panel baseline
 
 The owner reported successful installation, discovery, Spanish sidebar registration, card and table rendering, name search and sort, low filtering, and opening device details in a Rancher Desktop Home Assistant Container test environment. The exact runtime version, image digest and architecture and visual evidence for the revised panel are not recorded. On the next local review, verify live updates, restart persistence, theme and mobile behavior, keyboard focus and Escape in dialogs, accessibility, and logs. Verify search clearing, draft filter discard, zero percentages, binary and ambiguous readings, and browser-local preference restoration.
+
+The Core fixture for a shared device exercises percentage and binary readings as one set, including 90% with a low binary signal, 12%, 4%, 0%, partial data and an unknown percentage. The authenticated inventory fixture covers authorized attention counts across pagination and filters. Visual proportions, dialog scrolling, keyboard focus and the manual mixed-source case remain isolated browser checks.

@@ -47,7 +47,7 @@ type Snapshot = {
   available: boolean; items: Item[]; next_offset: number | null; total: number;
   summary?: {
     inventory: number; options: Record<Facet, string[]>; rooms: Record<string, string>;
-    counts: { low: number; critical: number; devices: number; sets: number; pending: number };
+    counts: { low: number; critical: number; devices: number; sets: number; pending: number; pending_attention: number };
   };
 };
 type Hass = {
@@ -69,25 +69,30 @@ const DEFAULTS: Preferences = {
   view: "cards", columns: COLUMNS, dense: false, grouped: true, indicators: true,
   cards: "device", cardDescending: false, table: "device", tableDescending: false,
 };
-const FACETS: Facet[] = ["states", "availability", "rooms", "kinds", "origins", "assignments"];
+const FACETS: Facet[] = ["states", "rooms", "availability", "kinds", "origins", "assignments"];
+// Material Design Icons v7.4.47. See mdi-license.md in the distributed assets.
 const GLYPHS = {
-  cards: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
-  table: "M3 4h18v16H3z M3 9h18 M3 14h18 M9 9v11",
-  filters: "M4 5h16l-6 7v5l-4 2v-7z",
-  search: "M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M15 15l6 6",
-  close: "M5 5l14 14M19 5L5 19",
-  settings: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M10 3h4l1 3 3 1 3 1v4l-3 1-1 3-1 4h-4l-1-3-3-1-3-1v-4l3-1 1-3z",
-  battery: "M8 5h8v16H8z M10 3h4",
-  low: "M12 3 2 21h20z M12 9v5m0 3v1",
-  critical: "M6 3h12l3 3v12l-3 3H6l-3-3V6z M12 7v7m0 3v1",
-  normal: "M4 12l5 5L20 6",
-  unknown: "M9 8a3 3 0 1 1 4 3c-1 1-1 2-1 3m0 3v1",
-  unavailable: "M4 12h16",
+  "cards": "M3 11H11V3H3M5 5H9V9H5M13 21H21V13H13M15 15H19V19H15M3 21H11V13H3M5 15H9V19H5M13 3V11H21V3M19 9H15V5H19Z",
+  "table": "M5,4H19A2,2 0 0,1 21,6V18A2,2 0 0,1 19,20H5A2,2 0 0,1 3,18V6A2,2 0 0,1 5,4M5,8V12H11V8H5M13,8V12H19V8H13M5,14V18H11V14H5M13,14V18H19V14H13Z",
+  "filters": "M6,13H18V11H6M3,6V8H21V6M10,18H14V16H10V18Z",
+  "search": "M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z",
+  "close": "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z",
+  "settings": "M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z",
+  "device": "M3 6H21V4H3C1.9 4 1 4.9 1 6V18C1 19.1 1.9 20 3 20H7V18H3V6M13 12H9V13.78C8.39 14.33 8 15.11 8 16C8 16.89 8.39 17.67 9 18.22V20H13V18.22C13.61 17.67 14 16.88 14 16S13.61 14.33 13 13.78V12M11 17.5C10.17 17.5 9.5 16.83 9.5 16S10.17 14.5 11 14.5 12.5 15.17 12.5 16 11.83 17.5 11 17.5M22 8H16C15.5 8 15 8.5 15 9V19C15 19.5 15.5 20 16 20H22C22.5 20 23 19.5 23 19V9C23 8.5 22.5 8 22 8M21 18H17V10H21V18Z",
+  "battery": "M16,20H8V6H16M16.67,4H15V2H9V4H7.33A1.33,1.33 0 0,0 6,5.33V20.67C6,21.4 6.6,22 7.33,22H16.67A1.33,1.33 0 0,0 18,20.67V5.33C18,4.6 17.4,4 16.67,4Z",
+  "low": "M13 14H11V9H13M13 18H11V16H13M1 21H23L12 2L1 21Z",
+  "critical": "M13 13H11V7H13M11 15H13V17H11M15.73 3H8.27L3 8.27V15.73L8.27 21H15.73L21 15.73V8.27L15.73 3Z",
+  "normal": "M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z",
+  "unknown": "M15.07,12.25L14.17,13.17C13.63,13.71 13.25,14.18 13.09,15H11.05C11.16,14.1 11.56,13.28 12.17,12.67L13.41,11.41C13.78,11.05 14,10.55 14,10C14,8.89 13.1,8 12,8A2,2 0 0,0 10,10H8A4,4 0 0,1 12,6A4,4 0 0,1 16,10C16,10.88 15.64,11.68 15.07,12.25M13,19H11V17H13M16.67,4H15V2H9V4H7.33A1.33,1.33 0 0,0 6,5.33V20.66C6,21.4 6.6,22 7.33,22H16.67C17.4,22 18,21.4 18,20.66V5.33C18,4.59 17.4,4 16.67,4Z",
+  "unavailable": "M18 17.35L3.38 2.73L2.11 4L6 7.89V20.67A1.34 1.34 0 0 0 7.33 22H16.67A1.34 1.34 0 0 0 18 20.67V19.89L20.84 22.73L22.11 21.46M16 20H8V9.89L16 17.89M16 6V12.8L18 14.8V5.33A1.34 1.34 0 0 0 16.67 4H15V2H9V4H7.21L9.21 6Z",
+  "binaryNormal": "M16.75 21.16L14 18.16L15.16 17L16.75 18.59L20.34 15L21.5 16.41L16.75 21.16M12.35 20H8V6H16V12.35C16.63 12.13 17.3 12 18 12V5.33C18 4.6 17.4 4 16.67 4H15V2H9V4H7.33C6.6 4 6 4.6 6 5.33V20.67C6 21.4 6.6 22 7.33 22H13.54C13 21.42 12.61 20.75 12.35 20Z",
+  "binaryLow": "M14 20H6V6H14M14.67 4H13V2H7V4H5.33C4.6 4 4 4.6 4 5.33V20.67C4 21.4 4.6 22 5.33 22H14.67C15.4 22 16 21.4 16 20.67V5.33C16 4.6 15.4 4 14.67 4M21 7H19V13H21V8M21 15H19V17H21V15Z"
 };
-const icon = (name: keyof typeof GLYPHS) => html`
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-    stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+const icon = (name: keyof typeof GLYPHS, percent?: number) => html`
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d=${GLYPHS[name]}></path>
+    ${percent == null ? nothing : html`<rect x="9" y=${19 - percent * .12}
+      width="6" height=${percent * .12}></rect>`}
   </svg>`;
 const itemKey = (item: Item) => item.device_id ?? item.unassigned[0]?.id ?? "";
 
@@ -143,7 +148,11 @@ class DeviceBatteryPanel extends LitElement {
       display: flex; align-items: center; gap: .4rem;
     }
     .search { flex: 1 1 12rem; min-inline-size: 0; max-inline-size: 30rem; }
-    .search input { min-inline-size: 0; flex: 1; }
+    .search { position: relative; }
+    .search > svg { position: absolute; inset-inline-start: .65rem; pointer-events: none; }
+    .search input { min-inline-size: 0; flex: 1; padding-inline-start: 2.15rem; }
+    .card-reading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .55rem; }
+    .card .level { font-size: 1.15rem; font-weight: 650; }
     .search input::-webkit-search-cancel-button { appearance: none; }
     .icon { justify-content: center; min-inline-size: 2.75rem; }
     svg { flex: none; }
@@ -151,7 +160,7 @@ class DeviceBatteryPanel extends LitElement {
     .status[data-status="low"] svg { color: var(--warning-color, currentColor); }
     .status[data-status="critical"] svg { color: var(--error-color, currentColor); }
     .status[data-status="normal"] svg { color: var(--success-color, currentColor); }
-    meter { inline-size: 4.5rem; block-size: .75rem; accent-color: var(--primary-color, Highlight); }
+
     .level { font-variant-numeric: tabular-nums; white-space: nowrap; }
     .dialog-header h2 { flex: 1; margin: 0; }
     .facets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .4rem; }
@@ -166,9 +175,18 @@ class DeviceBatteryPanel extends LitElement {
     .pagination { margin-block-start: 1.25rem; }
     dialog {
       border: 1px solid var(--divider-color, GrayText); border-radius: 1rem;
-      padding: 1rem; color: inherit; background: var(--card-background-color, Canvas);
-      inline-size: min(32rem, calc(100% - 3rem)); max-block-size: 80vh;
+      padding: 0; color: inherit; background: var(--card-background-color, Canvas);
+      inline-size: min(32rem, calc(100% - 2rem)); max-block-size: 85dvh;
     }
+    dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+    dialog form { display: contents; }
+    .dialog-header, .dialog-body, dialog footer { padding: .8rem 1rem; }
+    .dialog-body { overflow: auto; min-block-size: 0; }
+    .dialog-header { border-block-end: 1px solid var(--divider-color, GrayText); }
+    dialog footer { border-block-start: 1px solid var(--divider-color, GrayText); justify-content: end; }
+    details summary { cursor: pointer; padding-block: .6rem; }
+    .area-options { max-block-size: 10rem; overflow: auto; }
+    label[hidden] { display: none; }
     dialog::backdrop { background: rgb(0 0 0 / .55); }
     label { display: grid; gap: .35rem; margin-block: .65rem; }
     label.checkbox { display: flex; align-items: center; min-block-size: 2.75rem; }
@@ -377,13 +395,15 @@ class DeviceBatteryPanel extends LitElement {
     return source.name || source.entity_id;
   }
 
-  private level(percent: number | null | undefined) {
-    if (percent == null) return nothing;
-    const label = new Intl.NumberFormat(this.locale, {
+  private level(percent: number | null | undefined, status: Status) {
+    const known = percent != null;
+    const glyph = known ? "battery" : status === "normal" ? "binaryNormal"
+      : status === "low" || status === "critical" ? "binaryLow" : status;
+    const label = known ? new Intl.NumberFormat(this.locale, {
       style: "percent", maximumFractionDigits: 1,
-    }).format(percent / 100);
-    return html`<span class="level"><meter min="0" max="100" .value=${percent}
-      aria-label=${this.t("level")}></meter><span>${label}</span></span>`;
+    }).format(percent / 100) : this.t("noLevel");
+    return html`<span class="level status" data-status=${status}>
+      ${icon(glyph, percent ?? undefined)}${label}</span>`;
   }
 
   private status(status: Status, availability?: Item["availability"]) {
@@ -443,21 +463,41 @@ class DeviceBatteryPanel extends LitElement {
     this.refreshQuery();
   }
 
+  private searchAreas(input: HTMLInputElement) {
+    const query = input.value.trim().toLocaleLowerCase(this.locale);
+    input.closest("fieldset")?.querySelectorAll<HTMLLabelElement>(".area-options label")
+      .forEach((label) => {
+        label.hidden = !label.textContent?.trim().toLocaleLowerCase(this.locale).includes(query);
+      });
+  }
+
+  private filterGroup(facet: Facet) {
+    const options = [...new Set([
+      ...(this.snapshot?.summary?.options[facet] ?? []), ...(this.filters[facet] ?? []),
+    ])];
+    if (!options.length) return nothing;
+    return html`<fieldset><legend>${this.t(facet)}</legend>
+      ${facet === "rooms" ? html`<div class="search">${icon("search")}<input type="search"
+        aria-label=${this.t("searchAreas")} placeholder=${this.t("searchAreas")}
+        @keydown=${(event: KeyboardEvent) => { if (event.key === "Enter") event.preventDefault(); }}
+        @input=${(event: Event) => this.searchAreas(event.currentTarget as HTMLInputElement)}></div>` : nothing}
+      <div class=${facet === "rooms" ? "area-options" : ""}>
+        ${options.map((value) => html`<label class="checkbox">
+          <input type="checkbox" name=${facet} .value=${value}
+            .checked=${this.filters[facet]?.includes(value) ?? false}>
+          ${facet === "states" ? this.status(value as Status) : this.filterLabel(facet, value)}
+        </label>`)}
+      </div>
+    </fieldset>`;
+  }
+
   private renderFilters() {
     return html`<dialog id="filters" aria-label=${this.t("filters")}>
       ${this.dialogHeader(this.t("filters"))}
       <form @submit=${this.applyFilters}>
-        <div class="facets">${FACETS.map((facet) => {
-          const options = [...new Set([
-            ...(this.snapshot?.summary?.options[facet] ?? []), ...(this.filters[facet] ?? []),
-          ])];
-          return options.length ? html`<fieldset><legend>${this.t(facet)}</legend>
-            ${options.map((value) => html`
-              <label class="checkbox"><input type="checkbox" name=${facet} .value=${value}
-                .checked=${this.filters[facet]?.includes(value) ?? false}>
-                ${this.filterLabel(facet, value)}</label>`)}
-          </fieldset>` : nothing;
-        })}</div>
+        <div class="dialog-body">
+        ${this.filterGroup("states")}
+        ${this.filterGroup("rooms")}
         <fieldset><legend>${this.t("range")}</legend><div class="controls">
           ${(["minimum", "maximum"] as const).map((field) => html`
             <label>${this.t(field)}<input name=${field} type="number" min="0" max="100"
@@ -468,12 +508,19 @@ class DeviceBatteryPanel extends LitElement {
                 if (maximum instanceof HTMLInputElement) maximum.setCustomValidity("");
               }}></label>`)}
         </div></fieldset>
+        <details><summary>${this.t("moreFilters")}</summary>
+          <div class="facets">${FACETS.slice(2).map((facet) => this.filterGroup(facet))}</div>
+        </details></div>
         <footer class="controls">
           <button type="button" @click=${(event: Event) => {
             const form = (event.currentTarget as HTMLButtonElement).form;
             form?.querySelectorAll("input").forEach((input) => {
               if (input.type === "checkbox") input.checked = false;
-              else { input.value = ""; input.setCustomValidity(""); }
+              else {
+                input.value = "";
+                input.setCustomValidity("");
+                if (input.type === "search") this.searchAreas(input);
+              }
             });
           }}>${this.t("resetFilters")}</button>
           <button type="button" @click=${() => this.closeDialog()}>${this.t("cancel")}</button>
@@ -511,20 +558,24 @@ class DeviceBatteryPanel extends LitElement {
 
   private openFilters(): void {
     this.renderRoot.querySelectorAll<HTMLInputElement>("#filters input").forEach((input) => {
-      if (input.type === "checkbox") {
+      if (input.type === "search") {
+        input.value = "";
+        this.searchAreas(input);
+      } else if (input.type === "checkbox") {
         input.checked = this.filters[input.name as Facet]?.includes(input.value) ?? false;
       } else {
         input.value = String(this.filters[input.name as "minimum" | "maximum"] ?? "");
         input.setCustomValidity("");
       }
     });
+    this.renderRoot.querySelector("#filters details")?.removeAttribute("open");
     this.showDialog("filters");
   }
 
   private renderSource(source: Source, item: Item, assignment: string | null) {
     return html`<li><strong>${this.sourceName(source)}</strong>
       <small>${this.t(source.kind)}${source.origin ? ` · ${source.origin}` : ""}</small>
-      ${this.level(source.percent)} ${this.status(source.status)}
+      ${source.kind === "percent" ? this.level(source.percent, source.status) : nothing} ${this.status(source.status)}
       ${this.configuring && this.hass?.user?.is_admin && item.device_id ? this.iconButton(
         "settings", `${this.t("configure")}: ${this.sourceName(source)}`, () => {
           this.editing = source;
@@ -551,13 +602,14 @@ class DeviceBatteryPanel extends LitElement {
           ? this.iconButton("settings", this.t(this.configuring ? "back" : "configureDevice"), () => {
             this.configuring = !this.configuring;
             this.editing = undefined;
-          }) : icon("battery")}
+          }) : nothing}
       `)}
+      <div class="dialog-body">
       ${item ? html`
-        ${item.area || item.manufacturer || item.model ? html`<p class="meta">
-          ${[item.area?.name, item.manufacturer, item.model].filter(Boolean).join(" · ")}</p>` : nothing}
+        <p class="meta">${icon("device")}
+          ${[this.area(item), item.manufacturer, item.model].filter(Boolean).join(" · ")}</p>
         ${source && this.hass?.user?.is_admin && item.device_id ? html`
-          <form @submit=${(event: SubmitEvent) => {
+          <form id="source-editor" @submit=${(event: SubmitEvent) => {
             event.preventDefault();
             const data = new FormData(event.currentTarget as HTMLFormElement);
             const choice = String(data.get("choice"));
@@ -577,32 +629,41 @@ class DeviceBatteryPanel extends LitElement {
             ${this.editorChoice === "new" ? html`
               <label>${this.t("assignment")}<input name="name" maxlength="48" required></label>`
               : nothing}
-            <footer class="controls">
-              <button type="button" @click=${() => this.editing = undefined}>${this.t("back")}</button>
-              <button class="primary" type="submit" ?disabled=${this.saving}>${this.t("save")}</button>
-            </footer>
+
           </form>` : html`
           ${this.configuring ? html`<h3>${this.t("configureDevice")}</h3>` : html`
-            <div class="detail-level">${this.level(item.level)} ${this.statusFor(item)}</div>
+            <div class="detail-level">${this.level(item.level, item.status)} ${this.statusFor(item)}</div>
             <p>${this.t(item.kind)} · ${this.t(item.availability)}</p>`}
-          <h3>${this.t("reading")}</h3>
-          ${item.sets.map((set) => html`
+          ${this.configuring ? this.renderReadings(item) : html`<details>
+            <summary>${this.t("reading")}</summary>${this.renderReadings(item)}</details>`}
+        `}
+      ` : nothing}
+      ${this.saveFailed ? html`<p role="alert">${this.t("saveError")}</p>` : nothing}
+      </div><footer class="controls">
+        ${source && this.hass?.user?.is_admin && item?.device_id ? html`<button type="button" @click=${() => this.editing = undefined}>${this.t("back")}</button>
+          <button class="primary" form="source-editor" ?disabled=${this.saving}>${this.t("save")}</button>` : this.closeButton()}
+      </footer>
+    </dialog>`;
+  }
+
+  private closeButton() {
+    return html`<button type="button" @click=${() => this.closeDialog()}>${this.t("close")}</button>`;
+  }
+
+  private renderReadings(item: Item) {
+    return html`${item.sets.map((set) => html`
             ${set.assignment_id ? html`<h4>${set.assignment_id}</h4>` : nothing}
             <ul class="sources">${set.sources.map((row) =>
               this.renderSource(row, item, set.assignment_id))}</ul>`)}
           ${item.unassigned.length ? html`<h4>${this.t("unassigned")}</h4>
             <ul class="sources">${item.unassigned.map((row) => this.renderSource(row, item, null))}</ul>`
-            : nothing}
-        `}
-      ` : nothing}
-      ${this.saveFailed ? html`<p role="alert">${this.t("saveError")}</p>` : nothing}
-    </dialog>`;
+            : nothing}`;
   }
 
   private renderPreferences() {
     return html`<dialog id="presentation" aria-label=${this.t("presentation")}>
       ${this.dialogHeader(this.t("presentation"))}
-      ${(["grouped", "dense", "indicators"] as const).map((field) => html`<label class="checkbox">
+      <div class="dialog-body">${(["grouped", "dense", "indicators"] as const).map((field) => html`<label class="checkbox">
         <input type="checkbox" .checked=${this.preferences[field]} @change=${(event: Event) =>
           this.setPreferences({ [field]: (event.target as HTMLInputElement).checked })}>
         ${this.t(field)}</label>`)}
@@ -632,16 +693,17 @@ class DeviceBatteryPanel extends LitElement {
               [columns[index - 1], columns[index]] = [columns[index], columns[index - 1]];
               this.setPreferences({ columns });
             }}>↑</button>` : nothing}</li>`)}</ol>
-      </fieldset>
+      </fieldset></div>
+      <footer class="controls">${this.closeButton()}</footer>
     </dialog>`;
   }
 
   private cell(item: Item, column: Column) {
     switch (column) {
       case "device": return html`<th scope="row"><button class="link" aria-haspopup="dialog"
-        @click=${() => void this.openDetails(item)}>${icon("battery")}${this.itemTitle(item)}</button></th>`;
+        @click=${() => void this.openDetails(item)}>${icon("device")}${this.itemTitle(item)}</button></th>`;
       case "room": return html`<td>${this.area(item)}</td>`;
-      case "level": return html`<td>${this.level(item.level)}</td>`;
+      case "level": return html`<td>${this.level(item.level, item.status)}</td>`;
       case "status": return html`<td>${this.statusFor(item)}</td>`;
     }
   }
@@ -694,18 +756,22 @@ class DeviceBatteryPanel extends LitElement {
             ? this.t("loading") : !this.snapshot.available ? this.t("offline")
             : total ? count : summary?.inventory ? this.t("empty") : this.t("noInventory")}</p>
           ${this.preferences.indicators && summary ? html`
-            <span class="status" data-status="low">${icon("low")}${this.t("low")} ${number.format(summary.counts.low)}</span>
-            <span class="status" data-status="critical">${icon("critical")}${this.t("critical")} ${number.format(summary.counts.critical)}</span>
-            <span>${this.t("devicesCount")} ${number.format(summary.counts.devices)} ·
-              ${this.t("setsCount")} ${number.format(summary.counts.sets)} ·
-              ${this.t("sourcesCount")} ${number.format(summary.counts.pending)}</span>` : nothing}
+            ${(["critical", "low"] as const).map((status) => summary.counts[status] ? html`
+              <span class="status" data-status=${status}>${icon(status)}
+                ${this.t(status === "low" ? "lowSets" : "criticalSets")} ${number.format(summary.counts[status])}</span>` : nothing)}
+            ${summary.counts.pending_attention ? html`<span class="status" data-status="low">${icon("low")}
+              ${this.t("pendingAttention")} ${number.format(summary.counts.pending_attention)}</span>` : nothing}
+          ` : nothing}
         </div>
         ${this.preferences.view === "cards" ? [...rooms.values()].map(({ name, items: group }) => html`
           <section>${this.preferences.grouped ? html`<h2>${name}</h2>` : nothing}
             <div class="grid">${group.map((item) => html`
               <button class="card" aria-haspopup="dialog" @click=${() => void this.openDetails(item)}>
-                <strong>${icon("battery")}${this.itemTitle(item)}</strong>
-                ${this.level(item.level)}${this.statusFor(item)}
+                <strong>${icon("device")}${this.itemTitle(item)}</strong>
+                <small>${this.area(item)}</small>
+                <span class="card-reading">${this.level(item.level, item.status)}${this.status(item.status)}</span>
+                ${item.availability === "partial" ? html`<small>${this.t("partial")}</small>` : nothing}
+                ${item.unassigned.length ? html`<small>${this.t("unassigned")}</small>` : nothing}
               </button>`)}</div></section>`) : items.length ? html`
           <div class="table"><table>
             <thead><tr>${this.preferences.columns.map((column) => html`
