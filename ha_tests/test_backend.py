@@ -260,7 +260,7 @@ async def test_websocket_permissions_reload_and_disconnect(
 
     await hass.auth.async_update_user(restricted, group_ids=[])
     event = (await client.receive_json())["event"]
-    assert event == {"available": True, "items": [], "next_offset": None}
+    assert event == {"available": True, "items": [], "next_offset": None, "total": 0}
 
     await client.close()
     await hass.async_block_till_done()
@@ -342,3 +342,83 @@ async def test_panel_registration_and_removal(hass: HomeAssistant) -> None:
     assert async_panel_exists(hass, PANEL_PATH)
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert not async_panel_exists(hass, PANEL_PATH)
+
+
+async def test_inventory_query_precedes_pagination_and_excludes_hidden_sources(
+    hass: HomeAssistant, hass_ws_client: Callable[..., Awaitable[ClientWebSocketResponse]]
+) -> None:
+    await _configure(hass)
+    registry = er.async_get(hass)
+    devices = dr.async_get(hass)
+    origin = MockConfigEntry(domain="mqtt")
+    origin.add_to_hass(hass)
+    allowed: dict[str, dict[str, bool]] = {}
+    alpha_entity_id = ""
+    for name, level, grant in (
+        ("Zulu", "0", True),
+        ("Secret", "1", False),
+        ("Alpha", "60", True),
+        ("Bravo", "80", True),
+    ):
+        device = devices.async_get_or_create(
+            config_entry_id=origin.entry_id, identifiers={("mqtt", name)}, name=name
+        )
+        source = registry.async_get_or_create(
+            "sensor",
+            origin.domain,
+            name,
+            config_entry=origin,
+            device_id=device.id,
+            original_device_class=SensorDeviceClass.BATTERY,
+        )
+        hass.states.async_set(source.entity_id, level, {ATTR_UNIT_OF_MEASUREMENT: "%"})
+        if grant:
+            allowed[source.entity_id] = {"read": True}
+        if name == "Alpha":
+            alpha_entity_id = source.entity_id
+    await hass.async_block_till_done()
+
+    group = MockGroup().add_to_hass(hass)
+    group.policy = {"entities": {"entity_ids": allowed}}
+    user = MockUser(groups=[group]).add_to_hass(hass)
+    token = await hass.auth.async_create_refresh_token(user, client_id="https://example.com/")
+    client = await hass_ws_client(access_token=hass.auth.async_create_access_token(token))
+    command = {"type": f"{DOMAIN}/inventory", "limit": 2}
+
+    await client.send_json({"id": 1, **command})
+    page = (await client.receive_json())["result"]
+    assert [item["name"] for item in page["items"]] == ["Alpha", "Bravo"]
+    assert page["total"] == 3
+    assert page["next_offset"] == 2
+
+    await client.send_json({"id": 2, **command, "offset": 2})
+    page = (await client.receive_json())["result"]
+    assert [item["name"] for item in page["items"]] == ["Zulu"]
+    assert page["next_offset"] is None
+
+    await client.send_json({"id": 3, **command, "sort": "desc"})
+    page = (await client.receive_json())["result"]
+    assert [item["name"] for item in page["items"]] == ["Zulu", "Bravo"]
+
+    await client.send_json({"id": 4, **command, "search": "SECRET", "low_only": True})
+    page = (await client.receive_json())["result"]
+    assert page["items"] == []
+    assert page["total"] == 0
+    assert page["next_offset"] is None
+
+    await client.send_json({"id": 5, **command, "search": "zULu"})
+    page = (await client.receive_json())["result"]
+    assert [item["name"] for item in page["items"]] == ["Zulu"]
+
+    await client.send_json(
+        {"id": 6, "type": f"{DOMAIN}/subscribe_inventory", "limit": 1, "low_only": True}
+    )
+    assert (await client.receive_json())["success"]
+    page = (await client.receive_json())["event"]
+    assert [item["name"] for item in page["items"]] == ["Zulu"]
+    assert page["total"] == 1
+    hass.states.async_set(alpha_entity_id, "10", {ATTR_UNIT_OF_MEASUREMENT: "%"})
+    page = (await client.receive_json())["event"]
+    assert [item["name"] for item in page["items"]] == ["Alpha"]
+    assert page["total"] == 2
+    assert page["next_offset"] == 1

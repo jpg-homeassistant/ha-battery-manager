@@ -20,6 +20,9 @@ from .manager import BatteryManager
 ACTIVE_MANAGER: HassKey[BatteryManager] = HassKey(DOMAIN)
 _PAGE: VolDictType = {
     probatio.Optional("limit", default=100): probatio.All(int, probatio.Range(min=1, max=200)),
+    probatio.Optional("search", default=""): probatio.All(str, probatio.Length(max=128)),
+    probatio.Optional("low_only", default=False): bool,
+    probatio.Optional("sort", default="asc"): probatio.In(("asc", "desc")),
     probatio.Optional("offset", default=0): probatio.All(int, probatio.Range(min=0, max=1_000_000)),
 }
 
@@ -46,11 +49,11 @@ def _source(manager: BatteryManager, reading: Reading) -> dict[str, Any]:
 
 
 def _snapshot(
-    hass: HomeAssistant, connection: websocket_api.ActiveConnection, offset: int, limit: int
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, query: dict[str, Any]
 ) -> dict[str, Any]:
     manager = hass.data.get(ACTIVE_MANAGER)
     if manager is None or not connection.user.is_active:
-        return {"available": False, "items": [], "next_offset": None}
+        return {"available": False, "items": [], "next_offset": None, "total": 0}
 
     permissions = connection.user.permissions
     inventory = manager.visible_inventory(
@@ -101,12 +104,40 @@ def _snapshot(
                 }
             )
 
-    items = [devices[key] for key in sorted(devices)] + orphans
-    end = offset + limit
+    search = query["search"].strip().casefold()
+
+    def matches(item: dict[str, Any]) -> bool:
+        sources = item["unassigned"] + [
+            source for battery_set in item["sets"] for source in battery_set["sources"]
+        ]
+        if query["low_only"] and not any(
+            source["status"] in {"low", "critical"} for source in sources
+        ):
+            return False
+        area = item["area"]
+        names = [item["name"], area["name"] if area is not None else None]
+        names.extend(source["name"] for source in sources)
+        names.extend(source["entity_id"] for source in sources)
+        return not search or any(name and search in name.casefold() for name in names)
+
+    def sort_key(item: dict[str, Any]) -> tuple[str, str]:
+        if item["device_id"] is not None:
+            return (item["name"] or "").casefold(), item["device_id"]
+        source = item["unassigned"][0]
+        return (source["name"] or source["entity_id"]).casefold(), source["id"]
+
+    items = sorted(
+        (item for item in [*devices.values(), *orphans] if matches(item)),
+        key=sort_key,
+        reverse=query["sort"] == "desc",
+    )
+    offset = query["offset"]
+    end = offset + query["limit"]
     return {
         "available": True,
         "items": items[offset:end],
         "next_offset": end if end < len(items) else None,
+        "total": len(items),
     }
 
 
@@ -115,7 +146,7 @@ def _snapshot(
 def _get_inventory(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    connection.send_result(msg["id"], _snapshot(hass, connection, msg["offset"], msg["limit"]))
+    connection.send_result(msg["id"], _snapshot(hass, connection, msg))
 
 
 @websocket_api.websocket_command({"type": f"{DOMAIN}/subscribe_inventory", **_PAGE})
@@ -124,7 +155,6 @@ def _subscribe_inventory(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
     msg_id = msg["id"]
-    offset, limit = msg["offset"], msg["limit"]
     last: dict[str, Any] | None = None
     active = True
 
@@ -133,7 +163,7 @@ def _subscribe_inventory(
         nonlocal last
         if not active:
             return
-        view = _snapshot(hass, connection, offset, limit)
+        view = _snapshot(hass, connection, msg)
         if view != last:
             last = view
             connection.send_event(msg_id, view)

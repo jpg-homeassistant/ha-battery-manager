@@ -29,7 +29,7 @@ type Item = {
   sets: BatterySet[];
   unassigned: Source[];
 };
-type Snapshot = { available: boolean; items: Item[]; next_offset: number | null };
+type Snapshot = { available: boolean; items: Item[]; next_offset: number | null; total: number };
 type Hass = {
   language: string;
   locale?: { language?: string };
@@ -175,7 +175,10 @@ class DeviceBatteryPanel extends LitElement {
         this.snapshot = snapshot;
         if (snapshot.available && !snapshot.items.length && this.offset > 0) this.go(-LIMIT);
       },
-      { type: `${DOMAIN}/subscribe_inventory`, offset: this.offset, limit: LIMIT },
+      {
+        type: `${DOMAIN}/subscribe_inventory`, offset: this.offset, limit: LIMIT,
+        search: this.search, low_only: this.lowOnly, sort: this.descending ? "desc" : "asc",
+      },
     ).then((unsubscribe) => {
       if (generation === this.generation) this.unsubscribe = unsubscribe;
       else void unsubscribe().catch(() => undefined);
@@ -188,6 +191,17 @@ class DeviceBatteryPanel extends LitElement {
     this.offset = Math.max(0, this.offset + delta);
     this.snapshot = undefined;
     this.subscribe();
+  }
+
+  private refreshQuery(): void {
+    this.offset = 0;
+    this.snapshot = undefined;
+    this.subscribe();
+  }
+
+  private toggleLow(): void {
+    this.lowOnly = !this.lowOnly;
+    this.refreshQuery();
   }
 
   private get locale(): string {
@@ -208,11 +222,6 @@ class DeviceBatteryPanel extends LitElement {
 
   private sourceName(source: Source): string {
     return source.name || source.entity_id;
-  }
-
-  private isLow(item: Item): boolean {
-    const low = (status: Status) => status === "low" || status === "critical";
-    return item.sets.some((set) => low(set.status)) || item.unassigned.some((source) => low(source.status));
   }
 
   private describe(item: Item): string {
@@ -283,13 +292,7 @@ class DeviceBatteryPanel extends LitElement {
 
   protected override render() {
     const rtl = /^(ar|fa|he|ur|yi|ps|sd)(-|$)/i.test(this.locale);
-    const all = this.snapshot?.items ?? [];
-    const query = this.search.trim().toLocaleLowerCase(this.locale);
-    const collator = new Intl.Collator(this.locale, { numeric: true });
-    const items = all.filter((item) =>
-      (!this.lowOnly || this.isLow(item)) &&
-      (!query || `${this.itemTitle(item)} ${this.area(item)}`.toLocaleLowerCase(this.locale).includes(query)),
-    ).sort((left, right) => (this.descending ? -1 : 1) * collator.compare(this.itemTitle(left), this.itemTitle(right)));
+    const items = this.snapshot?.items ?? [];
     const rooms = new Map<string, Item[]>();
     for (const item of items) {
       const room = this.area(item);
@@ -297,9 +300,10 @@ class DeviceBatteryPanel extends LitElement {
       if (group) group.push(item);
       else rooms.set(room, [item]);
     }
-    const selected = all.find((item) => itemKey(item) === this.selected);
-    const number = new Intl.NumberFormat(this.locale).format(items.length);
-    const plural = new Intl.PluralRules(this.locale).select(items.length);
+    const selected = items.find((item) => itemKey(item) === this.selected);
+    const total = this.snapshot?.total ?? 0;
+    const number = new Intl.NumberFormat(this.locale).format(total);
+    const plural = new Intl.PluralRules(this.locale).select(total);
     const count = this.t(plural === "one" ? "countOne" : "countOther").replace("{count}", number);
 
     return html`
@@ -309,12 +313,12 @@ class DeviceBatteryPanel extends LitElement {
         <div class="controls">
           <button aria-pressed=${this.view === "cards"} @click=${() => this.view = "cards"}>${this.t("cards")}</button>
           <button aria-pressed=${this.view === "table"} @click=${() => this.view = "table"}>${this.t("table")}</button>
-          <button aria-pressed=${this.lowOnly} @click=${() => this.lowOnly = !this.lowOnly}>${this.t("lowOnly")}</button>
+          <button aria-pressed=${this.lowOnly} @click=${() => this.toggleLow()}>${this.t("lowOnly")}</button>
           <button aria-haspopup="dialog" @click=${() => this.showDialog("filters")}>${this.t("filters")}</button>
         </div>
         <p role="status" class="summary">${this.failed ? this.t("loadError") : !this.snapshot
           ? this.t("loading") : !this.snapshot.available ? this.t("offline")
-          : items.length ? `${this.t("summary")} · ${count}` : this.t("empty")}</p>
+          : total ? count : this.t("empty")}</p>
         ${this.view === "cards" ? [...rooms].map(([room, list]) => html`
           <section><h2>${room}</h2><div class="grid">${list.map((item) => html`
             <button class="card" aria-haspopup="dialog" @click=${() => void this.openDetails(item)}>
@@ -324,7 +328,7 @@ class DeviceBatteryPanel extends LitElement {
             <thead><tr>
               <th scope="col" aria-sort=${this.descending ? "descending" : "ascending"}>
                 <button aria-label=${this.t("toggleSort")}
-                  @click=${() => this.descending = !this.descending}>${this.t("device")}</button>
+                  @click=${() => { this.descending = !this.descending; this.refreshQuery(); }}>${this.t("device")}</button>
               </th><th scope="col">${this.t("room")}</th><th scope="col">${this.t("status")}</th>
             </tr></thead>
             <tbody>${items.map((item) => html`<tr>
@@ -333,16 +337,19 @@ class DeviceBatteryPanel extends LitElement {
             </tr>`)}</tbody>
           </table></div>` : nothing}
         ${this.offset || this.snapshot?.next_offset != null ? html`
-          <nav class="controls pagination" aria-label=${this.t("summary")}>
+          <nav class="controls pagination" aria-label=${this.t("pagination")}>
             <button ?disabled=${this.offset === 0} @click=${() => this.go(-LIMIT)}>${this.t("previous")}</button>
             <button ?disabled=${this.snapshot?.next_offset == null} @click=${() => this.go(LIMIT)}>${this.t("next")}</button>
           </nav>` : nothing}
         <dialog id="filters" aria-labelledby="filter-title">
           <h2 id="filter-title">${this.t("filters")}</h2>
-          <label>${this.t("search")}<input type="search" .value=${this.search}
-            @input=${(event: Event) => this.search = (event.target as HTMLInputElement).value}></label>
+          <label>${this.t("search")}<input type="search" maxlength="128" .value=${this.search}
+            @change=${(event: Event) => {
+              this.search = (event.target as HTMLInputElement).value;
+              this.refreshQuery();
+            }}></label>
           <label class="checkbox"><input type="checkbox" .checked=${this.lowOnly}
-            @change=${(event: Event) => this.lowOnly = (event.target as HTMLInputElement).checked}>${this.t("lowOnly")}</label>
+            @change=${() => this.toggleLow()}>${this.t("lowOnly")}</label>
           <form method="dialog"><button>${this.t("close")}</button></form>
         </dialog>
         <dialog id="details" aria-labelledby="device-title">

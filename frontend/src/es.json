@@ -15,9 +15,8 @@
   "status": "Estado",
   "availability": "Disponibilidad",
   "reading": "Fuentes de batería",
-  "summary": "En esta página",
-  "countOne": "{count} elemento visible",
-  "countOther": "{count} elementos visibles",
+  "countOne": "{count} resultado",
+  "countOther": "{count} resultados",
   "home": "Inicio de Home Assistant",
   "empty": "Ninguna batería coincide con estos filtros.",
   "loading": "Cargando baterías…",
@@ -40,5 +39,6 @@
   "reset": "Asignación automática",
   "previous": "Página anterior",
   "next": "Página siguiente",
-  "toggleSort": "Cambiar el orden por nombre del dispositivo"
+  "toggleSort": "Cambiar el orden por nombre del dispositivo",
+  "pagination": "Páginas de resultados"
 }

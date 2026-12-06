@@ -15,9 +15,8 @@
   "status": "Status",
   "availability": "Availability",
   "reading": "Battery sources",
-  "summary": "On this page",
-  "countOne": "{count} visible item",
-  "countOther": "{count} visible items",
+  "countOne": "{count} matching item",
+  "countOther": "{count} matching items",
   "home": "Home Assistant home",
   "empty": "No batteries match these filters.",
   "loading": "Loading batteries…",
@@ -40,5 +39,6 @@
   "reset": "Automatic assignment",
   "previous": "Previous page",
   "next": "Next page",
-  "toggleSort": "Change device name sort order"
+  "toggleSort": "Change device name sort order",
+  "pagination": "Results pages"
 }
