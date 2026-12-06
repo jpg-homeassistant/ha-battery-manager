@@ -1,6 +1,6 @@
 # Agent instructions
 
-Read this file and the linked documentation before work. This repository is the source of truth; never rely on conversation memory. Current state: follow the roadmap and the active branch checkpoint for implementation and verification evidence.
+Read this file and the linked documentation before work. This repository is the source of truth; never rely on conversation memory. Current state: read [Status](docs/STATUS.md), the roadmap and the active branch checkpoint.
 
 ## Engineering principles
 
@@ -26,15 +26,25 @@ Device Battery Manager must maintain a verifiable compatibility strategy with su
 
 Treat examples from other integrations, Core implementation patterns, and suggestions from owners, advisers, and agents as candidates. Start with the problem and official Home Assistant documentation for supported public APIs, especially contracts intended for custom integrations. Check the exact stable source tag for behavior and investigate discrepancies. Core examples can use internal APIs. Naming and popularity do not establish support. Compare candidates with native alternatives and select the simplest suitable approach for security, performance, accessibility, localization, compatibility, and resource lifecycle. Document consequential decisions and verify relevant behavior with tests. Explain conflicting proposals and seek a decision if the choice would change approved requirements. Scale the research to the risk. Reuse third-party code only when justified, with license, provenance, exact revision and attribution verified.
 
+### Documentation Integrity and Knowledge Continuity
+
+Documentation is a maintained engineering deliverable, not an append-only log. Identify affected documents, requirements, decisions and cross-references; reconcile existing content, remove or mark obsolete statements, and verify against actual code, tests and effective configuration. Distinguish approved, proposed, implemented, verified and pending work. Record consequential decisions in [ADRs](docs/adr/README.md).
+
+Before declaring work complete, cold-read affected documentation from the perspective of a new contributor without conversation context. Correct contradictions, omissions, ambiguities, stale references and duplicated authority. Scale review to impact; significant architecture, scope or policy changes require cross-document review. Report unresolved conflicts requiring owner decisions. Self-review is not independent; before initial merge require a separate context-free comprehension review. Transfer lasting knowledge from temporary records into permanent docs/tests.
+
 ## Communication and authorization
 
 Respond in the language currently used by the user, adapting when it changes. All repository code, identifiers, comments, docstrings, docs, commits, issues, PRs and internal logs are English. UI and notifications are localized. Work autonomously within approved scope. Ask before executing local tests or commands directly; if unavailable, explain purpose, prerequisites, working directory, exact commands, expected result and precisely what output/logs/screenshots to return. Review evidence before passing a gate. Ask permission before installing, updating, reloading, restarting or modifying real HA; explain impact and rollback. Prefer isolated environments. Never request secrets. Ask before adding dependencies, changing architecture/scope, destructive operations, modifying protections, merging or releasing. Do not lower quality gates. Inspect Git state, preserve others' work, never force push. Report assumptions, limitations, decisions without guidance and actual pass/fail/blocked/skipped/not-run results. Never fabricate evidence.
 
 ## Branches and continuity
 
-Permanent branches: `main` (stable), `develop` (validated development). Temporary branches originate from develop and squash merge back; only same-repository develop may merge into main, using merge commit. No direct pushes to protected branches. Initial work MUST be in `feature/initial-integration`. No merge until agreed minimum functionality is installed and tested on real HA, CI passes and owner explicitly approves. Draft PRs encouraged. See development and bootstrap docs.
+Permanent branches: `main` (stable), `develop` (validated development). Normal temporary branches originate from develop and squash merge back. Main accepts same-repository develop or explicitly authorized hotfix/* from main via merge commit; sync/* from develop propagates production corrections. Hotfix routing is prepared, not yet adopted on permanent branches; see [Compatibility](docs/COMPATIBILITY.md). No direct pushes to protected branches. Initial work MUST be in `feature/initial-integration`. No merge until agreed minimum functionality is installed and tested on real HA, CI passes and owner explicitly approves. Draft PRs encouraged. See development and bootstrap docs.
 
 For every AI-led temporary branch, create `.agent/PLAN.md` (ordered tasks, dependencies, acceptance criteria), `PROGRESS.md` (completed work, decisions, commits, sources, tests, blockers), `HANDOVER.md` (current task, last relevant commit, next exact action, pending approvals). English, no secrets or transcripts. Update at meaningful checkpoints, before interruptions, after tests or changes of plan; commit on the temporary branch and push only as authorized. On resume inspect Git and read all three, verify against actual code and continue next task. Transfer lasting knowledge into normal docs/tests. After validation and owner authorization remove `.agent/` before merge; restore from branch history if work resumes. Never merge these files into any parent or package them. Squash merge prevents intermediate tracking commits entering develop. CI must inspect resulting tree. Public branch history is not private.
+
+## Onboarding and document authority
+
+Inspect Git state and HEAD. Read this file, Status, Specification, Roadmap, relevant Architecture, ADRs, tests and policies, and all three .agent records on an active temporary branch. Identify the authorized increment; roadmap items do not authorize work. Specification governs scope, Quality governs quality requirements, accepted ADRs explain rationale, Architecture describes current design, Compatibility and GitHub Policy govern maintenance and repository operations, Status records evidence and blockers, Roadmap orders work, and [Traceability](docs/TRACEABILITY.md) maps requirements to evidence. Code/tests establish actual behavior, not approval of deviations. Temporary notes cannot override permanent decisions. Report contradictions rather than silently selecting a conflicting source.
 
 ## References and definition of done
 
@@ -46,7 +56,7 @@ For every AI-led temporary branch, create `.agent/PLAN.md` (ordered tasks, depen
 - [Roadmap](docs/ROADMAP.md): order and current status.
 - [Research](docs/RESEARCH.md): external references and verification backlog.
 
-Done means scoped implementation, relevant tests and regression coverage, applicable quality rules, accessibility, translations, documentation, minimal dependencies, compatibility and mandatory CI. Never claim official certification. Do not merge or publish without authorization.
+Done means scoped implementation, relevant tests and regression coverage, applicable quality rules, accessibility, translations, documentation, minimal dependencies, compatibility, documentation integrity, knowledge continuity and mandatory CI. Never claim official certification. Do not merge or publish without authorization.
 
 ## Container development
 

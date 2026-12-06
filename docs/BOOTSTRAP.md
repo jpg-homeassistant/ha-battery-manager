@@ -1,5 +1,7 @@
 # Bootstrap GitHub
 
+Historical setup procedure for a new repository only. This repository is already initialized; do not repeat these commands. See [Status](STATUS.md) and [repository policy](GITHUB_POLICY.md) for current state.
+
 Create an empty GitHub repository (no README/license initialization). Extract ZIP, open terminal in repository root, and run (replace URL with your actual repository URL):
 
 ```sh

@@ -2,7 +2,7 @@
 
 A local-first Home Assistant integration for centralized battery management.
 
-**Status: development preview.** The integration includes UI setup, native battery discovery, and the Batteries panel with live updates and contextual source assignments. Catalog, stock, replacement history and notifications remain planned. Home Assistant Marketplace is the intended distribution channel. The integration is not listed in its catalog.
+**Status: development preview.** The integration includes UI setup, native battery discovery, and the Batteries panel with live updates and contextual source assignments. Battery type/quantity catalog, manual inclusion and notifications remain planned for the first stable version. Home stock and replacement history are deferred beyond it. Home Assistant Marketplace is the intended distribution channel. The integration is not listed in its catalog.
 
 Start with [AGENTS.md](AGENTS.md), [specification](docs/SPECIFICATION.md), [development guide](docs/DEVELOPMENT.md) and [repository bootstrap](docs/BOOTSTRAP.md).
 
@@ -16,4 +16,6 @@ We acknowledge Home Assistant, Battery Notes and the open-source projects listed
 
 ## Development environment
 
-Home Assistant OS and Home Assistant Container are supported targets. Docker or Rancher Desktop is recommended for isolated development tests. See [container development](docs/DEVELOPMENT.md#container-development). Real Home Assistant OS and Container installation verification is pending. The panel ships as self-contained JavaScript so Node.js is needed only for development builds in CI.
+Home Assistant OS and Home Assistant Container are supported targets. Docker or Rancher Desktop is recommended for isolated development tests. See [container development](docs/DEVELOPMENT.md#container-development). Isolated Container review has begun; final real-installation acceptance and HA OS verification remain pending. The panel ships as self-contained JavaScript so Node.js is needed only for development builds in CI.
+
+For current evidence and onboarding, see [Status](docs/STATUS.md), [AGENTS.md](AGENTS.md) and [ADRs](docs/adr/README.md).

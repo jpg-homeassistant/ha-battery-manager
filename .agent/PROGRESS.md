@@ -109,3 +109,7 @@ The compatibility increment prepares a read-only, SHA-resolved Core matrix, stab
 Read-only discovery selected Core 2026.12.0, 2026.11.3 and 2026.10.4. The first two resolved exact fixture environments. Core 2026.10.4 is published but its exact pytest-homeassistant package was unavailable, so its status is pending. Main and develop both resolve to the foundation SHA and are not applicable for Core runtime validation at this checkpoint. The tagged corrective panel passed regular CI 47659464377.
 
 The owner approved the detail/configuration direction. This checkpoint moved sorting into Filters, consolidated field controls, fixed SVG battery fill and reviewed Marketplace metadata and badge evidence. Review the built panel against real HA themes, RTL and assistive technology in the isolated lab. Compatibility activation and any installation-floor change remain separately authorized decisions.
+
+## Documentation consolidation · 2026-12-06
+
+Owner authorized documentation-only consolidation on a1d8b06bb4ac916925987c35f0a90eb325884a59. Permanent status, traceability, retrospective ADRs, reconciled architecture/policies and cold-read procedure added. No functional code, workflow or protected-branch changes intended. Independent context-free review and final lab acceptance remain pending. Verify resulting commit and CI before treating this checkpoint as validated.

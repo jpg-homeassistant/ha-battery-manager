@@ -10,7 +10,7 @@ Use [User Experience First](../AGENTS.md#user-experience-first) to evaluate each
 
 ## Implemented panel
 
-Automatic discovery covers compatible percentage and binary battery sources. The panel provides compact cards grouped by area, a sortable table, search, filters, details, contextual source assignment for tracked device sources, and browser-local presentation preferences. Authorized inventory is filtered before pagination. Confirmed sets and pending sources requiring attention are counted separately. The owner approved the visual prototype direction. The functional increment requires separate visual and functional review in isolated Home Assistant Container on Rancher Desktop.
+Automatic discovery covers compatible percentage and binary battery sources. The panel provides compact cards grouped by area, a sortable table, search, filters, details, contextual source assignment for tracked device sources, and browser-local presentation preferences. Authorized inventory is filtered before pagination. The current summary counts readable rows with matching signals, including pending readings. Physical battery identity remains distinct from row counts. The owner approved the visual prototype direction. Personal per-device card overrides and read-only same-device informational links are implemented; manual inclusion and semantic monitoring mappings remain planned. Grouping stays in the toolbar; sorting is applied in Filters. Final visual and functional review in isolated Home Assistant Container on Rancher Desktop remains pending. See [Status](STATUS.md).
 
 ## First stable version requirements
 

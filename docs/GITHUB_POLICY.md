@@ -1,6 +1,6 @@
 # Repository policy
 
-The [policy snapshot](../.github/repository-policy.json) describes the desired repository settings and the three repository Rulesets. Main is deliberately recorded with the proposed loose check. At this checkpoint the deployed main policy is still strict. Develop remains strict and linear with squash merges. Main allows merge commits from same-repository develop only, enforced today by the branch-policy job and owner review. The tag Ruleset protects updates and deletion of v* tags. The required successful job is quality-gate from GitHub Actions (app 15368).
+The [policy snapshot](../.github/repository-policy.json) describes the desired repository settings and the three repository Rulesets. Main is deliberately recorded with the proposed loose check. At this checkpoint the deployed main policy is still strict. Develop remains strict and linear with squash merges. Main uses merge commits from same-repository develop; the product branch prepares an additional explicitly authorized hotfix/* route and sync/* propagation. Permanent branches retain foundation routing until authorized adoption. The tag Ruleset protects updates and deletion of v* tags. The required successful job is quality-gate from GitHub Actions (app 15368).
 
 ## Promote develop to main
 
@@ -68,4 +68,4 @@ Authorized rollback uses `python scripts/github_policy.py --apply main-strict`. 
 
 Source: [GitHub REST Rulesets API](https://docs.github.com/en/rest/repos/rules).
 
-The branch now prepares same-repository hotfix and development synchronization routes. Effective rules and activation remain unchanged. See [Home Assistant compatibility and maintenance](COMPATIBILITY.md) for the rolling support window, Core checks and controlled production hotfix process.
+See Compatibility for the prepared hotfix and synchronization procedures; the normal promotion procedure above applies to develop. Effective rules and activation remain unchanged. See [Home Assistant compatibility and maintenance](COMPATIBILITY.md) for the rolling support window, Core checks and controlled production hotfix process.
