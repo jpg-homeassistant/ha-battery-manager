@@ -204,16 +204,23 @@ python3.14 scripts/dev.py full
 `.venv-ha`, locked npm packages and the pinned Chromium browser. Repeated
 setup verifies compatible Python interpreters, exact direct pins and
 `pip check` before reusing an environment. It completes missing packages
-and repairs missing pip where possible. If an interpreter is incompatible,
-move that environment aside explicitly. Setups do not delete it. Changed
+and repairs missing pip or an incomplete venv configuration where safe.
+If an interpreter is incompatible or its launcher link is broken, move
+that environment aside explicitly. Setups do not delete it. Changed
 requirements invalidate the preparation fingerprint. An existing Core
 environment without a fingerprint reconciles the pinned constraint once;
 pip may fetch the constraints file even when the packages already satisfy
 it. This is not a byte audit of the installed Python tree.
 
 The npm check requires compatible native Node, lock metadata, matching
-installed package versions and an offline `npm ls --all`. Missing or
-inconsistent evidence triggers the official clean `npm ci`. These checks
+installed package versions and an offline `npm ls --all`. Locked optional
+packages may be absent. Installed optional packages still must match
+their metadata and npm's graph. Loading Vite's Rolldown and Lightning CSS
+dependencies then verifies that their own platform/architecture/libc
+selection works, including any fallback the loaders support, without
+compiling anything. This detects a missing or unusable active binding even
+when npm treats it as optional. Missing or inconsistent evidence triggers
+the official clean `npm ci`. These checks
 are not an exhaustive audit of every installed file. A successful pinned
 Chromium launch reuses its installation; only an absent executable leads
 to `playwright install chromium` during explicit setup. Neither doctor

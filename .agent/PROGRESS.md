@@ -205,3 +205,8 @@ is limited to static implementation and one unpublished local commit.
   readiness and bounded technical case diagnostics. Stored the measured
   coverage baseline in TESTING. Candidate remains unvalidated; no tests,
   builds, installations, package checks or CI were executed.
+- Independent review of the published b6b2e53 candidate identified optional
+  native dependency readiness as a follow-up. npm arbitrates the installed
+  graph; Rolldown and Lightning CSS arbitrate platform/libc and load their
+  bindings after the lock comparison. The partial-venv repair also covers
+  a missing pyvenv.cfg. Static review only; native verification remains pending.

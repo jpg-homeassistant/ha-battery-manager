@@ -283,6 +283,7 @@ def test_python_setup_reuses_pins_and_repairs_incomplete_environments(
     python = tmp_path / "venv" / "bin" / "python"
     python.parent.mkdir(parents=True)
     python.touch()
+    (python.parent.parent / "pyvenv.cfg").touch()
     monkeypatch.setattr(dev, "interpreter", lambda core: str(python))
     monkeypatch.setattr(dev, "python_dependencies", lambda core: ("development", ["ruff==1"], "a"))
     ready = True
@@ -385,7 +386,7 @@ def test_npm_readiness_requires_package_graph_and_matching_lock(
     tmp_path: Path, monkeypatch: MonkeyPatch
 ) -> None:
     monkeypatch.setattr(dev, "FRONTEND", tmp_path)
-    monkeypatch.setattr(dev, "run", lambda *args: "linux x64")
+    monkeypatch.setattr(dev, "run", lambda *args, **kwargs: "")
     monkeypatch.setattr(dev, "frontend_tool", lambda *args: "")
     project = {"devDependencies": {"example": "1.0.0"}}
     installed = tmp_path / "node_modules"
@@ -426,3 +427,121 @@ def test_python_doctor_does_not_consult_frontend(
     dev.execute(report, "doctor")
     assert calls == [("--version",), ("-m", "pip", "check")]
     assert report.versions["doctor Python"] == "3.14.4"
+
+
+@pytest.mark.parametrize(
+    ("active", "foreign"),
+    [
+        ("linux-x64-gnu", "linux-x64-musl"),
+        ("linux-x64-musl", "linux-x64-gnu"),
+        ("win32-x64-msvc", "darwin-x64"),
+        ("darwin-x64", "win32-x64-msvc"),
+    ],
+)
+def test_npm_readiness_uses_native_loader_for_platform_and_libc(
+    tmp_path: Path, monkeypatch: MonkeyPatch, active: str, foreign: str
+) -> None:
+    real_lock = json.loads((dev.FRONTEND / "package-lock.json").read_text(encoding="utf-8"))
+    project = {"devDependencies": {"vite": "8.3.8"}}
+    required = "node_modules/vite"
+    active_binding = f"node_modules/@rolldown/binding-{active}"
+    foreign_binding = f"node_modules/@rolldown/binding-{foreign}"
+    entries = {
+        name: real_lock["packages"][name] for name in (required, active_binding, foreign_binding)
+    }
+    monkeypatch.setattr(dev, "FRONTEND", tmp_path)
+    (tmp_path / "package.json").write_text(json.dumps(project), encoding="utf-8")
+    (tmp_path / "package-lock.json").write_text(
+        json.dumps({"packages": {"": project, **entries}}), encoding="utf-8"
+    )
+    installed = tmp_path / "node_modules/.package-lock.json"
+
+    def record(*names: str) -> None:
+        for name in entries.keys() - set(names):
+            (tmp_path / name / "package.json").unlink(missing_ok=True)
+        for name in names:
+            folder = tmp_path / name
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "package.json").write_text(
+                json.dumps({"version": entries[name]["version"]}), encoding="utf-8"
+            )
+        installed.write_text(
+            json.dumps({"packages": {name: entries[name] for name in names}}), encoding="utf-8"
+        )
+
+    graph_valid = True
+
+    def npm(*args: str) -> str:
+        assert args == ("npm", "ls", "--all", "--offline")
+        if not graph_valid:
+            raise subprocess.CalledProcessError(1, args)
+        return ""
+
+    def probe(*args: str, cwd: Path) -> str:
+        assert cwd == tmp_path
+        assert "rolldown" in args[-1] and "lightningcss" in args[-1]
+        if not (tmp_path / active_binding / "package.json").is_file():
+            raise subprocess.CalledProcessError(1, args)
+        return ""
+
+    monkeypatch.setattr(dev, "frontend_tool", npm)
+    monkeypatch.setattr(dev, "run", probe)
+    record(required, foreign_binding)
+    assert not dev.npm_ready()
+    record(required, active_binding, foreign_binding)
+    assert dev.npm_ready()
+    record(required, active_binding)
+    assert dev.npm_ready()
+    graph_valid = False
+    assert not dev.npm_ready()
+    graph_valid = True
+    record(active_binding)
+    assert not dev.npm_ready()
+    record(required, active_binding)
+    edited = json.loads(installed.read_text(encoding="utf-8"))
+    edited["packages"][active_binding]["integrity"] = "sha512-other"
+    installed.write_text(json.dumps(edited), encoding="utf-8")
+    assert not dev.npm_ready()
+
+
+def test_frontend_setup_repairs_once_then_reuses(monkeypatch: MonkeyPatch) -> None:
+    commands: list[tuple[str, ...]] = []
+    monkeypatch.setattr(dev, "frontend_runtime", lambda: "v24.22.3")
+    monkeypatch.setattr(dev, "npm_ready", lambda: bool(commands))
+    monkeypatch.setattr(dev, "browser_ready", lambda *, install_missing: None)
+
+    def npm(*args: str, live: bool) -> str:
+        assert live
+        commands.append(args)
+        return ""
+
+    monkeypatch.setattr(dev, "frontend_tool", npm)
+    dev.setup_frontend()
+    dev.setup_frontend()
+    assert commands == [("npm", "ci", "--no-audit", "--no-fund")]
+
+
+def test_python_setup_completes_missing_venv_config_once(
+    tmp_path: Path, monkeypatch: MonkeyPatch
+) -> None:
+    monkeypatch.setattr(dev, "MIN_PYTHON", sys.version_info[:2] + (0,))
+    python = tmp_path / "venv/bin/python"
+    python.parent.mkdir(parents=True)
+    python.touch()
+    config = python.parent.parent / "pyvenv.cfg"
+    monkeypatch.setattr(dev, "interpreter", lambda core: str(python))
+    monkeypatch.setattr(dev, "python_dependencies", lambda core: ("development", [], "a"))
+    monkeypatch.setattr(dev, "python_packages_ready", lambda python, pins: True)
+    commands: list[tuple[str, ...]] = []
+
+    def run(*args: str, live: bool = False) -> str:
+        if args[1:3] == ("-m", "venv"):
+            assert live and "--clear" not in args
+            commands.append(args)
+            config.touch()
+        return ""
+
+    monkeypatch.setattr(dev, "run", run)
+    dev.setup_python(False)
+    dev.setup_python(False)
+    assert len(commands) == 1

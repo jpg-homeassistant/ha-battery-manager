@@ -183,9 +183,11 @@ def setup_python(core: bool) -> None:
         raise Blocked("Use Python 3.14.2 or newer in the 3.14 series.")
     python = interpreter(core)
     environment = Path(python).parent.parent
-    if not Path(python).is_file():
-        other_launcher = "bin/python" if os.name == "nt" else "Scripts/python.exe"
-        if (environment / other_launcher).exists():
+    launcher = Path(python)
+    config = environment / "pyvenv.cfg"
+    if not launcher.is_file() or not config.is_file():
+        other_launcher = environment / ("bin/python" if os.name == "nt" else "Scripts/python.exe")
+        if other_launcher.exists() or (launcher.is_symlink() and not launcher.exists()):
             raise Blocked(
                 f"Incompatible Python environment: {environment.name}. Move it aside first."
             )
@@ -234,7 +236,6 @@ def frontend_runtime() -> str:
 
 def npm_ready() -> bool:
     try:
-        os_name, architecture = run("node", "-p", "process.platform + ' ' + process.arch").split()
         lock = json.loads((FRONTEND / "package-lock.json").read_text(encoding="utf-8"))
         installed = json.loads(
             (FRONTEND / "node_modules/.package-lock.json").read_text(encoding="utf-8")
@@ -249,15 +250,9 @@ def npm_ready() -> bool:
         for path, entry in packages.items():
             if not path:
                 continue
-            supported = all(
-                value in entry.get(key, [value])
-                for key, value in (("os", os_name), ("cpu", architecture))
-            )
             if path not in installed:
                 if entry.get("optional"):
                     continue
-                return False
-            if not supported:
                 return False
             metadata = json.loads((FRONTEND / path / "package.json").read_text(encoding="utf-8"))
             if metadata["version"] != entry["version"] or any(
@@ -268,6 +263,20 @@ def npm_ready() -> bool:
         if installed.keys() - (packages.keys() - {""}):
             return False
         frontend_tool("npm", "ls", "--all", "--offline")
+        # npm allows absent optional packages. Let Vite's native dependencies
+        # select and load their working bindings (including libc) themselves.
+        run(
+            "node",
+            "--input-type=module",
+            "-e",
+            "import { createRequire } from 'node:module';"
+            "import { pathToFileURL } from 'node:url';"
+            "const fromVite = createRequire("
+            "import.meta.resolve('vite/package.json'));"
+            "await import(pathToFileURL(fromVite.resolve('rolldown')).href);"
+            "fromVite('lightningcss');",
+            cwd=FRONTEND,
+        )
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError):
         return False
     return True
