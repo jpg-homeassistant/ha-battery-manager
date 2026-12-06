@@ -20,7 +20,6 @@ from homeassistant.helpers.storage import Store
 from .battery_catalog import Catalog, Match, Parts, load_catalog, lookup, unknown_parts
 from .const import DOMAIN, SIGNAL_INVENTORY_CHANGED
 from .discovery import (
-    BatterySet,
     Inventory,
     Reading,
     Source,
@@ -95,6 +94,10 @@ class BatteryManager:
         self._parts_store: Store[dict[str, dict[str, Parts]]] = Store(
             hass, 1, f"{DOMAIN}.battery_parts", atomic_writes=True
         )
+        self._names: dict[str, str] = {}
+        self._names_store: Store[dict[str, str]] = Store(
+            hass, 1, f"{DOMAIN}.battery_names", atomic_writes=True
+        )
         self._settings_lock = Lock()
         self._accept_updates = True
 
@@ -115,6 +118,7 @@ class BatteryManager:
         self._assignments = await self._store.async_load() or {}
         self._information = await self._information_store.async_load() or {}
         self._parts = await self._parts_store.async_load() or {}
+        self._names = await self._names_store.async_load() or {}
         try:
             catalog = await self.hass.async_add_executor_job(load_catalog)
             self._catalog_match = lru_cache(maxsize=1024)(partial(lookup, catalog))
@@ -145,18 +149,71 @@ class BatteryManager:
             device.manufacturer, device.model, device.model_id, device.hw_version
         )
 
+    def _orphan(self, registry_id: str) -> Reading | None:
+        return next(
+            (
+                reading
+                for reading in self._readings.values()
+                if reading.source.registry_id == registry_id and reading.source.device_id is None
+            ),
+            None,
+        )
+
+    def battery_name(self, key: str) -> str:
+        """Return the shared label for an inventory item."""
+        return self._names.get(key, "")
+
+    async def async_save_name(
+        self, key: str, name: str, expected: str, can_edit: Callable[[str], bool]
+    ) -> bool:
+        """Save a label only when the complete current item is writable."""
+        async with self._settings_lock:
+            if not self._accept_updates or expected != self.battery_name(key):
+                return False
+            if key.startswith("source:"):
+                orphan = self._orphan(key.removeprefix("source:"))
+                sources = [orphan.source.entity_id] if orphan is not None else []
+            else:
+                sources = [
+                    reading.source.entity_id
+                    for reading in self._readings.values()
+                    if reading.source.device_id == key
+                ]
+            if not sources or not all(can_edit(entity_id) for entity_id in sources):
+                return False
+            updated = self._names.copy()
+            if name:
+                updated[key] = name
+            else:
+                updated.pop(key, None)
+            if updated != self._names:
+                await self._names_store.async_save(updated)
+                if await self._names_store.async_load() != updated:
+                    return False
+                self._names = updated
+                self._notify()
+            return True
+
     async def async_save_parts(
         self, device_id: str, changes: list[PartsChange], can_edit: Callable[[str], bool]
     ) -> bool:
-        """Save independently overridden fields for authorized physical sets."""
+        """Save complete overrides for authorized sets or an unassociated reading."""
         async with self._settings_lock:
             if not self._accept_updates:
                 return False
-            eligible: dict[str | None, BatterySet] = {
-                row.assignment_id: row
-                for row in self.battery_sets({device_id}).sets
-                if all(can_edit(reading.source.entity_id) for reading in row.readings)
-            }
+            eligible: dict[str | None, list[str]] = {}
+            if device_id.startswith("source:"):
+                orphan = self._orphan(device_id.removeprefix("source:"))
+                if orphan is not None and can_edit(orphan.source.entity_id):
+                    eligible[None] = [orphan.source.registry_id]
+            else:
+                eligible = {
+                    row.assignment_id: sorted(
+                        reading.source.registry_id for reading in row.readings
+                    )
+                    for row in self.battery_sets({device_id}).sets
+                    if all(can_edit(reading.source.entity_id) for reading in row.readings)
+                }
             ids = {change["id"] for change in changes}
             if len(ids) != len(changes) or not ids <= eligible.keys():
                 return False
@@ -164,15 +221,16 @@ class BatteryManager:
             sets = updated.get(device_id, {}).copy()
             for change in changes:
                 assignment = change["id"]
-                current_sources = sorted(
-                    reading.source.registry_id for reading in eligible[assignment].readings
-                )
+                current_sources = eligible[assignment]
                 if current_sources != sorted(change["sources"]) or (
                     self.manual_parts(device_id, assignment) != change["expected"]
                 ):
                     return False
                 manual = change["manual"]
-                if any(value is not None for value in manual.values()):
+                specified = sum(value is not None for value in manual.values())
+                if specified == 1:
+                    return False
+                if specified == 2:
                     sets[assignment or ""] = manual
                 else:
                     sets.pop(assignment or "", None)

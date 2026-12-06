@@ -18,6 +18,14 @@ Design each workflow around the user's battery task. Offer useful defaults, sett
 
 Before changing a control, check its equivalent in the tagged Home Assistant frontend. Follow its navigation, control semantics, layout and theme conventions. Reuse an upstream component only when its public contract and availability across supported series are established. Otherwise use accessible native controls, theme variables and logical layout, preserving keyboard, touch, RTL and disabled behavior.
 
+### Automation First
+
+Expose battery data and meaningful transitions through supported Home Assistant actions and triggers when authorization can be preserved. Apply access control before returning data or emitting signals. Reuse the canonical inventory; avoid polling, default notifications and integration-owned helper entities. Document permissions, recovery and examples.
+
+### Internationalization
+
+Prefer supported Home Assistant translations. Load only needed panel dictionaries locally on demand, validate keys and placeholders in CI, and keep whole dictionaries out of the JavaScript. Document deviations, preserve the bundle cap and update affected locales with each change. English and Spanish are required until the remaining official Home Assistant locales are incorporated and reviewed.
+
 ### Continuous Home Assistant Compatibility
 
 Device Battery Manager must maintain a verifiable compatibility strategy with supported Home Assistant versions, anticipate breaking changes, and allow production compatibility fixes independently of ongoing feature development. See [Compatibility](docs/COMPATIBILITY.md) for the rolling stable window, evidence requirements and authorized hotfix workflow.

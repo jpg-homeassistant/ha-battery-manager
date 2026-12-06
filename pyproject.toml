@@ -12,6 +12,7 @@ explicit_package_bases = true
 [[tool.mypy.overrides]]
 module = [
   "custom_components.device_battery_manager",
+  "custom_components.device_battery_manager.actions",
   "custom_components.device_battery_manager.manager",
   "custom_components.device_battery_manager.panel",
   "custom_components.device_battery_manager.websocket",

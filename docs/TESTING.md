@@ -48,3 +48,16 @@ See [Home Assistant compatibility and maintenance](COMPATIBILITY.md) for the rol
 
 
 Catalog tests verify the pinned data hashes, schema assertions, qualifiers, ambiguity and no-op updates. Core fixtures cover write permissions, conflict detection, per-set separation, reload and independent manual values. Synthetic browser checks exercise the detail modal, default/individual visibility, prefill, cancel, save/retry, and restoring automatic values.
+
+### External resources and laboratory fixes
+
+Run the existing grouping, localization and preference-switch HTML fixtures against
+the shipped panel JavaScript with synthetic inventory responses. The switch
+fixture measures row starts and switch end coordinates at 280 and 480 CSS pixels
+in both text directions, wraps a long label and checks single activation.
+The localization fixture controls fetch responses to exercise requested locale,
+fallback, cache, failure, retry, stale responses, invalid tags and dual plurals.
+The quality suite verifies unique keys, placeholders and packaged locale files.
+Repeat accessibility and entity state localization checks in the isolated
+Home Assistant lab. Exercise legacy partial data, orphan reassociation,
+duplicate names across pages, partial saves and explicit restores.

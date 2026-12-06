@@ -13,5 +13,37 @@
   },
   "common": {
     "sidebar_title": "Baterías"
+  },
+  "services": {
+    "get_batteries": {
+      "name": "Consultar baterías",
+      "description": "Devuelve el inventario actual de baterías al que tienes acceso.",
+      "fields": {
+        "area": {
+          "name": "Área"
+        },
+        "status": {
+          "name": "Estado"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "inventory_unavailable": {
+      "message": "El inventario de baterías no está disponible."
+    }
+  },
+  "selector": {
+    "query_status": {
+      "options": {
+        "all": "Todas",
+        "attention": "Requieren atención",
+        "critical": "Críticas",
+        "low": "Bajas",
+        "normal": "Normales",
+        "unknown": "Desconocidas",
+        "unavailable": "No disponibles"
+      }
+    }
   }
 }

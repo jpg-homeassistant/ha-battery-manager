@@ -1,0 +1,18 @@
+get_batteries:
+  fields:
+    status:
+      default: all
+      selector:
+        select:
+          translation_key: query_status
+          options:
+            - all
+            - attention
+            - critical
+            - low
+            - normal
+            - unknown
+            - unavailable
+    area:
+      selector:
+        area: {}

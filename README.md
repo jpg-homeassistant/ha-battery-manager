@@ -19,3 +19,5 @@ We acknowledge Home Assistant, Battery Notes and the open-source projects listed
 Home Assistant OS and Home Assistant Container are supported targets. Docker or Rancher Desktop is recommended for isolated development tests. See [container development](docs/DEVELOPMENT.md#container-development). Isolated Container review has begun; final real-installation acceptance and HA OS verification remain pending. The panel ships as self-contained JavaScript so Node.js is needed only for development builds in CI.
 
 For current evidence and onboarding, see [Status](docs/STATUS.md), [AGENTS.md](AGENTS.md) and [ADRs](docs/adr/README.md).
+
+See [Battery queries and automation authorization](docs/AUTOMATIONS.md) for action examples and current execution limits.

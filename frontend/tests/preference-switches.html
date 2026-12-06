@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Preference switch alignment regression</title>
+<output>Running</output>
+<script type="module">
+import "../../custom_components/device_battery_manager/www/panel.js";
+
+const output = document.querySelector("output");
+const panel = document.createElement("device-battery-manager-panel");
+panel.hass = {
+  language: "en", user: { id: "switch-alignment", is_admin: false },
+  connection: {
+    async subscribeMessage(handler) {
+      handler({ available: true, items: [], total: 0, next_offset: null });
+      return async () => {};
+    },
+  },
+};
+document.body.append(panel);
+const check = (condition, message) => { if (!condition) throw new Error(message); };
+
+try {
+  const deadline = performance.now() + 4000;
+  while (!panel.shadowRoot?.querySelector("#presentation")) {
+    check(performance.now() < deadline, "Panel translations did not load");
+    await new Promise(requestAnimationFrame);
+  }
+  const dialog = panel.shadowRoot.querySelector("#presentation");
+  dialog.showModal();
+  const inputs = [...dialog.querySelectorAll('input[role="switch"]')];
+  check(inputs.length === 4, "Expected four switches");
+  for (const width of [280, 480]) {
+    dialog.style.inlineSize = `${width}px`;
+    for (const direction of ["ltr", "rtl"]) {
+      dialog.dir = direction;
+      const spans = inputs.map((input) => input.labels[0].querySelector("span"));
+      spans[0].textContent = "Long translated label ".repeat(9);
+      const rects = inputs.map((input) => input.getBoundingClientRect());
+      const edge = direction === "rtl" ? "left" : "right";
+      for (const [index, input] of inputs.entries()) {
+        const rect = input.labels[0].getBoundingClientRect();
+        check(Math.abs(rects[index][edge] - rects[0][edge]) < 1, "Switch columns differ");
+        check(Math.abs(rects[index][edge] - rect[edge]) < 2, "Switch misses row end");
+        const start = direction === "rtl" ? "right" : "left";
+        check(Math.abs(spans[index].getBoundingClientRect()[start] - rect[start]) < 2,
+          "Label misses row start");
+      }
+    }
+  }
+  let changes = 0;
+  const input = inputs[0];
+  const wasChecked = input.checked;
+  input.addEventListener("change", () => changes++);
+  input.labels[0].querySelector("span").click();
+  check(input.checked !== wasChecked && changes === 1, "Row must toggle exactly once");
+  input.focus();
+  check(panel.shadowRoot.activeElement === input, "Switch must accept keyboard focus");
+  output.textContent = "Passed";
+} catch (error) {
+  output.textContent = String(error);
+  throw error;
+} finally {
+  panel.remove();
+  localStorage.removeItem("device_battery_manager:view:switch-alignment");
+}
+</script>
+</html>

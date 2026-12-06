@@ -1,5 +1,6 @@
 """Expose a permission-filtered inventory through Home Assistant WebSocket."""
 
+from collections import Counter
 from collections.abc import Callable
 from typing import Any
 
@@ -55,6 +56,7 @@ def async_setup_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, _information_options)
     websocket_api.async_register_command(hass, _save_information)
     websocket_api.async_register_command(hass, _save_battery_parts)
+    websocket_api.async_register_command(hass, _save_battery_name)
 
 
 def _source(manager: BatteryManager, reading: Reading) -> dict[str, Any]:
@@ -79,9 +81,19 @@ def _snapshot(
         return {"available": False, "items": [], "next_offset": None, "total": 0}
 
     permissions = connection.user.permissions
-    inventory = manager.visible_inventory(
-        lambda entity_id: permissions.check_entity(entity_id, POLICY_READ)
+    return authorized_inventory(
+        hass, manager, lambda entity_id: permissions.check_entity(entity_id, POLICY_READ), query
     )
+
+
+def authorized_inventory(
+    hass: HomeAssistant,
+    manager: BatteryManager,
+    can_read: Callable[[str], bool],
+    query: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Project the canonical inventory before producing UI or action results."""
+    inventory = manager.visible_inventory(can_read)
     devices: dict[str, dict[str, Any]] = {}
 
     def device_item(device_id: str) -> dict[str, Any]:
@@ -129,7 +141,26 @@ def _snapshot(
                 }
             )
 
-    result = _query_rows([*devices.values(), *orphans], query)
+    rows = [*devices.values(), *orphans]
+    for item in rows:
+        identity = item["device_id"]
+        original = item["name"]
+        if identity is None:
+            source = item["unassigned"][0]
+            identity = f"source:{source['id']}"
+            original = source["name"] or source["entity_id"]
+            item["orphan_parts"] = {
+                "automatic": Match().parts(),
+                "manual": manager.manual_parts(identity, None),
+                "ambiguous": False,
+            }
+        item["original_name"] = original
+        item["custom_name"] = manager.battery_name(identity)
+        item["name"] = item["custom_name"] or original
+    if query is not None:
+        _identify_duplicate_labels(rows)
+
+    result = _query_rows(rows, query) if query is not None else {"items": rows}
     page_devices = {row["device_id"] for row in result["items"] if row["device_id"] and row["sets"]}
     # A permission-filtered subset cannot establish device-wide set identity.
     physical = manager.battery_sets(page_devices) if page_devices else None
@@ -160,10 +191,37 @@ def _snapshot(
                     "manual": manager.manual_parts(device_id, assignment),
                     "ambiguous": auto.ambiguous,
                 }
-            item["information"] = manager.information(
-                device_id, lambda entity_id: permissions.check_entity(entity_id, POLICY_READ)
-            )
+            if query is not None:
+                item["information"] = manager.information(device_id, can_read)
     return result
+
+
+def _identify_duplicate_labels(rows: list[dict[str, Any]]) -> None:
+    def identity(item: dict[str, Any]) -> tuple[str, str | None]:
+        return (item["name"] or "").casefold(), item["area"]["id"] if item["area"] else None
+
+    names = Counter(identity(item)[0] for item in rows)
+    per_area = Counter(identity(item) for item in rows)
+    per_original = Counter(
+        (*identity(item), (item["original_name"] or "").casefold()) for item in rows
+    )
+    for item in rows:
+        key = identity(item)
+        if names[key[0]] <= 1:
+            continue
+        same_area = per_area[key] > 1
+        item["duplicate_area"] = same_area
+        if same_area:
+            original = item["original_name"]
+            if (
+                original
+                and original.casefold() != key[0]
+                and per_original[(*key, original.casefold())] == 1
+            ):
+                item["name_context"] = original
+            else:
+                sources = item["unassigned"] or (item["sets"][0]["sources"] if item["sets"] else [])
+                item["name_context"] = sources[0]["entity_id"] if sources else None
 
 
 def _describe_row(item: dict[str, Any]) -> dict[str, set[str]]:
@@ -236,7 +294,11 @@ def _query_rows(rows: list[dict[str, Any]], query: dict[str, Any]) -> dict[str, 
             for source in sources
         ):
             continue
-        names = [item["name"], item["area"]["name"] if item["area"] else None]
+        names = [
+            item["name"],
+            item.get("original_name"),
+            item["area"]["name"] if item["area"] else None,
+        ]
         names.extend(source["name"] for source in sources)
         names.extend(source["entity_id"] for source in sources)
         if not search or any(name and search in name.casefold() for name in names):
@@ -246,7 +308,7 @@ def _query_rows(rows: list[dict[str, Any]], query: dict[str, Any]) -> dict[str, 
         if item["device_id"] is not None:
             return (item["name"] or "").casefold(), item["device_id"]
         source = item["unassigned"][0]
-        return (source["name"] or source["entity_id"]).casefold(), source["id"]
+        return (item["name"] or source["entity_id"]).casefold(), source["id"]
 
     def sort_key(item: dict[str, Any]) -> str | float:
         match query["order_by"]:
@@ -487,6 +549,43 @@ _PARTS = {
         None, probatio.All(int, _battery_quantity, probatio.Range(min=1, max=MAX_QUANTITY))
     ),
 }
+
+
+def _custom_name(value: str) -> str:
+    if value and not value.isprintable():
+        raise ValueError("Battery name must be printable")
+    return value
+
+
+@websocket_api.websocket_command(
+    {
+        "type": f"{DOMAIN}/save_battery_name",
+        probatio.Required("key"): _DEVICE_ID,
+        probatio.Required("name"): probatio.All(
+            str, str.strip, probatio.Length(max=60), _custom_name
+        ),
+        probatio.Required("expected"): probatio.All(str, probatio.Length(max=60)),
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _save_battery_name(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    manager = hass.data.get(ACTIVE_MANAGER)
+    if (
+        manager is None
+        or not connection.user.is_active
+        or not await manager.async_save_name(
+            msg["key"],
+            msg["name"],
+            msg["expected"],
+            lambda entity_id: connection.user.permissions.check_entity(entity_id, POLICY_READ),
+        )
+    ):
+        connection.send_error(msg["id"], "unavailable", "Battery name could not be saved")
+        return
+    connection.send_result(msg["id"])
 
 
 @websocket_api.websocket_command(

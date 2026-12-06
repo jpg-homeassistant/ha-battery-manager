@@ -12,11 +12,13 @@ if TYPE_CHECKING:
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register process-wide commands once."""
+    from .actions import async_setup_actions
     from .panel import async_setup_asset
     from .websocket import async_setup_commands
 
     await async_setup_asset(hass)
     async_setup_commands(hass)
+    async_setup_actions(hass)
     return True
 
 
@@ -66,6 +68,6 @@ async def async_remove_entry(hass: HomeAssistant, entry: BatteryConfigEntry) -> 
 
     from .const import DOMAIN
 
-    for suffix in ("assignments", "information", "battery_parts"):
+    for suffix in ("assignments", "information", "battery_parts", "battery_names"):
         store: Store[dict[str, str]] = Store(hass, 1, f"{DOMAIN}.{suffix}")
         await store.async_remove()

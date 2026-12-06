@@ -1,10 +1,8 @@
 import { css, html, LitElement, nothing } from "lit";
 import type { PropertyValues, TemplateResult } from "lit";
-import english from "./en.json";
-import spanish from "./es.json";
+import { loadMessages, languageTag } from "./messages";
+import type { Message, Messages } from "./messages";
 
-type Message = keyof typeof english;
-const catalogs: Record<string, Record<Message, string>> = { en: english, es: spanish };
 type Status = "normal" | "low" | "critical" | "unknown" | "unavailable";
 type Availability = "complete" | "partial" | "no_data";
 type Unsubscribe = () => Promise<void>;
@@ -19,7 +17,7 @@ type Source = {
 };
 type BatteryParts = { battery_type: string | null; battery_quantity: number | null };
 type BatteryDetails = { automatic: BatteryParts; manual: BatteryParts; ambiguous: boolean };
-type PartsDraft = { id: string | null; sources: string[]; manual: BatteryParts; initial: BatteryParts; inputs: (string | undefined)[] };
+type PartsDraft = { id: string | null; sources: string[]; manual: BatteryParts; initial: BatteryParts; inputs?: string[]; mode: string };
 const PART_KEYS = ["battery_type", "battery_quantity"] as const;
 type BatterySet = {
   parts?: BatteryDetails;
@@ -30,9 +28,14 @@ type BatterySet = {
 };
 type Grouping = "none" | "room" | "status" | "level";
 type Information = { id: string; entity_id: string; label: string; name: string; value: string; unit: string };
-type CardDraft = { parts: PartsDraft[]; inherit: boolean; fields: string[]; information: Information[]; original: string };
+type CardDraft = { name: string; initialName: string; parts: PartsDraft[]; inherit: boolean; fields: string[]; information: Information[]; original: string };
 type Item = {
   information?: Information[];
+  orphan_parts?: BatteryDetails;
+  custom_name?: string;
+  original_name?: string | null;
+  duplicate_area?: boolean;
+  name_context?: string;
   group?: string;
   device_id: string | null;
   name: string | null;
@@ -65,6 +68,8 @@ type Hass = {
   language: string;
   locale?: { language?: string };
   user?: { id: string; is_admin: boolean };
+  states?: Record<string, { entity_id: string; state: string; attributes: Record<string, unknown> }>;
+  formatEntityState?(state: NonNullable<Hass["states"]>[string], value?: string): string;
   callWS<T>(message: Record<string, unknown>): Promise<T>;
   connection: {
     subscribeMessage<T>(
@@ -87,6 +92,7 @@ const GLYPHS = {
   "cards": "M3 11H11V3H3M5 5H9V9H5M13 21H21V13H13M15 15H19V19H15M3 21H11V13H3M5 15H9V19H5M13 3V11H21V3M19 9H15V5H19Z",
   "table": "M5,4H19A2,2 0 0,1 21,6V18A2,2 0 0,1 19,20H5A2,2 0 0,1 3,18V6A2,2 0 0,1 5,4M5,8V12H11V8H5M13,8V12H19V8H13M5,14V18H11V14H5M13,14V18H19V14H13Z",
   "filters": "M6,13H18V11H6M3,6V8H21V6M10,18H14V16H10V18Z",
+  "delete": "M6 19C6 20.1 6.9 21 8 21H16C17.1 21 18 20.1 18 19V7H6M19 4H15.5L14.5 3H9.5L8.5 4H5V6H19Z",
   "search": "M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z",
   "back": "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z",
   "close": "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z",
@@ -105,6 +111,8 @@ const icon = (name: keyof typeof GLYPHS, percent?: number, binary?: Status) => h
     <rect x="8" y=${20 - (percent ?? 0) * .14} width="8" height=${(percent ?? 0) * .14}></rect>
   </svg>`;
 const itemKey = (item: Item) => item.device_id ?? item.unassigned[0]?.id ?? "";
+
+const sharedKey = (item: Item) => item.device_id ?? `source:${itemKey(item)}`;
 
 class DeviceBatteryPanel extends LitElement {
   static override properties = {
@@ -166,7 +174,11 @@ class DeviceBatteryPanel extends LitElement {
     .name { display: block; min-inline-size: 0; overflow-wrap: anywhere; }
     .range { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
 
-    .checkbox :is(small,[role=switch]) { margin-inline-start: auto; }
+    label.checkbox.preference-switch {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; overflow-wrap: anywhere;
+      padding-block: .25rem; box-sizing: border-box; cursor: pointer;
+    }
+    .preference-switch input { margin-inline: 0; }
     .field-row { display: flex; align-items: center; gap: .25rem; }
     .field-row label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     dialog :is(select,input) { max-width: 100%; }
@@ -175,6 +187,14 @@ class DeviceBatteryPanel extends LitElement {
     [dir=rtl] .back svg { transform: scaleX(-1); }
 
     .detail-level { padding: .7rem; background: var(--secondary-background-color, Canvas); }
+    .dialog-header + .dialog-body { padding-block-start: .25rem; }
+    .dialog-body > .meta { margin-block-start: 0; }
+    .battery-parts { padding: .65rem; border-radius: .5rem; background: var(--secondary-background-color, Canvas); }
+    .battery-parts h3 { margin: 0 0 .35rem; }
+    .information-row, .information-picker { padding: .5rem; border-block-end: 1px solid var(--divider-color, GrayText); }
+    .information-heading { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+    .information-picker button { inline-size: 100%; text-align: start; }
+    .remove-info { color: var(--error-color, currentColor); background: color-mix(in srgb, var(--error-color, CanvasText) 12%, transparent); }
     .detail-level svg { width: 3rem; height: 3rem; }
     #name-tip { position: fixed; inset: auto; margin: 0; max-width: min(24rem, 95vw); overflow-wrap: anywhere; }
     .range :is(input,select) { width: 100%; }
@@ -254,9 +274,12 @@ class DeviceBatteryPanel extends LitElement {
   private declare confirming?: boolean;
   private declare showOrigin?: boolean;
   private sourceInitial = "";
+  private sourceGroupName = "";
   private discardTrigger?: HTMLElement;
   private declare cardDraft?: CardDraft;
   private declare informationOptions?: Information[];
+  private informationState?: "loading" | "error";
+  private partialSave = false;
   private declare informationSearch?: string;
   private declare saved?: string;
   private tipTarget?: HTMLElement;
@@ -312,6 +335,7 @@ class DeviceBatteryPanel extends LitElement {
   }
 
   protected override updated(): void {
+    if (this.messageLanguage !== this.locale) this.readMessages();
     const user = this.hass?.user?.id;
     const userChanged = this.preferencesUser !== user;
     if (userChanged) {
@@ -444,12 +468,33 @@ class DeviceBatteryPanel extends LitElement {
     this.focusAfterUpdate("#open-filters");
   }
 
+  private messageLanguage?: string;
+  private messages?: Messages;
+  private translationError = false;
+
   private get locale(): string {
-    return this.hass?.locale?.language || this.hass?.language || "en";
+    return languageTag(this.hass?.locale?.language || this.hass?.language);
+  }
+
+  private readMessages(): void {
+    const language = this.locale;
+    this.messageLanguage = language;
+    this.translationError = false;
+    this.messages = undefined;
+    void loadMessages(language).then((messages) => {
+      if (this.messageLanguage !== language) return;
+      this.messages = messages;
+      this.requestUpdate();
+    }, () => {
+      if (this.messageLanguage !== language) return;
+      this.translationError = true;
+      this.requestUpdate();
+    });
+    this.requestUpdate();
   }
 
   private t(key: Message): string {
-    return (catalogs[this.locale] ?? catalogs[this.locale.split("-")[0]] ?? english)[key];
+    return this.messages?.[key] ?? "";
   }
 
   private itemTitle(item: Item): string {
@@ -684,6 +729,7 @@ class DeviceBatteryPanel extends LitElement {
           this.editorChoice = assignment !== null ? `existing:${assignment}`
             : item.unassigned.includes(source) ? "pending" : "automatic";
           this.sourceInitial = this.editorChoice;
+          this.sourceGroupName = "";
           this.saveFailed = false;
           this.focusAfterUpdate("#assignment-choice");
         }}>${this.t("configure")}</button>` : nothing}</li>`;
@@ -694,11 +740,21 @@ class DeviceBatteryPanel extends LitElement {
     const information = (item.information ?? []).map((row) => ({ ...row }));
     this.informationOptions = undefined;
     this.informationSearch = "";
+    this.informationState = undefined;
+    this.partialSave = false;
     this.cardDraft = {
-      parts: (item.sets ?? []).flatMap(({ assignment_id, parts, sources }) => parts ? [{
-        id: assignment_id, sources: sources.map(({ id }) => id), manual: { ...parts.manual },
-        initial: { ...parts.manual }, inputs: PART_KEYS.map((key) => parts.manual[key]?.toString()),
-      }] : []),
+      name: item.custom_name ?? "",
+      initialName: item.custom_name ?? "",
+      parts: this.batteryRows(item).flatMap(({ assignment_id, parts, sources }) => {
+        if (!parts) return [];
+        const initial = { ...parts.manual };
+        const known = PART_KEYS.filter((key) => initial[key] != null).length;
+        return [{
+          id: assignment_id, sources: sources.map(({ id }) => id), manual: initial, initial,
+          mode: known === 2 ? "custom" : known === 1 ? "legacy" : "automatic",
+          inputs: known === 2 ? PART_KEYS.map((key) => String(initial[key])) : undefined,
+        }];
+      }),
       inherit: !Array.isArray(customized),
       fields: [...(Array.isArray(customized) ? customized : this.preferences.fields)],
       information,
@@ -745,7 +801,7 @@ class DeviceBatteryPanel extends LitElement {
     if (this.editing) return this.editorChoice !== this.sourceInitial;
     const draft = this.cardDraft;
     const previous = this.preferences.customized[this.selected];
-    return !!draft && (draft.inherit !== !Array.isArray(previous)
+    return !!draft && (draft.name.trim() !== draft.initialName || draft.inherit !== !Array.isArray(previous)
       || (!draft.inherit && JSON.stringify(draft.fields) !== JSON.stringify(previous))
       || this.informationFields(draft) !== draft.original || draft.parts.some(this.partsChanged));
   }
@@ -761,7 +817,7 @@ class DeviceBatteryPanel extends LitElement {
 
   private async saveCardSettings(item: Item): Promise<void> {
     const draft = this.cardDraft;
-    if (!draft || this.saving) return;
+    if (!draft || this.saving || !this.canSave()) return;
     const controls = this.renderRoot.querySelector<HTMLFormElement>("#battery-parts");
     if (controls && !controls.reportValidity()) return;
     const user = this.hass?.user?.id;
@@ -769,6 +825,15 @@ class DeviceBatteryPanel extends LitElement {
     this.saving = true;
     this.saveFailed = false;
     try {
+      if (draft.name.trim() !== draft.initialName) {
+        const name = draft.name.trim();
+        await this.hass?.callWS({
+          type: `${DOMAIN}/save_battery_name`, key: sharedKey(item), name, expected: draft.initialName,
+        });
+        draft.initialName = name;
+        this.partialSave = true;
+        if (this.hass?.user?.id !== user || this.selected !== selected) return;
+      }
       const fields = this.informationFields(draft);
       if (fields !== draft.original) {
         if (!item.device_id || !this.hass?.user?.is_admin) throw new Error();
@@ -777,13 +842,14 @@ class DeviceBatteryPanel extends LitElement {
           expected: JSON.parse(draft.original),
         });
         draft.original = fields;
+        this.partialSave = true;
       }
       if (this.hass?.user?.id !== user || this.selected !== selected) return;
       const changes = draft.parts.filter(this.partsChanged);
       if (changes.length) {
-        if (!item.device_id || !this.hass?.user?.is_admin) throw new Error();
+        if (!this.hass?.user?.is_admin) throw new Error();
         await this.hass.callWS({
-          type: `${DOMAIN}/save_battery_parts`, device_id: item.device_id,
+          type: `${DOMAIN}/save_battery_parts`, device_id: sharedKey(item),
           changes: changes.map(({ id, sources, manual, initial }) => ({ id, sources, manual, expected: initial })),
         });
         if (this.hass?.user?.id !== user || this.selected !== selected) return;
@@ -799,16 +865,28 @@ class DeviceBatteryPanel extends LitElement {
     } finally { this.saving = false; }
   }
 
+  private canSave(): boolean {
+    return this.settingsChanged() && !this.cardDraft?.parts.some(({ mode, manual }) =>
+      mode === "custom" && (!manual.battery_type || !Number.isInteger(manual.battery_quantity)
+        || manual.battery_quantity! < 1 || manual.battery_quantity! > 64));
+  }
+
   private async loadInformation(item: Item): Promise<void> {
     const draft = this.cardDraft;
-    this.saveFailed = false;
+    this.informationState = "loading";
+    this.requestUpdate();
     try {
       const options = await this.hass?.callWS<Information[]>({
         type: `${DOMAIN}/information_options`, device_id: item.device_id,
       });
       if (this.cardDraft === draft && this.hass?.user?.is_admin) this.informationOptions = options;
     } catch {
-      if (this.cardDraft === draft) this.saveFailed = true;
+      if (this.cardDraft === draft) this.informationState = "error";
+    } finally {
+      if (this.cardDraft === draft) {
+        if (this.informationState === "loading") this.informationState = undefined;
+        this.requestUpdate();
+      }
     }
   }
 
@@ -833,6 +911,8 @@ class DeviceBatteryPanel extends LitElement {
   }
 
   private infoValue(row: Information): string {
+    const state = this.hass?.states?.[row.entity_id];
+    if (state && this.hass?.formatEntityState) return this.hass.formatEntityState(state, row.value);
     return row.value === "unknown" || row.value === "unavailable"
       ? this.t(row.value) : [row.value, row.unit].filter(Boolean).join(" ");
   }
@@ -841,9 +921,15 @@ class DeviceBatteryPanel extends LitElement {
     return PART_KEYS.some((key) => manual[key] !== initial[key]);
   }
 
+  private batteryRows(item: Item) {
+    return item.orphan_parts
+      ? [{ assignment_id: null, parts: item.orphan_parts, sources: item.unassigned }]
+      : item.sets;
+  }
+
   private partsText(item: Item, full = false, draft?: PartsDraft[]) {
-    const rows = item.sets.map(({ parts, assignment_id }, index) => {
-      if (!parts) return nothing;
+    const rows = this.batteryRows(item).map(({ parts, assignment_id }, index) => {
+      if (!parts) return full ? html`<small>${assignment_id ? `${assignment_id}: ` : ""}${this.t("unknown")}</small>` : nothing;
       const manual = draft?.find(({ id }) => id === assignment_id)?.manual ?? parts.manual;
       const type = manual.battery_type ?? parts.automatic.battery_type;
       const quantity = manual.battery_quantity ?? parts.automatic.battery_quantity;
@@ -862,28 +948,37 @@ class DeviceBatteryPanel extends LitElement {
 
   private editParts(item: Item, draft: CardDraft) {
     return html`<form id="battery-parts" @submit=${(event: Event) => event.preventDefault()}>
-      <p>${this.t("partsHelp")}</p>
       ${draft.parts.map((row) => {
-        const automatic = item.sets.find(({ assignment_id, sources }) => assignment_id === row.id
-          && sources.length === row.sources.length && sources.every(({ id }) => row.sources.includes(id)))?.parts?.automatic;
-        return automatic ? html`<fieldset><legend>${row.id || this.t("batteryParts")}</legend>
-        ${PART_KEYS.map((key, index) => {
-          const numeric = key === "battery_quantity";
-          const manual = row.manual[key] != null;
-          const apply = () => {
-            row.manual = { ...row.manual, [key]: numeric ? Number(row.inputs[index]) : (row.inputs[index] ?? "").trim() };
-            this.requestUpdate();
-          };
-          return html`<label class="checkbox"><input type="checkbox" .checked=${manual}
-            @change=${() => { if (manual) {
-              row.manual = { ...row.manual, [key]: null }; this.requestUpdate();
-            } else { row.inputs[index] ??= String(automatic[key] ?? ""); apply(); } }}>${this.t(numeric ? "customQuantity" : "customType")}
-            <small>${this.t("automaticParts")}: ${automatic[key] ?? this.t("unknown")}</small></label>
-            ${manual ? html`<input aria-label=${this.t(key)} required maxlength="48" min="1" max="64"
-              type=${numeric ? "number" : "text"} .value=${row.inputs[index] ?? ""}
-              @input=${(event: Event) => { row.inputs[index] = (event.target as HTMLInputElement).value; apply(); }}>` : nothing}`;
-        })}
-      </fieldset>` : nothing; })}
+        const update = () => {
+          row.manual = row.mode === "custom" && row.inputs ? {
+            battery_type: row.inputs[0].trim(),
+            battery_quantity: Number(row.inputs[1]),
+          } : row.mode === "legacy" ? row.initial : { battery_type: null, battery_quantity: null };
+          this.requestUpdate();
+        };
+        return html`<fieldset><legend>${row.id || this.t("batteryParts")}</legend>
+          <label>${this.t("partsMode")}<select .value=${row.mode} @change=${(event: Event) => {
+            row.mode = (event.target as HTMLSelectElement).value;
+            if (row.mode === "custom" && !row.inputs) {
+              const auto = this.batteryRows(item).find(({ assignment_id }) => assignment_id === row.id)?.parts?.automatic;
+              row.inputs = PART_KEYS.map((key) => String(row.initial[key] ?? auto?.[key] ?? ""));
+            }
+            update();
+          }}>
+            ${row.mode === "legacy" ? html`<option value="legacy" selected disabled>${this.t("legacyParts")}</option>` : nothing}
+            <option value="automatic">${this.t("automaticMode")}</option>
+            <option value="custom">${this.t("customMode")}</option>
+          </select></label>
+          ${row.mode === "custom" ? html`<div class="range">${PART_KEYS.map((key, index) => html`
+            <label>${this.t(key)}<input required maxlength="48" min="1" max="64"
+              type=${index ? "number" : "text"} .value=${row.inputs?.[index] ?? ""}
+              @input=${(event: Event) => {
+                if (row.inputs) row.inputs[index] = (event.target as HTMLInputElement).value;
+                update();
+              }}></label>
+          `)}</div>` : nothing}
+        </fieldset>`;
+      })}
     </form>`;
   }
 
@@ -907,35 +1002,46 @@ class DeviceBatteryPanel extends LitElement {
     const options = this.informationOptions?.filter((row) =>
       !draft.information.some(({ id }) => id === row.id) &&
       row.name.toLocaleLowerCase(this.locale).includes(this.informationSearch?.trim().toLocaleLowerCase(this.locale) ?? ""));
-    const ambiguous = item.unassigned.length;
-    return html`${canAdd && draft.parts.length ? this.editParts(item, draft) : nothing}<h3>${this.t("customizeCard")}</h3>
+    const ambiguous = item.device_id && item.unassigned.length;
+    return html`${this.hass?.user?.is_admin ? html`
+      <label>${this.t("customName")}<input maxlength="60" placeholder=${item.original_name ?? ""}
+        .value=${draft.name} @input=${(event: Event) => {
+          draft.name = (event.target as HTMLInputElement).value; this.requestUpdate();
+        }}></label>
+      ${item.original_name ? html`<small>${this.t("originalName")}: ${item.original_name}</small>` : nothing}
+      ${draft.parts.length ? this.editParts(item, draft) : nothing}` : nothing}<h3>${this.t("customizeCard")}</h3>
       <label class="checkbox"><input type="checkbox" .checked=${draft.inherit}
         @change=${() => update({ inherit: !draft.inherit })}>${this.t("useDefaults")}</label>
       ${this.fieldList(labels, draft.inherit ? this.preferences.fields : draft.fields,
         (fields) => update({ fields }), draft.inherit)}
       ${canAdd || information.length ? html`<h3>${this.t("additionalInfo")}</h3>`
         : html`<p><small>${this.t(item.device_id ? "informationAdmin" : "informationUnlinked")}</small></p>`}
-      ${information.map((row) => html`<div class="field-row">
-        <label>${row.name} · ${this.infoValue(visible.get(row.id) ?? row)}${this.hass?.user?.is_admin ? html`
-          <input maxlength="60" aria-label=${this.t("customLabel") + " " + row.name}
-            .value=${row.label} @input=${(event: Event) => { row.label = (event.target as HTMLInputElement).value; this.requestUpdate(); }}>` : nothing}</label>
-        ${this.hass?.user?.is_admin ? html`<button type="button" @click=${() => update({
-          information: draft.information.filter((field) => field.id !== row.id),
-          fields: draft.fields.filter((key) => key !== row.id),
-        })}>${this.t("remove")}</button>` : nothing}
+      ${information.map((row) => html`<div class="information-row">
+        <div class="information-heading"><strong dir="auto">${row.name}</strong>
+        ${canAdd ? html`<button class="remove-info" type="button" aria-label=${this.t("removeInfo") + " " + row.name}
+          title=${this.t("removeInfo")} @click=${() => update({
+            information: draft.information.filter((field) => field.id !== row.id),
+            fields: draft.fields.filter((key) => key !== row.id),
+          })}>${icon("delete")}</button>` : nothing}</div>
+        <small>${this.infoValue(visible.get(row.id) ?? row)}</small>
+        ${canAdd ? html`<label>${this.t("customName")}<input maxlength="60" placeholder=${row.name}
+          .value=${row.label} @input=${(event: Event) => { row.label = (event.target as HTMLInputElement).value; this.requestUpdate(); }}></label>` : nothing}
       </div>`)}
-      ${canAdd ? options ? html`
-        <label>${this.t("searchInfo")}<input type="search" .value=${this.informationSearch ?? ""}
-          @input=${(event: Event) => this.informationSearch = (event.target as HTMLInputElement).value}></label>
+      ${canAdd ? options ? html`<div class="information-picker">
+        <label>${this.t("addInfo")}<span class="search">${icon("search")}<input type="search" .value=${this.informationSearch ?? ""}
+          placeholder=${this.t("searchInfo")}
+          @input=${(event: Event) => this.informationSearch = (event.target as HTMLInputElement).value}></span></label>
         ${options.length ? html`<div class="area-options">${options.map((row) => html`
           <button type="button" class="link" ?disabled=${draft.information.length >= 16} @click=${() => update({
             information: [...draft.information, { ...row }],
-          })}>${row.name} · ${this.infoValue(row)}</button>`)}</div>`
-          : html`<p>${this.t("noInformationOptions")}</p>`}`
-        : html`<button type="button" @click=${() => void this.loadInformation(item)}>${this.t("addInfo")}</button>`
+          })}>${row.name} <span aria-hidden="true">+</span><small>${this.infoValue(row)}</small></button>`)}</div>`
+          : html`<p>${this.t(this.informationSearch?.trim() ? "noInformationResults" : "noInformationOptions")}</p>`}</div>`
+        : html`${this.informationState === "error" ? html`<p role="alert">${this.t("informationLoadError")}</p>` : nothing}
+          <button type="button" ?disabled=${this.informationState === "loading"}
+            @click=${() => void this.loadInformation(item)}>${this.t(this.informationState === "loading" ? "loading" : "addInfo")}</button>`
         : nothing}
       <h3>${this.t("preview")}</h3>
-      ${this.card({ ...item, information: previewRows },
+      ${this.card({ ...item, name: draft.name.trim() || item.original_name || null, information: previewRows },
         draft.inherit ? this.preferences.fields : draft.fields, true, draft.parts)}
       ${ambiguous ? html`<p>${this.t("ambiguousReading")}</p>
         ${canAdd && !this.showOrigin ? html`<button type="button"
@@ -968,7 +1074,7 @@ class DeviceBatteryPanel extends LitElement {
         item && !this.configuring ? this.iconButton("settings", this.t("configureDevice"),
           () => this.startCardSettings(item)) : nothing,
         this.configuring ? this.editing ? "backToSettings" : "back" : undefined,
-        this.configuring ? this.t(this.editing ? "configure" : "configureDevice") : undefined)}
+        this.configuring ? this.t(this.editing ? "configure" : item?.device_id ? "configureDevice" : "configureBattery") : undefined)}
       <div class="dialog-body" ?inert=${this.saving || this.confirming}>
       ${item ? html`
         <p class="meta">${this.area(item)}</p>
@@ -991,32 +1097,35 @@ class DeviceBatteryPanel extends LitElement {
               <option value="new" ?selected=${this.editorChoice === "new"}>${this.t("createSet")}</option>
             </select></label>
             ${this.editorChoice === "new" ? html`
-              <label>${this.t("assignment")}<input name="name" maxlength="48" required></label>`
+              <label>${this.t("assignment")}<input name="name" maxlength="48" required .value=${this.sourceGroupName}
+                @input=${(event: Event) => { this.sourceGroupName = (event.target as HTMLInputElement).value; this.requestUpdate(); }}></label>`
               : nothing}
 
           </form>` : html`
           ${this.configuring && this.cardDraft ? this.renderCardSettings(item, this.cardDraft) : html`
             <div class="detail-level">${this.level(item.level, item.status)} ${this.statusFor(item)}</div>
-            <p>${this.t("batteryParts")}${this.partsText(item, true)}</p>
+            ${item.custom_name && item.original_name && item.original_name !== item.custom_name
+              ? html`<p><small>${this.t("originalName")}: ${item.original_name}</small></p>` : nothing}
+            <section class="battery-parts"><h3>${this.t("batteryParts")}</h3>${this.partsText(item, true)}</section>
             ${item.information?.map((row) => html`<p><strong>${row.label || row.name}</strong> ${this.infoValue(row)}</p>`)}
-            ${item.unassigned.length ? html`<p>${this.t("ambiguousReading")}</p>` : nothing}
+            ${item.device_id && item.unassigned.length ? html`<p>${this.t("ambiguousReading")}</p>` : nothing}
             ${this.preferences.advanced
               ? html`<details><summary>${this.t("reading")}</summary>${this.renderReadings(item)}</details>` : nothing}
           `}
         `}
       ` : nothing}
       ${this.saved ? html`<p role="status">${this.saved}</p>` : nothing}
-      ${this.saveFailed ? html`<p role="alert">${this.t("saveError")}</p>` : nothing}
+      ${this.saveFailed ? html`<p role="alert">${this.t(this.partialSave ? "partialSave" : "saveError")}</p>` : nothing}
       </div><footer class="controls">
         ${this.confirming ? html`<p role="status">${this.t("discardQuestion")}</p>
           <button id="keep-editing" type="button" @click=${() => this.keepEditing()}>${this.t("keepEditing")}</button>
           <button type="button" @click=${() => this.leaveSettings(true)}>${this.t("discardChanges")}</button>`
           : source && this.hass?.user?.is_admin && item?.device_id ? html`<button type="button" ?disabled=${this.saving}
             @click=${() => this.leaveSettings(true)}>${this.t("cancel")}</button>
-          <button class="primary" form="source-editor" ?disabled=${this.saving}>${this.t("save")}</button>` :
+          <button class="primary" form="source-editor" ?disabled=${this.saving || !this.settingsChanged() || (this.editorChoice === "new" && !this.sourceGroupName.trim())}>${this.t("save")}</button>` :
           item && this.cardDraft ? html`<button type="button" ?disabled=${this.saving}
             @click=${() => this.exitCardSettings()}>${this.t("cancel")}</button>
-            <button type="button" class="primary" ?disabled=${this.saving}
+            <button type="button" class="primary" ?disabled=${this.saving || !this.canSave()}
               @click=${() => void this.saveCardSettings(item)}>${this.t("save")}</button>` : this.closeButton()}
       </footer>
     </dialog>`;
@@ -1037,7 +1146,7 @@ class DeviceBatteryPanel extends LitElement {
   private renderPreferences() {
     return html`<dialog id="presentation" aria-label=${this.t("presentation")}>
       ${this.dialogHeader(this.t("presentation"))}
-      <div class="dialog-body">${(["fullNames", "dense", "indicators", "advanced"] as const).map((field) => html`<label class="checkbox">${this.t(field)}
+      <div class="dialog-body">${(["fullNames", "dense", "indicators", "advanced"] as const).map((field) => html`<label class="checkbox preference-switch"><span>${this.t(field)}</span>
         <input type="checkbox" role="switch"
           aria-describedby=${field === "advanced" ? "advanced-help" : nothing} .checked=${this.preferences[field]} @change=${(event: Event) =>
           this.setPreferences({ [field]: (event.target as HTMLInputElement).checked })}>
@@ -1059,7 +1168,9 @@ class DeviceBatteryPanel extends LitElement {
   private cell(item: Item, column: Column) {
     switch (column) {
       case "device": return html`<th scope="row"><button class="link" data-name-tip=${this.area(item)} aria-haspopup="dialog"
-        @click=${() => void this.openDetails(item)}><span class="name" dir="auto">${this.itemTitle(item)}</span></button></th>`;
+        @click=${() => void this.openDetails(item)}><span class="name" dir="auto">${this.itemTitle(item)}</span></button>
+        ${item.duplicate_area !== undefined && !this.preferences.columns.includes("room") ? html`<small>${this.area(item)}</small>` : nothing}
+        ${item.name_context ? html`<small dir="auto">${item.name_context}</small>` : nothing}</th>`;
       case "room": return html`<td>${this.area(item)}</td>`;
       case "level": return html`<td>${this.level(item.level, item.status)}</td>`;
       case "status": return html`<td>${this.statusFor(item)}</td>`;
@@ -1089,8 +1200,11 @@ class DeviceBatteryPanel extends LitElement {
     const status = item.status;
     const glyph = this.batteryGlyph(status, item.level != null);
     const percent = item.level == null ? this.t(status) : this.formatPercent(item.level);
+    const showArea = item.duplicate_area !== undefined && this.preferences.grouping !== "room";
     const body = html`${icon(glyph, item.level ?? undefined, item.level == null && glyph === "battery" ? status : undefined)}<span class="card-body">
       <strong class="name" dir="auto">${this.itemTitle(item)}</strong>
+      ${showArea && !fields.includes("room") ? html`<small>${this.area(item)}</small>` : nothing}
+      ${item.name_context ? html`<small dir="auto">${item.name_context}</small>` : nothing}
       ${fields.map((key) => {
         if (key === "batteryParts") return this.partsText(item, false, parts);
         if (key === "level") return html`<span>${percent} </span>`;
@@ -1142,7 +1256,13 @@ class DeviceBatteryPanel extends LitElement {
   }
 
   protected override render() {
-    const rtl = /^(ar|fa|he|ur|yi|ps|sd)(-|$)/i.test(this.locale);
+    if (!this.messages || this.messageLanguage !== this.locale) {
+      return this.translationError && this.messageLanguage === this.locale
+        ? html`<p role="alert">Translations unavailable / Traducciones no disponibles</p>
+            <button type="button" @click=${() => this.readMessages()}>Retry / Reintentar</button>`
+        : html`<progress aria-label="Loading / Cargando"></progress>`;
+    }
+    const rtl = /^(Arab|Hebr|Thaa|Nkoo|Adlm|Syrc|Rohg)$/.test(new Intl.Locale(this.locale).maximize().script ?? "");
     const items = this.snapshot?.items ?? [];
     const rooms = new Map<string, Item[]>();
     for (const item of items) {
@@ -1155,7 +1275,7 @@ class DeviceBatteryPanel extends LitElement {
     const total = this.snapshot?.total ?? 0;
     const number = new Intl.NumberFormat(this.locale);
     const plural = new Intl.PluralRules(this.locale).select(total);
-    const count = this.t(plural === "one" ? "countOne" : "countOther")
+    const count = (this.messages[`count_${plural}`] ?? this.messages.count_other)
       .replace("{count}", number.format(total));
     const active = Object.keys(this.filters).length;
     const summary = this.snapshot?.summary;

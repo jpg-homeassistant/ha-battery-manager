@@ -35,6 +35,11 @@ const attach = async () => {
     },
   };
   document.body.append(panel);
+  const deadline = performance.now() + 4000;
+  while (!panel.shadowRoot?.querySelector("header select")) {
+    if (performance.now() > deadline) throw new Error("Panel translations did not load");
+    await new Promise(requestAnimationFrame);
+  }
   await settle();
 };
 

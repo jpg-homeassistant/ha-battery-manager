@@ -13,5 +13,37 @@
   },
   "common": {
     "sidebar_title": "Batteries"
+  },
+  "services": {
+    "get_batteries": {
+      "name": "Get batteries",
+      "description": "Return the current battery inventory you may read.",
+      "fields": {
+        "area": {
+          "name": "Area"
+        },
+        "status": {
+          "name": "Status"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "inventory_unavailable": {
+      "message": "The battery inventory is unavailable."
+    }
+  },
+  "selector": {
+    "query_status": {
+      "options": {
+        "all": "All",
+        "attention": "Needs attention",
+        "critical": "Critical",
+        "low": "Low",
+        "normal": "Normal",
+        "unknown": "Unknown",
+        "unavailable": "Unavailable"
+      }
+    }
   }
 }

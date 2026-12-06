@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Load panel translations locally on demand, support an explicit joint battery mode and orphan settings, and allow shared battery labels. Align presentation switches and refine additional information. Add an authenticated response-only inventory query.
+
 - Add offline battery type and quantity from the bundled Battery Notes catalog, independent manual corrections, and optional card display.
 
 - Establish project foundation, development policies and protected-branch validation.

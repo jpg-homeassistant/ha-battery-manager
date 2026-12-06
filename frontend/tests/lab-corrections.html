@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Battery lab corrections</title>
+<output>Running</output>
+<script type="module">
+import "../../custom_components/device_battery_manager/www/panel.js";
+
+const output = document.querySelector("output");
+const battery = {id: "reading", entity_id: "sensor.battery", kind: "percent", status: "low", percent: 5};
+const empty = {battery_type: null, battery_quantity: null};
+const item = {
+  device_id: null, name: "Original", original_name: "Original", area: null, level: 5,
+  status: "low", availability: "complete", sets: [], unassigned: [battery],
+  orphan_parts: {automatic: {...empty}, manual: {...empty}, ambiguous: false},
+};
+const panel = document.createElement("device-battery-manager-panel");
+const messages = [];
+let publish;
+let fail = true;
+const snapshot = () => ({available: true, items: [structuredClone(item)], next_offset: null, total: 1});
+panel.hass = {
+  language: "en", user: {id: "lab-corrections", is_admin: true},
+  connection: {
+    async subscribeMessage(handler) {
+      publish = handler;
+      handler(snapshot());
+      return async () => {};
+    },
+  },
+  async callWS(message) {
+    messages.push(message);
+    if (message.type.endsWith("/save_battery_name")) {
+      item.name = item.custom_name = message.name;
+    } else {
+      if (fail) { fail = false; throw new Error("Write error"); }
+      item.orphan_parts.manual = message.changes[0].manual;
+    }
+    publish(snapshot());
+  },
+};
+document.body.append(panel);
+const root = () => panel.shadowRoot;
+const check = (condition, message) => { if (!condition) throw new Error(message); };
+const until = async (condition, message) => {
+  const deadline = performance.now() + 4000;
+  while (!condition()) {
+    check(performance.now() < deadline, message);
+    await new Promise(requestAnimationFrame);
+  }
+};
+const change = (element, value, event = "input") => {
+  element.value = value;
+  element.dispatchEvent(new Event(event));
+};
+const click = selector => root().querySelector(selector).click();
+
+try {
+  await until(() => root()?.querySelector("button.card"), "Battery card missing");
+  click("button.card");
+  await until(() => root().querySelector("#details[open] .battery-parts"), "Battery information missing");
+  const parts = root().querySelector(".battery-parts");
+  check(parts.querySelector("h3").textContent === "Battery type and quantity", "Missing discrete caption");
+  check(parts.textContent.includes("Unknown"), "Missing unknown state");
+  click("#details button.settings");
+  await until(() => root().querySelector("#battery-parts select"), "Orphan editor missing");
+  let save = root().querySelector("#details button.primary");
+  check(save.disabled, "Settings with no changes should not save");
+  const mode = root().querySelector("#battery-parts select");
+  check(mode.value === "automatic", "Initial mode should be automatic");
+  change(mode, "custom", "change");
+  await panel.updateComplete;
+  let fields = [...root().querySelectorAll("#battery-parts input")];
+  check(fields.every(field => field.value === "") && save.disabled, "Unknown parts must start empty");
+  change(fields[0], "AAA");
+  change(fields[1], "2");
+  change(root().querySelector("#details input[placeholder='Original']"), "Window");
+  await panel.updateComplete;
+  check(!save.disabled, "Complete parts and renamed battery should be writable");
+  save.click();
+  await until(() => root().querySelector("#details [role=alert]"), "Partial save feedback missing");
+  check(root().querySelector("#details [role=alert]").textContent.includes("Some changes were saved"),
+    "Must acknowledge already persisted changes");
+  check(fields[0].value === "AAA" && fields[1].value === "2", "Failed save should preserve input");
+  save = root().querySelector("#details button.primary");
+  save.click();
+  await until(() => root().querySelector(".battery-parts")?.textContent.includes("2 × AAA"),
+    "Retry did not display effective values");
+  check(messages.length === 3 && messages[1].device_id === "source:reading" &&
+    messages[2].type.endsWith("/save_battery_parts"), "Orphan identity or retry scope was incorrect");
+  check(root().querySelector("#details h2").textContent.trim() === "Window", "Effective title not displayed");
+  check(root().querySelector("#details").textContent.includes("Original name: Original"), "Original name missing");
+  output.textContent = "Passed";
+} catch (error) {
+  output.textContent = String(error);
+  throw error;
+} finally {
+  panel.remove();
+  localStorage.removeItem("device_battery_manager:view:lab-corrections");
+}
+</script>
+</html>

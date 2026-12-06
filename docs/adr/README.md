@@ -14,3 +14,4 @@ Accepted records capture project decisions retrospectively on 2026-12-06; they d
 - [ADR-0010: Production hotfix routing](0010-production-hotfix.md)
 - [ADR-0011: Documentation and agent continuity](0011-knowledge-continuity.md)
 - [ADR-0012: Presentation is not monitoring](0012-presentation-and-monitoring.md)
+- [ADR-0013: External panel translations](0013-panel-localization.md)

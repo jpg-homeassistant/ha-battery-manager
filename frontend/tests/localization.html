@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Panel localization regression</title>
+<output>Running</output>
+<script type="module">
+const output = document.querySelector("output");
+const script = "../../custom_components/device_battery_manager/www/panel.js";
+const resources = new URL("../../custom_components/device_battery_manager/www/locales/", location.href);
+const stub = globalThis.fetch;
+const requests = [];
+let fail = true;
+let release;
+const synthetic = await (await stub(new URL("en.json", resources))).json();
+globalThis.fetch = async (input, config) => {
+  const language = new URL(input).pathname.split("/").pop();
+  requests.push(language);
+  if (language === "es-mx.json" || language === "xx.json") return new Response(null, {status: 404});
+  if (language === "ar.json") {
+    return new Response(JSON.stringify({...synthetic, title: "البطاريات", count_two: "{count} عنصران"}));
+  }
+  if (language === "en.json" && fail) {
+    fail = false;
+    return new Response(null, {status: 503});
+  }
+  if (language === "fr.json") {
+    return new Promise(resolve => {
+      release = () => resolve(new Response(JSON.stringify({...synthetic, title: "Stale title"})));
+    });
+  }
+  return stub(input, config);
+};
+
+const check = (condition, message) => { if (!condition) throw new Error(message); };
+const until = async (condition, message) => {
+  const deadline = performance.now() + 4000;
+  while (!condition()) {
+    check(performance.now() < deadline, message);
+    await new Promise(requestAnimationFrame);
+  }
+};
+
+try {
+  await import(script);
+  const panel = document.createElement("device-battery-manager-panel");
+  const connection = {
+    async subscribeMessage(handler) {
+      handler({available: true, items: [], total: 2, next_offset: null});
+      return async () => {};
+    },
+  };
+  const setLanguage = language => {
+    panel.hass = {language: "en", locale: {language}, user: {id: "locale-test"}, connection};
+  };
+  const root = () => panel.shadowRoot;
+  const title = () => root()?.querySelector("h1")?.textContent;
+  setLanguage("es-MX");
+  document.body.append(panel);
+  await until(() => title() === "Baterías", "Variant did not fall back to Spanish");
+  check(requests.join() === "es-mx.json,es.json", "Variant requested unnecessary dictionaries");
+  setLanguage("es");
+  await until(() => root().querySelector("main")?.lang === "es", "Spanish cache did not render");
+  check(requests.length === 2, "Spanish dictionary was requested again");
+  setLanguage("xx");
+  await until(() => root().querySelector('[role="alert"]'), "Expected a recoverable failure");
+  root().querySelector("button").click();
+  await until(() => title() === synthetic.title, "Retry did not load English");
+  check(requests.slice(2).join() === "xx.json,en.json,en.json", "Unexpected retry requests");
+  setLanguage("fr");
+  await until(() => release, "Slow language request did not start");
+  setLanguage("ar");
+  await until(() => title() === "البطاريات", "RTL dictionary did not load");
+  const main = root().querySelector("main");
+  check(main.dir === "rtl" && main.querySelector(".summary").textContent.includes("عنصران"),
+    "RTL or dual plural is missing");
+  release();
+  await new Promise(requestAnimationFrame);
+  check(title() === "البطاريات", "A stale response replaced the current language");
+  setLanguage("../private");
+  await until(() => title() === synthetic.title, "Invalid language did not use English");
+  check(requests.at(-1) === "ar.json", "Invalid language requested an arbitrary file");
+  panel.remove();
+  output.textContent = "Passed";
+} catch (error) {
+  output.textContent = String(error);
+  throw error;
+} finally {
+  globalThis.fetch = stub;
+}
+</script>
+</html>

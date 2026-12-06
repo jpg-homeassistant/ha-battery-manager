@@ -1,8 +1,9 @@
 """Exercise the integration with the official in-memory Home Assistant fixtures."""
 
 from collections.abc import Awaitable, Callable
-from typing import cast
+from typing import Any, cast
 
+import pytest
 from aiohttp import ClientWebSocketResponse
 from homeassistant import config_entries
 from homeassistant.auth import EVENT_USER_UPDATED
@@ -10,11 +11,13 @@ from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.frontend import async_panel_exists
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Context, HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.exceptions import HomeAssistantError, Unauthorized
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.translation import async_get_translations
 from pytest_homeassistant.common import MockConfigEntry, MockGroup, MockUser  # type: ignore[import-untyped]
 
@@ -668,7 +671,7 @@ async def test_catalog_override_exact_values_survive_reload(
     await hass.async_block_till_done()
     admin = await hass_ws_client()
     missing = {"battery_type": None, "battery_quantity": None}
-    fixed = {"battery_type": None, "battery_quantity": 1}
+    fixed = {"battery_type": "AAA", "battery_quantity": 1}
 
     async def inventory(request_id: int) -> dict[str, object]:
         await admin.send_json({"id": request_id, "type": f"{DOMAIN}/inventory"})
@@ -784,3 +787,122 @@ async def test_catalog_override_exact_values_survive_reload(
     assert mapped["Front"]["automatic"] == mapped["Rear"]["automatic"] == missing
     assert mapped["Front"]["manual"] == fixed
     assert mapped["Rear"]["manual"] == missing
+
+    # Simulate the v1 partial payload accepted before the joint mode.
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    legacy = {"battery_type": None, "battery_quantity": 2}
+    store: Store[dict[str, dict[str, dict[str, str | int | None]]]] = Store(
+        hass, 1, f"{DOMAIN}.battery_parts", atomic_writes=True
+    )
+    await store.async_save({device.id: {"Front": legacy}})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await admin.send_json({"id": 13, "type": f"{DOMAIN}/inventory"})
+    (item,) = (await admin.receive_json())["result"]["items"]
+    mapped = {row["assignment_id"]: row["parts"] for row in item["sets"]}
+    assert mapped["Front"]["manual"] == legacy
+    await admin.send_json(
+        {
+            "id": 14,
+            **save,
+            "changes": [
+                {"id": "Front", "sources": [battery.id], "manual": legacy, "expected": legacy},
+            ],
+        }
+    )
+    assert not (await admin.receive_json())["success"]
+    await admin.send_json(
+        {
+            "id": 15,
+            **save,
+            "changes": [
+                {"id": "Front", "sources": [battery.id], "manual": fixed, "expected": legacy},
+            ],
+        }
+    )
+    assert (await admin.receive_json())["success"]
+
+
+async def test_orphan_customization_and_authenticated_action(
+    hass: HomeAssistant, hass_ws_client: Callable[..., Awaitable[ClientWebSocketResponse]]
+) -> None:
+    entry = await _configure(hass)
+    origin = MockConfigEntry(domain="sensor")
+    origin.add_to_hass(hass)
+    registry = er.async_get(hass)
+    sensor = registry.async_get_or_create(
+        "sensor",
+        origin.domain,
+        "orphan-identity",
+        config_entry=origin,
+        original_device_class=SensorDeviceClass.BATTERY,
+        original_name="Original sensor",
+    )
+    hass.states.async_set(sensor.entity_id, "2", {ATTR_UNIT_OF_MEASUREMENT: "%"})
+    await hass.async_block_till_done()
+    client = await hass_ws_client()
+    missing = {"battery_type": None, "battery_quantity": None}
+    fixed = {"battery_type": "AA", "battery_quantity": 2}
+    identity = f"source:{sensor.id}"
+    await client.send_json(
+        {
+            "id": 1,
+            "type": f"{DOMAIN}/save_battery_parts",
+            "device_id": identity,
+            "changes": [
+                {"id": None, "sources": [sensor.id], "manual": fixed, "expected": missing},
+            ],
+        }
+    )
+    assert (await client.receive_json())["success"]
+    await client.send_json(
+        {
+            "id": 2,
+            "type": f"{DOMAIN}/save_battery_name",
+            "key": identity,
+            "name": "Window",
+            "expected": "",
+        }
+    )
+    assert (await client.receive_json())["success"]
+    renamed = registry.async_update_entity(sensor.entity_id, new_entity_id="sensor.renamed")
+    hass.states.async_set(renamed.entity_id, "2", {ATTR_UNIT_OF_MEASUREMENT: "%"})
+    await hass.async_block_till_done()
+    assert await hass.config_entries.async_reload(entry.entry_id)
+
+    group = MockGroup().add_to_hass(hass)
+    group.policy = {"entities": {"entity_ids": {renamed.entity_id: {"read": True}}}}
+    reader = MockUser(groups=[group]).add_to_hass(hass)
+    denied = MockUser(groups=[]).add_to_hass(hass)
+
+    async def get_batteries(
+        context: Context | None = None, status: str = "attention"
+    ) -> dict[str, Any]:
+        result = await hass.services.async_call(
+            DOMAIN,
+            "get_batteries",
+            {"status": status},
+            blocking=True,
+            context=context,
+            return_response=True,
+        )
+        assert result is not None
+        return result
+
+    result = await get_batteries(Context(user_id=reader.id))
+    assert result["count"] == 0
+    assert result["pending_count"] == 1
+    assert result["attention_required"]
+    (reading,) = result["pending"]
+    assert reading["id"] == sensor.id
+    assert reading["name"] == "Window"
+    assert reading["original_name"] == "Original sensor"
+    assert reading["battery_quantity"] == 2
+    assert reading["source"]["entity_id"] == renamed.entity_id
+    assert (await get_batteries(Context(user_id=denied.id)))["pending_count"] == 0
+    assert (await get_batteries(Context(user_id=reader.id), "normal"))["pending_count"] == 0
+    with pytest.raises(Unauthorized):
+        await get_batteries()
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    with pytest.raises(HomeAssistantError) as error:
+        await get_batteries(Context(user_id=reader.id))
+    assert error.value.translation_key == "inventory_unavailable"

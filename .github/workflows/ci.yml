@@ -75,6 +75,9 @@ jobs:
             cmp - frontend/dist/panel-licenses.md
           unzip -p "$package" custom_components/device_battery_manager/www/mdi-license.md |
             cmp - custom_components/device_battery_manager/www/mdi-license.md
+          for path in custom_components/device_battery_manager/www/locales/*.json; do
+            unzip -p "$package" "$path" | cmp - "$path"
+          done
           for asset in library.json schema.json LICENSE provenance.json; do
             path="custom_components/device_battery_manager/catalog_data/$asset"
             unzip -p "$package" "$path" | cmp - "$path"
