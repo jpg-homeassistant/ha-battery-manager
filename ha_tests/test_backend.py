@@ -586,7 +586,7 @@ async def test_information_links_remain_read_only_and_permission_filtered(
 
 
 def test_availability_facets_for_projected_battery_readings() -> None:
-    readings = {
+    readings: dict[str, list[tuple[str, int | None, str]]] = {
         "complete": [("normal", 90, "percent"), ("low", None, "binary")],
         "partial": [("unknown", None, "percent"), ("normal", None, "binary")],
         "unknown": [("unknown", None, "percent")],
