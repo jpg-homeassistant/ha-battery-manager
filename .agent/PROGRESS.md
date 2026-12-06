@@ -117,3 +117,5 @@ Owner authorized documentation-only consolidation on a1d8b06bb4ac916925987c35f0a
 ## Independent audit follow-up · 2026-12-06
 
 Owner authorized documentation-only corrections after the favorable conditional cold-context audit of 98a9c7d. See permanent Validation for findings and disposition. Current/future architecture and v1 persistence clarified, authorization recording and policy distinction strengthened, critical test references added. No functional or policy configuration changes. Focused independent verification, real lab acceptance and final transfer remain pending.
+
+The focused documentary audit closed as documentarily suitable, with final tree inspection still pending. The stabilization candidate has a synthetic regression that reproduces the grouping reset on the previous bundle, corrected panel controls, and a tested authorized-inventory availability facet. See [lab and observation procedure](../docs/VALIDATION.md#stabilization-and-experimental-validation). Pause feature work after the candidate CI. Production evaluation, compatibility activation and final continuity cleanup remain separately authorized.

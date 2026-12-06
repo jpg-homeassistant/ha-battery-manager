@@ -65,14 +65,27 @@ On cards and table, compare the overall attention indicators to the list result 
 
 Owner supplied an independent cold-context review of [98a9c7d](https://github.com/jpg-homeassistant/ha-battery-manager/commit/98a9c7ddd291b002a70379ba1b495caea29eab45). The reviewer reported static inspection of documentation, code, tests, workflows and effective Rulesets, and successful existing [CI 47664733247](https://github.com/jpg-homeassistant/ha-battery-manager/actions/runs/47664733247) (seven jobs). No new tests or real HA validation were performed. Conclusion: continuity favorable with conditions; a new agent reconstructed scope, architecture, authorization boundaries and next work. This is not a security certification or merge approval.
 
-| Findings | Disposition |
-| --- | --- |
-| H-03/H-04 current versus future architecture and persistence | Clarified current contracts, v1 Stores, explicit saves and future migration requirements; focused independent verification pending |
-| H-05/H-07 desired versus effective policy and manual owner approval | Clarified; no Ruleset changes |
-| H-06 historical authorization evidence | Future decision recording clarified; historical gaps not invented |
-| H-10 indirect traceability | Added representative critical regression references; not exhaustive coverage |
-| H-01/H-09 real acceptance, accessibility and localization | Existing applicable gates remain open |
-| H-02 frontend budget | Existing cap unchanged; review before further functional expansion |
-| H-08 compatibility activation | Remains separately authorized and pending |
+The focused follow-up on 2026-12-06 reviewed [738abd4](https://github.com/jpg-homeassistant/ha-battery-manager/commit/738abd4576beef06fb2f1d1fef1af2869bdd9a2e) and concluded **documentarily suitable (APTO DOCUMENTALMENTE)** with no documentary blockers. The comparison contains twelve Markdown files and no code, tests, dependencies, workflows or bundle changes. [CI 47665712982](https://github.com/jpg-homeassistant/ha-battery-manager/actions/runs/47665712982) had seven successful jobs.
 
-Before authorized .agent removal, verify transfer of lasting decisions, limitations and evidence; inspect the final tree, exact PR CI and owner approvals. A focused independent follow-up should verify the corrected findings and final continuity without temporary records. The full private conversation is not a repository dependency.
+| Finding | Disposition |
+| --- | --- |
+| H-03, H-05 | Resolved |
+| H-04 | Resolved in the documentation |
+| H-06 | Partially resolved, with no remaining blocker |
+| H-07 | Clarified; manual owner approval remains an operational limitation |
+| H-10 | Resolved for the current scope |
+| H-01, H-02, H-08, H-09 | Non-documentary work remains open |
+
+N-01 is a minor wording observation about separating observed architecture from required contracts. Final transfer and inspection of a tree without `.agent/` remain pending. Remove those files only after authorized transfer and before an eligible merge.
+
+## Stabilization and experimental validation
+
+**Static review.** Core fixture evidence covers setup, unload/reload, panel removal, registry changes, permission-filtered queries, shared persistence and subscription cleanup. The manager listens to registry changes and scoped state events, coalesces updates, cancels callbacks on close and disables writes while unloading. WebSocket projections apply entity permissions before grouping, aggregation and pagination; shared writes use validated IDs, administration and read checks, serialized Stores, and no writes to original entities. These are exercised paths and design mitigations, not soak evidence. State changes can still recompute an entire authorized snapshot per subscriber. High event rates, reconnect and restart behavior, memory growth and write-error recovery on actual storage remain measurement targets. The reproduced selector defect is frontend-only. The availability facet uses authorized row categories and displays only options present in the inventory.
+
+**A — Lab.** Reuse the isolated Rancher Desktop project and volume. Record exact Core and integration SHA. Try every grouping across repeated Cards/Table switches and reload; check switch and checkbox behavior, row activation and focus restoration by keyboard and touch, availability options, counts and percentage fields. Exercise administrative and regular accounts, assignments, renamed and unavailable sources, WebSocket disconnect/reconnect, integration reload and one restart. Review light and dark themes, mobile and logs. Record CPU and memory alongside a comparable workload.
+
+**B — Observation.** Over several days, use the panel normally and record timestamped errors, update lag, missed readings, reconnections, preferences and assignments, and whether resource use drifts. Compare with equivalent baseline activity without the integration where feasible. Use the same sampling approach and record changes in workload and restarts. Investigate sustained deviations instead of using unmeasured limits.
+
+**C — Production decision.** This is preparation only. Before requesting approval, identify exact production Core and candidate SHA, obtain compatibility evidence for the pair, complete lab observation, and prepare a verified backup and restore plan. If authorized later, pin the installed code to the candidate SHA, observe startup and normal activity, and retain the prior package or removal procedure. Stop on lost data, repeated integration errors, unstable Home Assistant behavior, or unexplained resource growth. Disable or remove through the supported lifecycle and restore the known-good state or backup as necessary. Revalidate each Core update before depending on an experimental installation. Do not update production merely to install the integration. No production changes or access are authorized here.
+
+The dependency-free browser regression at `frontend/tests/grouping.html` can be loaded from a repository-root static server. It exercises the distributed bundle and a synthetic WebSocket, including repeated view switches and saved preference restoration. It does not execute Home Assistant.

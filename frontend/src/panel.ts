@@ -140,36 +140,39 @@ class DeviceBatteryPanel extends LitElement {
     button, input, select {
       font: inherit; color: inherit; background: var(--card-background-color, Canvas);
       border: 1px solid var(--divider-color, GrayText); border-radius: .5rem;
-      padding: .5rem .75rem; min-block-size: 2.75rem;
+      padding: .5rem .75rem; min-height: 2.75rem; box-sizing: border-box;
     }
     button { cursor: pointer; }
-    button:disabled { cursor: default; opacity: .65; }
+    :disabled { opacity: .65; }
     button[aria-pressed="true"] { border-color: currentColor; font-weight: 700; }
     :focus-visible { outline: 2px solid currentColor; }
     .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
     .summary, .meta, small { color: var(--secondary-text-color, GrayText); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); gap: .65rem; }
-    .areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; align-items: start; }
+    .grid, .areas { display: grid; gap: .65rem; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); }
+    .areas { grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); align-items: start; }
     .area { min-inline-size: 0; border: 1px solid var(--divider-color, GrayText); border-radius: .75rem; padding: .55rem; background: var(--secondary-background-color, Canvas); }
     .area h2 { margin: .25rem; }
     .area .grid { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
-    .card { text-align: start; padding: .55rem; min-inline-size: 0; display: flex; align-items: flex-start; gap: .45rem; overflow-wrap: anywhere; }
+    .card { text-align: start; padding: .55rem; min-width: 0; display: flex; align-items: start; gap: .45rem; overflow-wrap: anywhere;
+      background: var(--card-background-color, Canvas); border: 1px solid var(--divider-color, GrayText); border-radius: .5rem; }
     .card > svg { width: 2rem; height: 2rem; }
     .card-body { min-inline-size: 0; flex: 1; }
     .name { display: block; min-inline-size: 0; overflow-wrap: anywhere; }
-    .range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
-    .field-row { display: flex; align-items: center; gap: .25rem; }
-    .field-row label { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; margin-block: 0; }
-    .card { background: var(--card-background-color, Canvas); border: 1px solid var(--divider-color, GrayText); border-radius: .5rem; }
-    dialog select, dialog input { max-width: 100%; }
+    .range { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
 
+    .checkbox :is(small,[role=switch]) { margin-inline-start: auto; }
+    .field-row { display: flex; align-items: center; gap: .25rem; }
+    .field-row label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    dialog :is(select,input) { max-width: 100%; }
     .dialog-header button { flex: none; background: none; border-color: transparent; }
+    footer p { width: 100%; margin: 0; }
     [dir=rtl] .back svg { transform: scaleX(-1); }
-    footer p { flex-basis: 100%; }
-    .detail-level { padding: .7rem; border-radius: .6rem; background: var(--secondary-background-color, Canvas); }
+
+    .detail-level { padding: .7rem; background: var(--secondary-background-color, Canvas); }
     .detail-level svg { width: 3rem; height: 3rem; }
     #name-tip { position: fixed; inset: auto; margin: 0; max-width: min(24rem, 95vw); overflow-wrap: anywhere; }
-    .range :is(input, select) { width: 100%; box-sizing: border-box; }
+    .range :is(input,select) { width: 100%; }
     .chips { margin-block: .5rem 1rem; }
     .chips button { border-radius: 2rem; overflow-wrap: anywhere; max-width: 100%; }
     input[role=switch] { appearance: none; inline-size: 2.4rem; border-radius: 2rem;
@@ -180,11 +183,16 @@ class DeviceBatteryPanel extends LitElement {
     @media (min-width: 601px) and (hover: hover) {
       .compact .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     }
-    .table { overflow: auto; max-block-size: 72vh; }
+    .table { overflow: auto; max-height: 72vh; }
     thead th { position: sticky; inset-block-start: 0; z-index: 1; background: var(--secondary-background-color, Canvas); }
     th { max-inline-size: 22rem; }
     th .link { max-inline-size: 100%; }
-    .dense th, .dense td { padding-block: .1rem; }
+    tbody tr { cursor: pointer; }
+    tbody tr:is(:focus-within,:hover) { background: var(--secondary-background-color, Canvas); }
+    th[aria-sort] svg { rotate: 90deg; }
+    th[aria-sort=descending] svg { rotate: -90deg; }
+    .dense :is(th,td) { padding-block: .15rem; }
+    tbody .link { min-height: 2rem; }
     .dense .card { padding: .35rem; }
     .search, .status, .level, strong, .link, .dialog-header, .icon {
       display: flex; align-items: center; gap: .4rem;
@@ -193,22 +201,22 @@ class DeviceBatteryPanel extends LitElement {
     .search > svg { position: absolute; inset-inline-start: .65rem; pointer-events: none; }
     .search input { min-inline-size: 0; flex: 1; padding-inline-start: 2.15rem; }
     .search input::-webkit-search-cancel-button { appearance: none; }
-    .icon { justify-content: center; min-inline-size: 2.75rem; }
+    .icon { justify-content: center; min-width: 2.75rem; }
     svg { flex: none; }
     .link { border-color: transparent; background: transparent; padding-inline: .2rem; text-align: start; }
-    .status[data-status="low"] svg { color: var(--warning-color, currentColor); }
-    .status[data-status="critical"] svg { color: var(--error-color, currentColor); }
-    .status[data-status="normal"] svg { color: var(--success-color, currentColor); }
+    [data-status=low] svg { color: var(--warning-color, currentColor); }
+    [data-status=critical] svg { color: var(--error-color, currentColor); }
+    [data-status=normal] svg { color: var(--success-color, currentColor); }
     .level { font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .dialog-header h2 { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+    .dialog-header h2 { flex: 1; margin: 0; overflow-wrap: anywhere; }
     .facets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .4rem; }
     .sources { padding: 0; list-style: none; }
-    .sources li { display: grid; padding: .4rem 0; }
+    .sources li { padding-block: .4rem; }
     .primary { color: var(--text-primary-color, HighlightText); background: var(--primary-color, Highlight); }
     small { display: block; }
-    table { border-collapse: separate; border-spacing: 0; inline-size: 100%; }
+    table { border-spacing: 0; width: 100%; }
     th, td { padding: .55rem; text-align: start; border-block-end: 1px solid var(--divider-color, GrayText); }
-    .pagination { margin-top: 1rem; }
+    nav { margin-top: 1rem; }
     dialog {
       border: 1px solid var(--divider-color, GrayText); border-radius: 1rem;
       padding: 0; color: inherit; background: var(--card-background-color, Canvas);
@@ -549,13 +557,16 @@ class DeviceBatteryPanel extends LitElement {
         @keydown=${(event: KeyboardEvent) => { if (event.key === "Enter") event.preventDefault(); }}
         @input=${(event: Event) => this.searchAreas(event.currentTarget as HTMLInputElement)}></div>` : nothing}
       <div class=${facet === "rooms" ? "area-options" : ""}>
-        ${options.map((value) => html`<label class="checkbox">
+        ${options.map((value) => {
+          const count = facet === "states" && this.preferences.indicators && (value === "critical" || value === "low")
+            ? this.snapshot?.summary?.attention?.[value] : undefined;
+          return html`<label class="checkbox">
           <input type="checkbox" name=${facet} .value=${value}
             .checked=${this.filters[facet]?.includes(value) ?? false}>
           ${this.filterLabel(facet, value)}
-          ${facet === "states" && this.preferences.indicators && (value === "critical" || value === "low")
-            ? this.snapshot?.summary?.attention?.[value] ?? nothing : nothing}
-        </label>`)}
+          ${count == null ? nothing : html`<small>${count.toLocaleString(this.locale)}</small>`}
+        </label>`;
+        })}
       </div>
     </fieldset>`;
   }
@@ -949,11 +960,11 @@ class DeviceBatteryPanel extends LitElement {
   private renderPreferences() {
     return html`<dialog id="presentation" aria-label=${this.t("presentation")}>
       ${this.dialogHeader(this.t("presentation"))}
-      <div class="dialog-body">${(["fullNames", "dense", "indicators", "advanced"] as const).map((field) => html`<label class="checkbox">
-        <input type="checkbox" role=${field === "advanced" ? "switch" : "checkbox"}
+      <div class="dialog-body">${(["fullNames", "dense", "indicators", "advanced"] as const).map((field) => html`<label class="checkbox">${this.t(field)}
+        <input type="checkbox" role="switch"
           aria-describedby=${field === "advanced" ? "advanced-help" : nothing} .checked=${this.preferences[field]} @change=${(event: Event) =>
           this.setPreferences({ [field]: (event.target as HTMLInputElement).checked })}>
-        ${this.t(field)}</label>`)}
+        </label>`)}
       <small id="advanced-help">${this.t("advancedHelp")}</small>
       <fieldset><legend>${this.t("cardFields")}</legend>
         ${this.fieldList({ level: this.t("level"), status: this.t("status"), room: this.t("room") },
@@ -1092,9 +1103,9 @@ class DeviceBatteryPanel extends LitElement {
             aria-label=${this.t(view)} title=${this.t(view)} aria-pressed=${this.preferences.view === view}
             @click=${() => this.setPreferences({ view })}>${icon(view)}</button>`)}
           ${this.preferences.view === "cards" ? html`<select aria-label=${this.t("groupCards")}
-            .value=${this.preferences.grouping} @change=${(event: Event) => this.setPreferences({
+            @change=${(event: Event) => this.setPreferences({
               grouping: (event.target as HTMLSelectElement).value as Grouping,
-            })}>${GROUPINGS.map((grouping) => html`<option value=${grouping}>
+            })}>${GROUPINGS.map((grouping) => html`<option value=${grouping} ?selected=${grouping === this.preferences.grouping}>
               ${this.t(grouping === "none" ? "noGrouping" : grouping)}</option>`)}</select>
             ` : nothing}
           <button id="open-filters" type="button" class="icon" aria-haspopup="dialog"
@@ -1132,15 +1143,20 @@ class DeviceBatteryPanel extends LitElement {
               <th scope="col" aria-sort=${this.orderBy === column
                 ? this.descending ? "descending" : "ascending" : "none"}>
                 <button class="link" @click=${() => this.setOrder(column)}>
-                  ${this.t(column)}<span aria-hidden="true">${this.orderBy === column
-                    ? this.descending ? "↓" : "↑" : "↕"}</span>
+                  ${this.t(column)}${this.orderBy === column ? icon("back") : nothing}
                 </button></th>`)}</tr></thead>
-            <tbody>${items.map((item) => html`<tr>${this.preferences.columns.map(
+            <tbody @click=${(event: MouseEvent) => {
+              const target = event.target as Element;
+              if (target.closest("button,a,input,select,textarea") || getSelection()?.type === "Range") return;
+              const button = target.closest("tr")?.querySelector("button");
+              button?.focus();
+              button?.click();
+            }}>${items.map((item) => html`<tr>${this.preferences.columns.map(
               (column) => this.cell(item, column),
             )}</tr>`)}</tbody>
           </table></div>` : nothing}
         ${this.offset || this.snapshot?.next_offset != null ? html`
-          <nav class="controls pagination" aria-label=${this.t("pagination")}>
+          <nav class="controls" aria-label=${this.t("pagination")}>
             <button ?disabled=${this.offset === 0} @click=${() => this.go(-LIMIT)}>${this.t("previous")}</button>
             <button ?disabled=${this.snapshot?.next_offset == null} @click=${() => this.go(LIMIT)}>${this.t("next")}</button>
           </nav>` : nothing}

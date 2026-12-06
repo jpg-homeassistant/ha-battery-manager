@@ -9,3 +9,5 @@ Historical planning and evidence remain in Git and [PROGRESS](PROGRESS.md). Curr
 5. Follow separately authorized roadmap increments.
 
 No cloud HA/Docker, new dependencies, protected branch changes or compatibility activation. Preserve 60,000 raw byte cap. Reuse evidence and batch checks.
+
+The focused documentary audit closed as documentarily suitable, with final tree inspection still pending. The stabilization candidate has a synthetic regression that reproduces the grouping reset on the previous bundle, corrected panel controls, and a tested authorized-inventory availability facet. See [lab and observation procedure](../docs/VALIDATION.md#stabilization-and-experimental-validation). Pause feature work after the candidate CI. Production evaluation, compatibility activation and final continuity cleanup remain separately authorized.

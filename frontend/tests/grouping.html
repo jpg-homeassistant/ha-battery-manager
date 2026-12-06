@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Grouping selector regression</title>
+<output>Running</output>
+<script type="module">
+import "../../custom_components/device_battery_manager/www/panel.js";
+
+const output = document.querySelector("output");
+const user = "grouping-regression";
+const key = `device_battery_manager:view:${user}`;
+const previous = localStorage.getItem(key);
+
+function check(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+let panel;
+let request;
+const settle = async () => {
+  await panel.updateComplete;
+  await panel.updateComplete;
+};
+const attach = async () => {
+  panel?.remove();
+  panel = document.createElement("device-battery-manager-panel");
+  panel.hass = {
+    language: "en", user: { id: user, is_admin: false },
+    connection: {
+      async subscribeMessage(handler, query) {
+        request = query;
+        handler({ available: true, items: [], total: 0, next_offset: null });
+        return async () => {};
+      },
+    },
+  };
+  document.body.append(panel);
+  await settle();
+};
+
+try {
+  localStorage.setItem(key, JSON.stringify({ cards: "level", grouping: "room" }));
+  await attach();
+  for (const grouping of ["level", "status", "none", "room"]) {
+    const select = panel.shadowRoot.querySelector("header select");
+    select.value = grouping;
+    select.dispatchEvent(new Event("change"));
+    await settle();
+    for (const view of ["Table", "Cards", "Table", "Cards"]) {
+      panel.shadowRoot.querySelector(`button[aria-label="${view}"]`).click();
+      await settle();
+      if (view === "Cards") {
+        check(panel.shadowRoot.querySelector("header select").value === grouping,
+          `Cards selector did not restore ${grouping}`);
+      }
+    }
+    await attach();
+    check(panel.shadowRoot.querySelector("header select").value === grouping,
+      `Saved preference did not restore ${grouping}`);
+    check(request.group_by === grouping && request.order_by === "level",
+      "Grouping and ordering query lost the stored preferences");
+  }
+  output.textContent = "Passed";
+} catch (error) {
+  output.textContent = String(error);
+  throw error;
+} finally {
+  panel?.remove();
+  if (previous === null) localStorage.removeItem(key);
+  else localStorage.setItem(key, previous);
+}
+</script>
+</html>

@@ -38,6 +38,6 @@ async def async_register_entry_panel(hass: HomeAssistant) -> None:
         frontend_url_path=PANEL_PATH,
         webcomponent_name="device-battery-manager-panel",
         sidebar_title=translations[f"component.{DOMAIN}.common.sidebar_title"],
-        sidebar_icon="mdi:battery",
+        sidebar_icon="mdi:battery-10",
         module_url=MODULE_URL,
     )

@@ -22,6 +22,7 @@ from custom_components.device_battery_manager import BatteryConfigEntry
 from custom_components.device_battery_manager.const import DOMAIN
 from custom_components.device_battery_manager.discovery import BatteryAvailability, BatteryStatus
 from custom_components.device_battery_manager.panel import PANEL_PATH
+from custom_components.device_battery_manager.websocket import _query_rows
 
 
 async def _configure(hass: HomeAssistant) -> BatteryConfigEntry:
@@ -582,3 +583,54 @@ async def test_information_links_remain_read_only_and_permission_filtered(
     assert not (await client.receive_json())["success"]
     await client.send_json({"id": 3, **save, "fields": []})
     assert not (await client.receive_json())["success"]
+
+
+def test_availability_facets_for_projected_battery_readings() -> None:
+    readings = {
+        "complete": [("normal", 90, "percent"), ("low", None, "binary")],
+        "partial": [("unknown", None, "percent"), ("normal", None, "binary")],
+        "unknown": [("unknown", None, "percent")],
+        "unavailable": [("unavailable", None, "binary")],
+    }
+    rows = [
+        {
+            "device_id": name,
+            "name": name,
+            "area": None,
+            "sets": [],
+            "unassigned": [
+                {
+                    "status": status,
+                    "percent": level,
+                    "kind": kind,
+                    "origin": None,
+                    "name": name,
+                    "entity_id": f"sensor.{name}",
+                }
+                for status, level, kind in sources
+            ],
+        }
+        for name, sources in readings.items()
+    ]
+    query = {
+        "search": "",
+        "filters": {},
+        "order_by": "device",
+        "sort": "asc",
+        "summary": True,
+        "offset": 0,
+        "limit": 1,
+        "low_only": False,
+    }
+    summary = _query_rows(rows, query)["summary"]
+    assert summary["options"]["availability"] == sorted(readings)
+    for availability in readings:
+        result = _query_rows(rows, {**query, "filters": {"availability": [availability]}})
+        (row,) = result["items"]
+        assert row["name"] == row["availability"] == availability
+        assert result["total"] == 1
+        if availability == "complete":
+            assert row["level"] == 90
+            assert row["status"] == "low"
+        else:
+            assert row["level"] is None
