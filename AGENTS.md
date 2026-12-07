@@ -16,7 +16,7 @@ Design each workflow around the user's battery task. Offer useful defaults, sett
 
 ### Native Home Assistant UX
 
-Before frontend work, consult [Frontend](docs/FRONTEND.md) and [HA UI compliance](docs/HA_UI_COMPLIANCE.md). Record applicable official guidance, exact upstream version, supported contract, exceptions and acceptance evidence. Preserve both selectable views, existing behavior, authorization, accessibility, localization and package budget. Apply these requirements to all contributors. Review stable and beta changes through COMP-001. This policy grants no execution or publication authority.
+Home Assistant determines how our integration looks; Device Battery Manager determines what it does. Before adding or changing any frontend control, every contributor must follow the [Home Assistant First design procedure](docs/FRONTEND.md#home-assistant-first-design-procedure), consult the [component catalog](docs/HA_UI_COMPONENTS.md), and record evidence in [HA UI compliance](docs/HA_UI_COMPLIANCE.md). Internal component adoption requires separate owner approval and documented risk review. This policy grants no implementation, execution or publication authority.
 
 Before changing a control, check its equivalent in the tagged Home Assistant frontend. Follow its navigation, control semantics, layout and theme conventions. Reuse an upstream component only when its public contract and availability across supported series are established. Otherwise use accessible native controls, theme variables and logical layout, preserving keyboard, touch, RTL and disabled behavior.
 

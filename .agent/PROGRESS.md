@@ -317,3 +317,15 @@ Alternate frontend checks passed, including 196 assertions at each of
 1280 and 320 px. Bundle 64,964 B raw, 21,000 B gzip, 36 B headroom.
 Source whitespace clean; generated Lit literal flag recorded.
 H-03 was left unchanged and added to owner lab verification.
+
+
+### Permanent HAUI knowledge consolidation
+
+Published 0ea2ab2 is the verified clean starting point. Recorded owner
+official frontend/full WSL2 passes and separate visual rejection in
+Validation. Consolidated 39 original source IDs and added two host
+architecture references. Verified the pinned 20261125.4 source tree;
+Devices uses ha-input-search. Built the component investigation catalog
+without authorizing reuse or making runtime claims. Cold-read the
+repository entry points, evidence, catalog and roadmap together.
+No application changes, validation execution, lab operations or publication.

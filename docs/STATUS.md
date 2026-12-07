@@ -10,20 +10,20 @@
 | Frontend presentation and accessibility | Owner previously confirmed grouping retention and full-row detail activation in an isolated lab. UX-001 switch alignment has synthetic LTR/RTL/long-label checks, **owner acceptance pending**; themes, keyboard/screen reader and real navigation remain lab gates |
 | Offline Battery Notes catalog, joint automatic/custom type/quantity, orphan overrides, shared custom battery names and contextual information | Implemented and covered by Core/synthetic checks; physical device matches, orphan reassociation, legacy partial persistence and real storage need lab evidence |
 | Panel translations | EN/ES JSON loaded on demand, localized per individual user; native flow/action translations remain. Sidebar title uses server language. Full official HA locales, linguistic review and actual language-change lab evidence pending; see [ADR-0013](adr/0013-panel-localization.md) |
-| JavaScript budget | Current baseline 2c742956: reported **64,972 B raw / 20,600 B gzip**, cap **65,000 B raw**, margin **28 B**; historical CI artifact at 667d289: 61,798 B raw / 19,720 B gzip, margin 3,202 B; local locale JSON resources outside JS |
+| JavaScript budget | Current runtime baseline 0ea2ab2: **64,964 B raw / 21,000 B gzip**, cap **65,000 B raw**, margin **36 B**; historical CI artifact at 667d289: 61,798 B raw / 19,720 B gzip, margin 3,202 B; local locale JSON resources outside JS |
 | Native `device_battery_manager.get_batteries` | Authenticated response action with read-permission projection, confirmed sets and pending readings separate; in-memory Core tests. Unattended calls with no user fail closed |
 | Native unattended attention trigger, global event and three Blueprints | **Blocked, not implemented**, pending owner-approved secure principal/scope/revocation model; see [AUTOMATIONS](AUTOMATIONS.md) |
 | Inclusion of manual devices, attribute/source mappings, notification policy | Planned separately; not implemented |
 | Compatibility | Matrix/workflows prepared but not activated; exact Core 2026.10.4 fixture still pending; declared minimum 2026.12.0 unchanged; technical floor not independently established |
 | Initial merge, Marketplace, release, production | Not authorized; real HA and owner gates remain |
 
-**Current priority.** HAUI and DOC-001 were published at
-`a0db48c06149b0dcc9ac0bd7866efee044015330`. The authorized source
-correction passed independent review with minor corrections and alternate
-focused checks. This commit is the HAUI publication checkpoint. Official
-Python 3.14 frontend validation and candidate CI evidence remain pending.
-Owner full and real HA acceptance follow. See [HA UI compliance](HA_UI_COMPLIANCE.md#corrective-candidate--2026-12-07).
-Historical validation and size evidence below remain SHA-specific.
+**Current priority.** Preserve permanent HAUI design knowledge before
+further frontend work. Published runtime baseline
+`0ea2ab292893fc35aeb220719e77d58b849f5ba2` implements H-01/H-02 and passed
+the owner's official frontend and full WSL2 runs. The owner rejected
+real-HA visual acceptance. H-03, matching CI and complete functional
+acceptance remain pending. See [validation and findings](VALIDATION.md#owner-validation-of-0ea2ab2),
+[component catalog](HA_UI_COMPONENTS.md) and [Roadmap](ROADMAP.md#ha-ui-work-sequence).
 
 **Evidence and limitations:** Codex reported 40 quality tests per platform, 12 Core in-memory tests, strict frontend compilation and synthetic Chromium scenarios. The seven GitHub jobs were checked separately, but the latest functionality was **not** independently exercised in real Home Assistant. The previous [focused documentation audit](VALIDATION.md#independent-documentation-audit--2026-12-06) found the former document set suitable; it does not certify the newer code or this continuity correction. Permanent knowledge transfer, actual interrupted-execution recovery and the final post-`.agent/` tree review remain pending. No new dependencies, protected-branch changes, maintenance schedules or production changes are authorized by this status page.
 
@@ -170,11 +170,9 @@ Integration coverage was 866/945 lines and 264/332 branches; scripts
 658/962 lines and 232/392 branches. Windows/Rancher Desktop started Core
 2026.12.0 on the exact candidate. **Visual acceptance failed** due to
 grouped-table geometry and significant native panel differences.
-This evidence belongs to df17cee. The structural follow-up is local and
-requires separate owner acceptance.
+This evidence belongs to df17cee. Later checkpoints require separate owner acceptance.
 
 
-The structural source was published as review checkpoint
-`99552c6fa97969a049398d8702fa430c1aefc9f3`. The uncommitted H-01/H-02
-follow-up passed alternate focused checks. No functional or visual
-acceptance is recorded. H-03 remains pending in the owner laboratory.
+The structural source was published as review checkpoint `99552c6`.
+The H-01/H-02 follow-up was published as `0ea2ab2`. Its owner evidence
+and visual rejection are recorded in [Validation](VALIDATION.md#owner-validation-of-0ea2ab2).

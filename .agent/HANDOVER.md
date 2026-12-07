@@ -1,16 +1,18 @@
-# Active handover — HAUI structural review corrections
+# Active handover — HAUI design knowledge consolidation
 
-Verified the local and remote baseline 99552c6fa97969a049398d8702fa430c1aefc9f3
-and direct parent df17ceefd2d11c1a9690314a472f6a27bca31524. The starting
-tree was clean. The structural baseline is a published review checkpoint.
+Local and remote runtime baseline verified at
+`0ea2ab292893fc35aeb220719e77d58b849f5ba2` on feature/initial-integration.
+The starting tree was clean. H-01 and H-02 are published and passed the
+owner's official frontend and full WSL2 checks. Owner real-HA visual
+acceptance failed. See [exact evidence and findings](../docs/VALIDATION.md#owner-validation-of-0ea2ab2).
+H-03, mobile query failure, nonmodal dialog coexistence and complete
+functional acceptance remain pending.
 
-H-01 and H-02 are local and uncommitted. The owner authorized corrective
-preparation and alternate focused verification. No commit, push, install,
-CI dispatch or real HA operation is authorized. No operation is in flight.
-Strict types, production build, package, translations and all fixtures at
-1280 and 320 px passed. Final bundle 64,964 B raw and 21,000 B gzip.
-Source whitespace check passed. The full check flags a Lit literal on the
-changed minified line. No new candidate CI or owner acceptance evidence.
+Only documentation preparation is authorized. The local documentation
+changes are uncommitted. No operation is in flight. The last completed
+work was the source register consolidation, contract catalog, design
+procedure, evidence update and repository-only cold read. No validation
+tools, lab, installations, workflow changes, commit or push occurred.
 
 ## Recover current state
 
@@ -30,8 +32,10 @@ validation copies. A prior push approval does not cover subsequent work.
 
 ## Next safe action
 
-Review the complete local diff against 99552c6 and obtain separate
-authorization for any commit or push. Verify the official frontend
-environment, then exercise the H-03 resize checklist and compare against
-Media and Devices in the owner lab. All real HA and visual acceptance
-gates remain open.
+Review the documentation-only diff against 0ea2ab2. A publication needs
+separate approval. Before any new implementation, start the first
+[design block](../docs/ROADMAP.md#ha-ui-work-sequence) with Media header
+and overflow contract investigation. Use the
+[component catalog](../docs/HA_UI_COMPONENTS.md), preserve existing views
+and behavior, and present a justified approach to the owner. Registry
+observations, reuse permission and real-HA acceptance are still open.

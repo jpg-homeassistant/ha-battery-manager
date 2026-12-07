@@ -1,32 +1,79 @@
 # Home Assistant frontend and custom-panel alignment audit
 
 **Project:** Device Battery Manager (`jpg-homeassistant/ha-battery-manager`)\
-**Baseline:** `feature/initial-integration` at `2c7429565c808183fa99c1bd5c78db92425a783e`\
+**Original audit baseline:** `feature/initial-integration` at `2c7429565c808183fa99c1bd5c78db92425a783e`\
 **Audit started:** 2026-12-07\
-**Status:** Consolidated static audit, revisions 1–17; **not** a certification or completed exhaustive review.\
-**Scope:** Public custom-panel contracts, applicable Home Assistant design guidance, theme integration, keyboard/accessibility, visual lifecycle and compatibility. No implementation, tests, installation, lab access or repository writes have occurred in this audit.
+**Status:** Consolidated source register, historical audit and checkpoint-specific findings.\
+**Scope:** Public custom-panel contracts, applicable Home Assistant design guidance, theme integration, keyboard/accessibility, visual lifecycle and compatibility. This consolidation is documentation-only.
 
 ## Current disposition and reading guide
 
-This candidate retains the dated evidence below for provenance. All historical next-action instructions, preparation proposals and workspace-status statements in revisions 1–17 are historical, not operational instructions. Use STATUS, ROADMAP and the active HANDOVER for current actions. The documentation candidate has been materialized externally; no publication or runtime acceptance is implied. Later evidence supersedes earlier provisional assessments only where explicitly stated. The audit is not exhaustive or a runtime certification.
-
-| Area | Current disposition | Evidence location |
-| --- | --- | --- |
-| Requirements | HAUI-REQ-001–010; owner-ratified requirements (ADR-0014), published at a0db48c | Revision 2; FRONTEND.md |
-| Panel background | Confirmed static deviation | Initial matrix; revisions 15–16 |
-| Typography and spacing | Alignment opportunity; sampled tokens verified | Revisions 12–13 |
-| Dialog design | Confirmed design divergence; behavior pending | Revisions 3 and 14 |
-| Sidebar | Documented responsibility; public mechanism unconfirmed | Revisions 7, 15–16 |
-| Theme inheritance and accessibility | Runtime acceptance pending | Revisions 4, 9–10 |
-| Controls and inventory | Partial static review; both views mandatory | Revisions 5–6, 11, 14 |
-| Upgrade resilience | Existing COMP-001; no new workflow | Revisions 13, 15 |
-| Source register | Dated URLs and tagged evidence | Revision 7 and later additions |
-| Implementation priorities | Priority ratified; implementation not authorized | Revision 16 |
-| Documentation | DOC-001 published at a0db48c | Revision 17 (historical preparation plan) |
+The current published runtime baseline is `0ea2ab2`. H-01 and H-02
+are implemented and passed owner official automated checks. The owner
+rejected real-HA visual acceptance. H-03 and internal component reuse
+remain pending, with reuse unapproved. Start with [Status](STATUS.md)
+and [Validation](VALIDATION.md#owner-validation-of-0ea2ab2). The dated
+audit sections below preserve earlier evidence. Old workspace statements,
+proposals and instructions are historical.
 
 Do not treat unreviewed guidance, component-local hooks or internal events as verified public contracts. Keep unresolved applicability and runtime checks open. No implementation or publication authority follows from this audit.
 
-## Canonical current findings (2026-12-07)
+## Official source register
+
+Reviewed 2026-12-07. Living guidance is not version-pinned; upstream
+revision dates are unknown unless recorded in the historical evidence.
+All URLs below resolved on review. Existing detailed reviews and their
+limitations are preserved in the dated sections. Design and contributor
+guidelines inform the external panel where applicable. Host architecture
+and tagged source document internal behavior. The external custom-panel
+contract starts at SRC-002. See [component catalog](HA_UI_COMPONENTS.md)
+for tagged paths and approval boundaries.
+
+| Source ID | Canonical URL | Applicability and audit mapping | Review or follow-up |
+| --- | --- | --- | --- |
+| HAUI-SRC-001 | https://contributors.home-assistant.io/blog/2026/10/28/frontend-component-updates-2026.11/ | 2026.11 migrations and panel background / AUD-003,009 | Carried forward; see earlier audit sections |
+| HAUI-SRC-002 | https://contributors.home-assistant.io/frontend/custom-ui/panel/ | External custom-panel registration and inputs / AUD-001,008 | Official entry reviewed for the listed scope; component API and runtime evidence tracked separately. |
+| HAUI-SRC-003 | https://contributors.home-assistant.io/frontend/architecture/theming/ | Theme variables and inheritance / AUD-003–005 | Official entry reviewed for the listed scope; component API and runtime evidence tracked separately. |
+| HAUI-SRC-004 | https://contributors.home-assistant.io/blog/2026/11/25/frontend-component-updates-2026.12/ | 2026.12 migration and removed internals / AUD-009,022 | Carried forward; see earlier audit sections |
+| HAUI-SRC-005 | https://contributors.home-assistant.io/design/components/dialog/ | Dialog, controls and forms / AUD-006,013–015,018 | Carried forward; see earlier audit sections |
+| HAUI-SRC-006 | https://contributors.home-assistant.io/design/foundations/accessibility/ | Accessible design foundations / AUD-004–007,011 | Carried forward; see earlier audit sections |
+| HAUI-SRC-007 | https://contributors.home-assistant.io/design/foundations/typography/ | Accessible design foundations / AUD-004–007,011 | Carried forward; see earlier audit sections |
+| HAUI-SRC-008 | https://contributors.home-assistant.io/design/foundations/spacing/ | Accessible design foundations / AUD-004–007,011 | Carried forward; see earlier audit sections |
+| HAUI-SRC-009 | https://contributors.home-assistant.io/frontend/architecture/routing-and-panels/ | Panel routing and native shell / AUD-001,008 | Official entry reviewed for the listed scope; component API and runtime evidence tracked separately. |
+| HAUI-SRC-010 | https://github.com/home-assistant/frontend/tree/20261125.4 | Tagged native implementation (see component catalog) / AUD-001–022 | Official entry reviewed for the listed scope; component API and runtime evidence tracked separately. |
+| HAUI-SRC-011 | https://contributors.home-assistant.io/design/components/ | Component design index / AUD-012–020 | Official entry reviewed for the listed scope; component API and runtime evidence tracked separately. |
+| HAUI-SRC-012 | https://contributors.home-assistant.io/design/foundations/ | Design foundations index / AUD-004–007,011 | Official entry reviewed for the listed scope; component API and runtime evidence tracked separately. |
+| HAUI-SRC-013 | https://www.home-assistant.io/integrations/frontend/#defining-themes | User theme definition and modes / AUD-003–005 | Official entry reviewed for the listed scope; component API and runtime evidence tracked separately. |
+| HAUI-SRC-014 | https://contributors.home-assistant.io/marketplace/guides/themes/ | Theme authoring and packaging context / AUD-003–005 | Official entry reviewed for the listed scope; component API and runtime evidence tracked separately. |
+| HAUI-SRC-015 | https://contributors.home-assistant.io/marketplace/reference/theme-variables/ | Theme variable reference and documented scope / AUD-003–005 | Official entry reviewed for the listed scope; component API and runtime evidence tracked separately. |
+| HAUI-SRC-016 | https://contributors.home-assistant.io/frontend/development/guidelines/ | Contributor development conventions / AUD-002,021–022 | Official entry reviewed for the listed scope; component API and runtime evidence tracked separately. |
+| HAUI-SRC-017 | https://contributors.home-assistant.io/design/components/button/ | Button hierarchy and states / AUD-012 | Official entry reviewed for the listed scope; component API and runtime evidence tracked separately. |
+| HAUI-SRC-018 | https://contributors.home-assistant.io/design/components/switch/ | Dialog, controls and forms / AUD-006,013–015,018 | Carried forward; see earlier audit sections |
+| HAUI-SRC-019 | https://contributors.home-assistant.io/design/components/select-box/ | Dialog, controls and forms / AUD-006,013–015,018 | Carried forward; see earlier audit sections |
+| HAUI-SRC-020 | https://contributors.home-assistant.io/design/components/input/ | Dialog, controls and forms / AUD-006,013–015,018 | Carried forward; see earlier audit sections |
+| HAUI-SRC-021 | https://contributors.home-assistant.io/design/components/list/ | Inventory presentation references / AUD-016–020 | Carried forward; see earlier audit sections |
+| HAUI-SRC-022 | https://contributors.home-assistant.io/design/dashboards/todo-list-card/ | Inventory presentation references / AUD-016–020 | Carried forward; see earlier audit sections |
+| HAUI-SRC-023 | https://contributors.home-assistant.io/design/components/badge/ | Inventory presentation references / AUD-016–020 | Carried forward; see earlier audit sections |
+| HAUI-SRC-024 | https://contributors.home-assistant.io/design/components/state-icon/ | Inventory presentation references / AUD-016–020 | Carried forward; see earlier audit sections |
+| HAUI-SRC-025 | https://contributors.home-assistant.io/design/foundations/color/ | Accessible design foundations / AUD-004–007,011 | Carried forward; see earlier audit sections |
+| HAUI-SRC-026 | https://contributors.home-assistant.io/design/components/tooltip/ | Feedback, state and UI text / AUD-015,018–019 | Reviewed in revision 7 |
+| HAUI-SRC-027 | https://contributors.home-assistant.io/design/components/dropdown/ | Dropdown trigger, placement and items / AUD-012,015 | Official entry reviewed for the listed scope; component API and runtime evidence tracked separately. |
+| HAUI-SRC-028 | https://contributors.home-assistant.io/design/components/alert/ | Feedback, state and UI text / AUD-015,018–019 | Identified in revision 7; detailed review pending |
+| HAUI-SRC-029 | https://contributors.home-assistant.io/design/components/spinner/ | Feedback, state and UI text / AUD-015,018–019 | Identified in revision 7; detailed review pending |
+| HAUI-SRC-030 | https://contributors.home-assistant.io/design/components/progress-button/ | Feedback, state and UI text / AUD-015,018–019 | Identified in revision 7; detailed review pending |
+| HAUI-SRC-031 | https://contributors.home-assistant.io/design/ | Design index / AUD-002 | 2026-12-07: index reviewed; use for future inventory changes. |
+| HAUI-SRC-032 | https://contributors.home-assistant.io/design/patterns/forms/ | Dialog, controls and forms / AUD-006,013–015,018 | 2026-12-07: detailed review; upstream updated 2026-10-12. |
+| HAUI-SRC-033 | https://contributors.home-assistant.io/design/patterns/empty-states/ | Feedback, state and UI text / AUD-015,018–019 | 2026-12-07: URL resolved; detailed review pending. |
+| HAUI-SRC-034 | https://contributors.home-assistant.io/design/patterns/confirmations/ | Feedback, state and UI text / AUD-015,018–019 | 2026-12-07: URL resolved; detailed review pending. |
+| HAUI-SRC-035 | https://contributors.home-assistant.io/design/foundations/layout/ | Accessible design foundations / AUD-004–007,011 | 2026-12-07: URL resolved; detailed review pending. |
+| HAUI-SRC-036 | https://contributors.home-assistant.io/design/foundations/motion/ | Accessible design foundations / AUD-004–007,011 | 2026-12-07: URL resolved; detailed review pending. |
+| HAUI-SRC-037 | https://contributors.home-assistant.io/design/patterns/loading/ | Feedback, state and UI text / AUD-015,018–019 | Consulted 2026-12-07. Select feedback according to pending region or action; use local busy button for in-place operations. Existing progress and summary evidence in revision 8; preserve duplicate-submit guard and reduced motion. |
+| HAUI-SRC-038 | https://contributors.home-assistant.io/design/patterns/errors/ | Feedback, state and UI text / AUD-015,018–019 | Consulted 2026-12-07. Distinguish persistent contextual errors, transient feedback and repair issues by scope and persistence. No new repair subsystem or private toast API authorized. Detailed sub-sections still to verify. |
+| HAUI-SRC-039 | https://contributors.home-assistant.io/design/ui-text/ | Feedback, state and UI text / AUD-015,018–019 | Consulted 2026-12-07. Use consistent product terminology, sentence case, concise active wording, American English source strings and complete translatable sentences with placeholders. Review EN/ES catalogs and accessible labels; avoid concatenated translated fragments. Individual UI text guides remain pending. |
+| HAUI-SRC-040 | https://contributors.home-assistant.io/frontend/architecture/ | Frontend architecture map (host context) / AUD-021 | Official entry reviewed for the listed scope; component API and runtime evidence tracked separately. |
+| HAUI-SRC-041 | https://contributors.home-assistant.io/frontend/architecture/components/ | Component architecture and reuse guidance (host context) / AUD-008,021 | Official entry reviewed for the listed scope; component API and runtime evidence tracked separately. |
+
+## Historical audit findings (2026-12-07)
 
 Owner ratification: [ADR-0014](adr/0014-common-toolbar-and-haui-priority.md). Historical assessments below are subordinate to this table. Severity denotes review priority, not demonstrated runtime failure. All code evidence is at the baseline; source register and tagged comparisons remain below. Unverified applicability is not compliance.
 
@@ -302,38 +349,7 @@ Static review at the existing baseline; panel.ts lines 1289–1395 reread throug
 
 Maintain a single canonical reference index in the permanent frontend documentation during DOC-001. Each source record should contain URL, relevant section, consultation date, upstream revision/date when available, applicable requirement/audit IDs, exact supported Core/frontend tag and source permalink when verified, and impact/disposition. Unknown metadata stays explicitly pending. Living documentation is not a version pin. On each supported stable/beta review, compare relevant release notes and tagged implementation, record changed guidance, affected requirements, migration and evidence; reuse existing compatibility process. Do not create a new scheduled workflow. Preserve historical URLs and replacement links if documentation moves. The following index deduplicates all upstream URLs recorded so far; earlier sections retain their original evidence and dates. Entries carried forward were not independently revalidated in revision 7. Exact tag verification remains pending.
 
-| Reference ID | URL | Review status |
-| --- | --- | --- |
-| HAUI-SRC-001 | https://contributors.home-assistant.io/blog/2026/10/28/frontend-component-updates-2026.11/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-002 | https://contributors.home-assistant.io/frontend/custom-ui/panel/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-003 | https://contributors.home-assistant.io/frontend/architecture/theming/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-004 | https://contributors.home-assistant.io/blog/2026/11/25/frontend-component-updates-2026.12/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-005 | https://contributors.home-assistant.io/design/components/dialog/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-006 | https://contributors.home-assistant.io/design/foundations/accessibility/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-007 | https://contributors.home-assistant.io/design/foundations/typography/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-008 | https://contributors.home-assistant.io/design/foundations/spacing/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-009 | https://contributors.home-assistant.io/frontend/architecture/routing-and-panels/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-010 | https://github.com/home-assistant/frontend/tree/20261125.4 | Carried forward; see earlier audit sections |
-| HAUI-SRC-011 | https://contributors.home-assistant.io/design/components/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-012 | https://contributors.home-assistant.io/design/foundations/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-013 | https://www.home-assistant.io/integrations/frontend/#defining-themes | Carried forward; see earlier audit sections |
-| HAUI-SRC-014 | https://contributors.home-assistant.io/marketplace/guides/themes/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-015 | https://contributors.home-assistant.io/marketplace/reference/theme-variables/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-016 | https://contributors.home-assistant.io/frontend/development/guidelines/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-017 | https://contributors.home-assistant.io/design/components/button/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-018 | https://contributors.home-assistant.io/design/components/switch/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-019 | https://contributors.home-assistant.io/design/components/select-box/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-020 | https://contributors.home-assistant.io/design/components/input/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-021 | https://contributors.home-assistant.io/design/components/list/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-022 | https://contributors.home-assistant.io/design/dashboards/todo-list-card/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-023 | https://contributors.home-assistant.io/design/components/badge/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-024 | https://contributors.home-assistant.io/design/components/state-icon/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-025 | https://contributors.home-assistant.io/design/foundations/color/ | Carried forward; see earlier audit sections |
-| HAUI-SRC-026 | https://contributors.home-assistant.io/design/components/tooltip/ | Reviewed in revision 7 |
-| HAUI-SRC-027 | https://contributors.home-assistant.io/design/components/dropdown/ | Identified in revision 7; detailed review pending |
-| HAUI-SRC-028 | https://contributors.home-assistant.io/design/components/alert/ | Identified in revision 7; detailed review pending |
-| HAUI-SRC-029 | https://contributors.home-assistant.io/design/components/spinner/ | Identified in revision 7; detailed review pending |
-| HAUI-SRC-030 | https://contributors.home-assistant.io/design/components/progress-button/ | Identified in revision 7; detailed review pending |
+See the [official source register](#official-source-register).
 
 Source IDs are provisional navigation aids, not new requirements. No repository changes, tests, installation or lab access. Remaining gates: detailed feedback/pattern review, exact tagged API/token availability, full applicability inventory and DOC-001 link verification.
 
@@ -357,14 +373,7 @@ No new requirements, dependencies, tests, repository writes or lab access. Remot
 
 Reopened the exact revision 8 artifact and official design index. Existing baseline code evidence is carried forward, not freshly fetched. The following additions are acceptance criteria, not runtime verification.
 
-| Source ID | URL | Consultation and disposition |
-| --- | --- | --- |
-| HAUI-SRC-031 | https://contributors.home-assistant.io/design/ | 2026-12-07: index reviewed; use for future inventory changes. |
-| HAUI-SRC-032 | https://contributors.home-assistant.io/design/patterns/forms/ | 2026-12-07: detailed review; upstream updated 2026-10-12. |
-| HAUI-SRC-033 | https://contributors.home-assistant.io/design/patterns/empty-states/ | 2026-12-07: URL resolved; detailed review pending. |
-| HAUI-SRC-034 | https://contributors.home-assistant.io/design/patterns/confirmations/ | 2026-12-07: URL resolved; detailed review pending. |
-| HAUI-SRC-035 | https://contributors.home-assistant.io/design/foundations/layout/ | 2026-12-07: URL resolved; detailed review pending. |
-| HAUI-SRC-036 | https://contributors.home-assistant.io/design/foundations/motion/ | 2026-12-07: URL resolved; detailed review pending. |
+See the [official source register](#official-source-register).
 
 HAUI-SRC-006 reopened 2026-12-07: accessibility guidance distinguishes WCAG requirements from current frontend implementation. Preserve project WCAG 2.2 AA requirements, 4.5:1 normal text, 3:1 large text and essential control graphics, non-color status cues, keyboard access, visible unobscured focus, accessible names and status announcements. Test representative custom themes, including backgrounds and contrast; arbitrary user theme values cannot be guaranteed accessible. No compliance claim without runtime and manual evidence.
 
@@ -393,11 +402,7 @@ Evidence boundary: exact revision 9 reopened, official pages reviewed; baseline 
 
 Owner explicitly reaffirmed that both list/table and card views must remain selectable. This is a non-regression acceptance constraint, not a new feature. Baseline evidence carried forward: panel.ts:1357–1362 view popover and setPreferences; 1411–1436 card/table branches; 1377–1389 grouping and sorting controls. Preserve persisted view choice, existing shared grouping and filters, per-view sorting, configurable fields/columns, pagination and detail access. Do not change preference schema or defaults solely for visual alignment. Proposed content widths in revision 10 are not mandatory or approved; both views must remain usable at supported viewport sizes. Test switching both ways, reload, user isolation, theme change, RTL and keyboard focus; no runtime claim.
 
-| Source ID | Official URL | Review / applicability |
-| --- | --- | --- |
-| HAUI-SRC-037 | https://contributors.home-assistant.io/design/patterns/loading/ | Consulted 2026-12-07. Select feedback according to pending region or action; use local busy button for in-place operations. Existing progress and summary evidence in revision 8; preserve duplicate-submit guard and reduced motion. |
-| HAUI-SRC-038 | https://contributors.home-assistant.io/design/patterns/errors/ | Consulted 2026-12-07. Distinguish persistent contextual errors, transient feedback and repair issues by scope and persistence. No new repair subsystem or private toast API authorized. Detailed sub-sections still to verify. |
-| HAUI-SRC-039 | https://contributors.home-assistant.io/design/ui-text/ | Consulted 2026-12-07. Use consistent product terminology, sentence case, concise active wording, American English source strings and complete translatable sentences with placeholders. Review EN/ES catalogs and accessible labels; avoid concatenated translated fragments. Individual UI text guides remain pending. |
+See the [official source register](#official-source-register).
 
 Evidence boundary: exact revision 10 reopened and preserved; official pattern pages and UI text overview retrieved, not all subsections or source revision dates verified. Baseline code references carried forward. No fresh HEAD check, repository writes, tests or Codex execution. Remaining: detailed UI text and feedback subsections, applicability closure, exact supported-version token/API inventory, canonical findings and DOC-001.
 
@@ -678,7 +683,9 @@ The bundle is 64,964 B raw and 21,000 B gzip, 36 B under the raw cap.
 Source diff whitespace passed. The full diff check flagged existing
 whitespace in a Lit literal on the regenerated minified line. The asset
 matches the verified build byte for byte. Official Python 3.14 frontend
-validation, CI, full and real HA are pending for this candidate.
+validation and full WSL2 later passed on the published checkpoint. See
+[owner validation](VALIDATION.md#owner-validation-of-0ea2ab2) for the
+separate visual rejection and open gates.
 
 H-03 remains pending. In the owner lab, open Filters on desktop, narrow
 the viewport below 760 px with the pane still open, then repeat in

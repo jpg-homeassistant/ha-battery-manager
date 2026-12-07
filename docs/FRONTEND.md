@@ -1,10 +1,29 @@
 # Frontend architecture and upgrade resilience
 
-Owner-ratified requirements (2026-12-07; [ADR-0014](adr/0014-common-toolbar-and-haui-priority.md)); policy published at `a0db48c06149b0dcc9ac0bd7866efee044015330`. The corrective source increment is under review. Validation execution and publication require separate authorization.
+Owner-ratified requirements (2026-12-07; [ADR-0014](adr/0014-common-toolbar-and-haui-priority.md)); policy published at `a0db48c06149b0dcc9ac0bd7866efee044015330`. The published H-01/H-02 checkpoint passed official automated checks. Owner visual acceptance failed. Validation execution and publication require separate authorization.
 
 ## Design authority
 
 Follow [official custom panel guidance](https://contributors.home-assistant.io/frontend/custom-ui/panel/), [design foundations](https://contributors.home-assistant.io/design/foundations/), [components](https://contributors.home-assistant.io/design/components/) and [theming](https://contributors.home-assistant.io/frontend/architecture/theming/). Consult [the compliance audit](HA_UI_COMPLIANCE.md) for exact versions, source references, applicability and exceptions. Documentation and tagged implementation evidence do not automatically establish a supported public JavaScript API.
+
+## Home Assistant First design procedure
+
+Before introducing or modifying a control:
+
+1. Identify the functional need and the behavior to preserve.
+2. Consult current official custom-panel, design and development guidance in the [source register](HA_UI_COMPLIANCE.md#official-source-register).
+3. Consult the [native component catalog](HA_UI_COMPONENTS.md).
+4. Inspect the matching native implementation at the supported frontend tag.
+5. Establish the external contract, direct-entry availability and compatibility.
+6. Prefer supported native components and documented inherited theme hooks.
+7. Justify local controls and record exceptions. Obtain owner approval and document risks before adopting any internal component.
+8. Preserve accessibility, localization, RTL, responsive behavior and themes.
+9. Add applicable regression coverage and define real-HA acceptance for the block.
+10. Update the catalog, references and traceability with exact evidence.
+
+Private imports, private Shadow DOM dependencies, another visual library
+and a duplicate Web Awesome distribution are outside the approved design
+boundary. Follow [Roadmap](ROADMAP.md#ha-ui-work-sequence) for block approval.
 
 ## Required implementation principles
 
@@ -30,5 +49,5 @@ HAUI-REQ-001–006 define the audit, applicability, public-contract, theme inher
 
 The structural candidate separates the full-width shell from inventory
 padding and uses a shared native popover pattern for view, grouping and
-order. See the [tagged source register](HA_UI_COMPLIANCE.md#structural-correction)
+order. See the [tagged component catalog](HA_UI_COMPONENTS.md)
 for applicability and follow-up checks.

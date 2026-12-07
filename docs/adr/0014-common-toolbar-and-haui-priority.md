@@ -20,3 +20,12 @@ baseline. For inventory filters it supersedes the earlier Apply, Cancel
 and Reset interaction: valid edits apply immediately; closing presentation
 does not revert them. Desktop uses an inline pane, and mobile uses a
 modal bottom sheet. Unrelated configuration drafts remain guarded.
+
+
+## Design knowledge consolidation
+
+The owner prioritized durable documentation after rejecting the visual
+result at 0ea2ab2. See [Validation](../VALIDATION.md#owner-validation-of-0ea2ab2).
+The mandatory design procedure lives in [Frontend](../FRONTEND.md#home-assistant-first-design-procedure)
+and proposed work sequence in [Roadmap](../ROADMAP.md#ha-ui-work-sequence).
+This decision grants no component reuse or implementation approval.

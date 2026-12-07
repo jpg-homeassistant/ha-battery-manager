@@ -3,7 +3,7 @@
 The authoritative current implementation/evidence is [Status](STATUS.md); the branch checkpoint is [HANDOVER](../.agent/HANDOVER.md) only while temporary records exist. A roadmap step is **not** authorization for implementation. Consult [Specification](SPECIFICATION.md) for first-stable scope, [AUTOMATIONS](AUTOMATIONS.md) for the unattended security blocker and [Testing](TESTING.md) for gates.
 
 1. **P0: repository continuity and cold-resume confidence.** Keep published branch checkpoints and current-first handover updated during work; reconcile permanent docs with code/CI. Independently test that repo URL plus branch is enough for safe context recovery without any previous chat. Final `.agent/` transfer/removal remains a separate, owner-approved pre-merge gate.
-2. **HAUI structural correction and owner acceptance.** The owner passed official frontend and full WSL2 validation on df17cee, then rejected the real-HA visual result. Review the structural candidate and obtain publication approval separately. Verify the exact candidate in official frontend validation and the isolated real HA lab against Media and Devices. Preserve prior checks for permissions, persistence, EN/ES, mobile, themes, accessibility and bounded resource use.
+2. **HAUI knowledge consolidation and separately reviewed design blocks.** The owner rejected the visual result at `0ea2ab2` after official automated validation passed. Preserve the evidence and investigate contracts before any new implementation. See [HA UI work sequence](#ha-ui-work-sequence).
 3. **Unattended automation decision.** The authenticated native `device_battery_manager.get_batteries` query exists. Do not implement global attention triggers or the three optional Blueprints without an explicit user-approved trust principal, read scope and revocation mechanism that can safely serve unattended executions. Avoid private information leaks, false recovery and polling. No own attention sensor is planned.
 4. **Complete localization before the functional-development pause.** EN/ES on-demand architecture exists (ADR-0013). Inventory official Home Assistant supported locales from the exact frontend release, translate variants, test keys/plurals/RTL/fallback and distinguish machine coverage from native-speaker review. This is approved as a future objective, **not an authorization to start another increment now**.
 5. **Long-running isolated lab observation and project continuity gate.** After the authorized functional scope is complete enough for the planned pause, observe event churn/reconnect/storage failure, accessibility, resource use and real compatibility. Perform independent cold start/resume/feature/hotfix/review checks.
@@ -18,3 +18,23 @@ transfer remain open. See [Status](STATUS.md) for the evidence boundaries.
 **DOC-001 documentation increment.** The [documentation index](README.md) and [frontend policy](FRONTEND.md) provide thematic navigation without moving existing documents. Preserve cold-start and progressive reading, traceability and internal links. Independent recovery review and publication authorization remain required. File moves remain outside scope.
 
 Owner ratification of current ordering: [ADR-0014](adr/0014-common-toolbar-and-haui-priority.md).
+
+
+## HA UI work sequence
+
+Proposed sequence for owner approval, informed by the [visual findings](VALIDATION.md#owner-visual-rejection):
+
+1. Header and overflow with Media as reference. Align outer geometry, native title weight, overflow icon and selection treatment.
+2. Toolbar and dropdowns with Devices as reference. Review text button shape, menu width and option borders, selected criteria and group-action separation, and search result-count placement.
+3. Desktop and mobile filters. Review category expansion, icons, checkbox alignment, spacing, clearing, range overflow, horizontal scrolling, H-03 resize, query failures and coexistence with other dialogs.
+4. List and grouping. Review lateral margins, row typography and grouped heading geometry without regressing the existing repair.
+5. Cards and shared presentation consistency. Check theme inheritance, visual consistency and both selectable views.
+
+Before implementing any block, complete the relevant [component contract
+investigation](HA_UI_COMPONENTS.md), present a justified approach, and
+obtain owner approval. Complete real-HA visual and behavioral acceptance
+for each block. This list describes investigation and acceptance targets,
+with no approval to relocate settings or change functionality. Retain
+shared grouping and filters, per-view sorting, views, preferences,
+pagination, authorization and H-01/H-02. Internal reuse requires separate
+approval.

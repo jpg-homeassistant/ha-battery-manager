@@ -17,3 +17,14 @@ The official Silver [coverage rule](https://developers.home-assistant.io/docs/co
 ## Native UI acceptance
 
 For affected changes verify both views, stock light/dark, representative supported custom themes, dynamic switching, image/gradient backgrounds, narrow viewport, RTL, keyboard/focus, dialog drafts, reduced motion and accessible feedback. Retain WCAG requirements and the 65,000-byte raw packaged JavaScript cap. Record exact version/SHA and distinguish synthetic from real HA evidence. See [Frontend](FRONTEND.md).
+
+
+### HAUI evidence and acceptance
+
+Apply the [mandatory design procedure](FRONTEND.md#home-assistant-first-design-procedure)
+and [component contract catalog](HA_UI_COMPONENTS.md). Record official
+frontend, full WSL2, CI and real-HA evidence separately by SHA. Validate
+each approved design block in real HA for visual and behavioral parity.
+Retain focused checks for disclosure and counts, delayed and failed
+queries, keyboard and focus, themes, EN/ES and RTL, and both views.
+See [owner validation](VALIDATION.md#owner-validation-of-0ea2ab2).

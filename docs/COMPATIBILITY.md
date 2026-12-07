@@ -66,3 +66,13 @@ window. No matrix expansion or workflow activation is implied.
 ## Frontend and integration upgrade resilience
 
 Resolve the pinned frontend for each selected Core release. Review applicable [developer](https://developers.home-assistant.io/blog/) and [contributor](https://contributors.home-assistant.io/blog/) change notices, public contracts, theme hooks and migrations. Record exact evidence in [HA UI compliance](HA_UI_COMPLIANCE.md). Use COMP-001 without new schedules. Preserve the declared floor and release gates. Core and synthetic checks do not establish real frontend compatibility. Preserve backend lifecycle, persistence and authorization; never bypass security on incompatibility.
+
+
+In COMP-001, review official custom-panel and design guidance, new and
+deprecated components, registration and loading changes, and theme-hook
+changes across the selected stable and beta frontend versions. Record
+exact pins, affected catalog entries, reuse dispositions, regressions
+to rerun and required compatibility actions. Preserve historical links.
+See the [source register](HA_UI_COMPLIANCE.md#official-source-register)
+and [component catalog](HA_UI_COMPONENTS.md). No new monitoring, workflow
+activation or schedule is authorized.

@@ -60,9 +60,11 @@ and interaction checks before promotion. Preserve official candidate
 validation and owner lab acceptance as separate gates.
 
 
-## H-01/H-02 structural review
+## Current HAUI documentation checkpoint
 
-The structural checkpoint is published at 99552c6. The follow-up fixes
-trigger semantics and pending totals and has alternate synthetic
-evidence. Review the uncommitted diff before any publication approval.
-Keep the official checks, H-03 and real HA acceptance pending.
+1. Preserve published H-01/H-02 and owner evidence at 0ea2ab2.
+2. Consolidate official sources, tagged components and the mandatory workflow.
+3. Review the documentation-only diff and stop before commit/publication.
+4. After separate approval, investigate and review each design block in
+   [Roadmap](../docs/ROADMAP.md#ha-ui-work-sequence). Obtain owner approval
+   per block and real-HA acceptance before closing it. H-03 remains pending.

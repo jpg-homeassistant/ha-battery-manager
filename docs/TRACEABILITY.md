@@ -75,7 +75,7 @@ See [Frontend](FRONTEND.md) and [audit evidence](HA_UI_COMPLIANCE.md).
 | HAUI-REQ-005 | Centralize owned styles and fallbacks | Implementation pending | 004, 006, 012–017 | Centralize fallbacks; measure packaged bundle |
 | HAUI-REQ-006 | Avoid private components and internal DOM | Static favorable; runtime pending | 001, 008 | Review imports, DOM access and navigation contracts |
 | HAUI-REQ-007 | Review stable and beta changes | COMP-001 activation unchanged | 009, 021–022 | Use COMP-001 and exact release pairing |
-| HAUI-REQ-008 | Validate themes, accessibility and RTL | Acceptance pending | 005–007, 011–019 | Owner WSL2 and real HA acceptance; both views |
+| HAUI-REQ-008 | Validate themes, accessibility and RTL | Owner full WSL2 passed at 0ea2ab2; visual acceptance rejected | 005–007, 011–019 | Real HA re-review; both views |
 | HAUI-REQ-009 | Trace guidance to evidence | Audit maintained; review pending | 001–022 | Maintain source register and evidence mapping |
 | HAUI-REQ-010 | Mandatory contributor policy | Policy published at a0db48c | 010 | Review AGENTS and cold recovery after the correction |
 
@@ -112,3 +112,9 @@ H-01 and H-02 refine UX-055 with independent accessible disclosure state,
 active counts and pending-result feedback. See the [structural review
 corrections](HA_UI_COMPLIANCE.md#structural-review-corrections-h-01h-03).
 H-03 and owner visual acceptance remain open.
+
+
+At the published `0ea2ab2` checkpoint H-01/H-02 passed official automated
+validation. H-03, mobile failure feedback and nonmodal dialog coexistence
+remain owner lab checks. See [exact evidence](VALIDATION.md#owner-validation-of-0ea2ab2)
+and the [reuse catalog](HA_UI_COMPONENTS.md) for HAUI-REQ-003/006/007/009.

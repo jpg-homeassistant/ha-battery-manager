@@ -295,3 +295,58 @@ counts Critical 1, Low 1, Normal 2. Compare the layout in light and dark
 themes, desktop and mobile, keyboard and assistive technology. Confirm
 original names, local label edits, partial saves and preference
 inheritance. Compare behavior with [the pinned frontend references](ARCHITECTURE.md).
+
+## Owner validation of 0ea2ab2
+
+Owner-reported on 2026-12-07 for clean
+`0ea2ab292893fc35aeb220719e77d58b849f5ba2`.
+Input SHA-256 `c7bf5c2c9aceb6e760ed0b80edf7308b9d235679686ad64eeb7851922969569c`.
+Ubuntu/WSL2, Python 3.14.4, Core and fixture 2026.12.0, Node 24.22.3
+and npm 11.19.1. Packaged bundle 64,964 B raw, 21,000 B gzip,
+36 B below the 65,000 B cap. Bundle SHA-256
+`f4f26cd47cf98808ea6c9c2961da0ab727bbceec812ae804bedcedaefa8eb8a2`.
+
+| Official local run | Duration | Owner-reported result |
+| --- | ---: | --- |
+| `6ae3d388c5fe4a2ca15ce12731d0ecd8` | 6.25 s | Frontend build, package and synthetic checks passed. Four cases passed, with zero failures, errors or skips. |
+| `5755c54eb1804492b43b97054ae0e285` | 18.9 s | All 77 cases and 11 stages passed, with zero failures, errors, skips or expected failures. |
+
+Independent static review found H-01 and H-02 corrected with observations.
+This is official local validation evidence. Matching GitHub CI evidence
+and complete functional acceptance remain unestablished.
+
+### Owner visual rejection
+
+The owner updated the existing isolated Windows/Rancher Desktop laboratory
+to this SHA and explicitly rejected visual acceptance in real Home
+Assistant. The following are observations on this checkpoint.
+
+- The header sits slightly out of vertical alignment with the native
+  sidebar separator. The title is too bold, and text-bearing toolbar
+  buttons are elliptical.
+- The overflow menu lacks expected native iconography and selection
+  treatment. Grouping and sorting dropdowns are too wide, have separately
+  bordered items and use non-native selected styling. Their triggers do
+  not show selected criteria. Grouping actions lack separation.
+- Search does not incorporate the authorized result count as Devices does.
+  Inventory keeps lateral margins and uses different row typography.
+  Grouped-table geometry improved substantially, but visual parity was
+  insufficient.
+- Desktop filters differ in category layout, expansion, icons, checkbox
+  placement, spacing and clear actions. Percentage range inputs overflow
+  their allotted space and the pane has an unwanted horizontal scrollbar.
+
+Static explanations to verify in the relevant block include circular
+`button.icon` styling on text controls, shared generic styling across
+buttons, inputs, selects and cards, menu inheritance from generic button
+and dialog surfaces, a title size token without native normal weight,
+and minimum header height without exact outer geometry. These are
+investigation leads. No fixes are recorded for these observations.
+
+H-03 remains pending: open Filters on either side of 760 px, resize
+across the boundary while open, then close and reopen. Check geometry,
+modality, focus and retained selection in both directions. Also verify
+mobile query failure feedback and coexistence of nonmodal filters with
+other dialogs. Preserve earlier functionality, permissions, theme,
+keyboard, locale and persistence checks. See the [component investigation
+sequence](ROADMAP.md#ha-ui-work-sequence).
