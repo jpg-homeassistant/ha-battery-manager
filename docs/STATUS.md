@@ -10,20 +10,19 @@
 | Frontend presentation and accessibility | Owner previously confirmed grouping retention and full-row detail activation in an isolated lab. UX-001 switch alignment has synthetic LTR/RTL/long-label checks, **owner acceptance pending**; themes, keyboard/screen reader and real navigation remain lab gates |
 | Offline Battery Notes catalog, joint automatic/custom type/quantity, orphan overrides, shared custom battery names and contextual information | Implemented and covered by Core/synthetic checks; physical device matches, orphan reassociation, legacy partial persistence and real storage need lab evidence |
 | Panel translations | EN/ES JSON loaded on demand, localized per individual user; native flow/action translations remain. Sidebar title uses server language. Full official HA locales, linguistic review and actual language-change lab evidence pending; see [ADR-0013](adr/0013-panel-localization.md) |
-| JavaScript budget | Published HAUI-01 runtime c281ba0: **64,963 B raw / 21,160 B gzip**, cap **65,000 B raw**, margin **37 B**; prior 0ea2ab2: 64,964 B raw / 21,000 B gzip; historical CI artifact at 667d289: 61,798 B raw / 19,720 B gzip, margin 3,202 B; local locale JSON resources outside JS |
+| JavaScript budget | Published HAUI-02e runtime 0e24d55: **57,535 B raw / 19,422 B gzip**, cap **65,000 B raw**, margin **7,465 B**; earlier HAUI-01 runtime c281ba0: **64,963 B raw / 21,160 B gzip**, cap **65,000 B raw**, margin **37 B**; prior 0ea2ab2: 64,964 B raw / 21,000 B gzip; historical CI artifact at 667d289: 61,798 B raw / 19,720 B gzip, margin 3,202 B; local locale JSON resources outside JS |
 | Native `device_battery_manager.get_batteries` | Authenticated response action with read-permission projection, confirmed sets and pending readings separate; in-memory Core tests. Unattended calls with no user fail closed |
 | Native unattended attention trigger, global event and three Blueprints | **Blocked, not implemented**, pending owner-approved secure principal/scope/revocation model; see [AUTOMATIONS](AUTOMATIONS.md) |
 | Inclusion of manual devices, attribute/source mappings, notification policy | Planned separately; not implemented |
 | Compatibility | Matrix/workflows prepared but not activated; exact Core 2026.10.4 fixture still pending; declared minimum 2026.12.0 unchanged; technical floor not independently established |
 | Initial merge, Marketplace, release, production | Not authorized; real HA and owner gates remain |
 
-**Current priority.** HAUI-01 is published at
-`c281ba04874355ffac3746f8ee8671dda6f1ddf4`. The owner reported improved
-header alignment, typography, compact view menu and icons. Visual
-acceptance is partial because dropdown corners and item styling still
-diverge from native Home Assistant. Shared native-aligned dropdown styling
-comes first, then the Devices-style toolbar. Filters and later visual
-blocks remain pending. See the [HAUI-01 evidence](HA_UI_COMPLIANCE.md#haui-01-header-and-view-overflow)
+**Current priority.** HAUI-01b native mobile sidebar navigation comes
+next, followed by HAUI-03 and HAUI-04. The owner visually accepted
+dropdown positioning on published HAUI-02e `0e24d55` at 375 × 667 CSS px.
+Earlier [HAUI-01 findings](HA_UI_COMPLIANCE.md#haui-01-header-and-view-overflow)
+and broader functional and compatibility gates remain tracked.
+See the [HAUI-02e audit](HA_UI_COMPLIANCE.md#haui-02e-mobile-horizontal-dropdown-anchoring)
 and [roadmap](ROADMAP.md#ha-ui-work-sequence).
 
 Published runtime `0ea2ab292893fc35aeb220719e77d58b849f5ba2` implements

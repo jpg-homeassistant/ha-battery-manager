@@ -453,3 +453,11 @@ unless the viewport edge requires a shift. The four-width alternate
 checks verify both axes and assert that the simulated fallback actually
 runs. See [HAUI-02e evidence](../docs/HA_UI_COMPLIANCE.md#haui-02e-mobile-horizontal-dropdown-anchoring).
 No commit or publication.
+
+### HAUI-02e owner visual closeout
+
+At 375 × 667 CSS px the owner visually accepted dropdown positioning on
+published `0e24d55`: Grouping aligned with its trigger, partially visible
+Sorting opened within the viewport, and Sorting worked after horizontal
+toolbar scrolling. Broader acceptance gates remain open. Next priority is
+HAUI-01b, then HAUI-03 and HAUI-04.

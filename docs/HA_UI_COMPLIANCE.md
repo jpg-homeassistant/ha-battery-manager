@@ -1231,8 +1231,14 @@ viewport. Trusted toolbar checks passed at each width. Distributed
 JavaScript is 57,535 B raw / 19,422 B gzip, with 7,465 B headroom.
 The referenced CSS is 13,278 B raw / 3,802 B gzip.
 
-In real HA, retest both menus at 375 × 667 with space to align and from
-partially visible triggers. Check both inline edges, RTL, vertical flip
-and horizontal scrolling. The versioned asset upgrade and refresh
-checks, official Python 3.14 frontend validation, pinned browser,
-matching CI, full WSL2, H-03 and owner acceptance remain pending.
+Owner lab visual acceptance at 375 × 667 CSS px on published
+`0e24d55ee4212e7875e8d6f052144fca7ba040ab`: Grouping aligned with its
+trigger, partially visible Sorting opened within the viewport, and
+Sorting worked after horizontal toolbar scrolling. Broader real-HA
+coverage for both inline edges, RTL and vertical flip remains open,
+along with versioned asset upgrade and refresh checks, official Python
+3.14 frontend validation, the pinned browser, matching CI, full WSL2,
+H-03 and full functional and compatibility acceptance.
+
+Next priority is HAUI-01b native mobile sidebar navigation, followed by
+HAUI-03 and HAUI-04.
