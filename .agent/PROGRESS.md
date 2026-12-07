@@ -385,3 +385,15 @@ return gap, corrected using the shared dropdown handler. Evidence,
 remaining gates and the owner checklist are in
 [HA UI compliance](../docs/HA_UI_COMPLIANCE.md#haui-02-inventory-toolbar-and-dropdown-refinement).
 No commit or publication.
+
+### HAUI-02b candidate
+
+Verified published HAUI-02 at `410f120` and recorded partial owner
+acceptance, including the 393 × 852 CSS px wrapping discrepancy.
+Prepared a local single-row mobile action toolbar and refined shared
+dropdown treatment using pinned Devices evidence. Focused alternate
+typing, build, package, translation and synthetic checks at 1280, 320
+and 393 CSS px passed. Final bundle has 45 B raw headroom. See
+[HAUI-02b evidence](../docs/HA_UI_COMPLIANCE.md#haui-02b-native-toolbar-and-dropdown-fidelity)
+for exact coverage and pending gates. HAUI-01b has priority over HAUI-03.
+The HAUI-04 visual findings are in the roadmap. No commit or publication.

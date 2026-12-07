@@ -1,18 +1,16 @@
-# Active handover — HAUI-02 candidate
+# Active handover — HAUI-02b candidate
 
-The verified published baseline is
-`dc094043428373967107cb8f16b106c34966acb0`. The owner reported improved
-dropdown compactness and appearance with partial visual acceptance.
-The local HAUI-02 candidate aligns the toolbar and refines the shared
-dropdowns. Focused alternate checks passed. See the
-[HAUI-02 evidence](../docs/HA_UI_COMPLIANCE.md#haui-02-inventory-toolbar-and-dropdown-refinement)
-for exact coverage and pending gates. Internal component reuse remains
-unapproved.
+HAUI-02 was published at `410f120a9b856d35f9baad977822b0fd53a05670`
+and partially accepted in the owner lab. HAUI-02b is a local candidate
+for native toolbar and dropdown fidelity. See the [audit](../docs/HA_UI_COMPLIANCE.md#haui-02b-native-toolbar-and-dropdown-fidelity)
+for findings, upstream evidence and verification status.
 
-Native Home and Media show the mobile sidebar hamburger and notification
-indicator. Batteries shows an underlined Home link that displaces the
-title. Native sidebar navigation remains pending under HAUI-01 and its
-public external-panel contract is unverified.
+HAUI-01b is an urgent functional follow-up before HAUI-03. The current
+mobile Home link leaves Batteries. Native Home Assistant opens the
+sidebar in place. The external-panel contract, context availability
+and direct-entry registration remain unverified. HAUI-02b excludes
+navigation implementation. HAUI-04 records the table and group-header
+findings.
 
 ## Recover current state
 
@@ -32,7 +30,7 @@ validation copies. A prior push approval does not cover subsequent work.
 
 ## Next safe action
 
-Review the local diff. Commit and publication require separate owner
-authorization. Official frontend, CI, full WSL2, H-03 and real-HA
-acceptance remain open. No lab operations or later increment are
-authorized here.
+Review HAUI-02b and its synthetic results. Publication requires separate
+owner authorization. Official Python 3.14 frontend validation with
+the pinned browser, matching CI, full WSL2 validation, H-03 and real-HA
+acceptance remain pending.

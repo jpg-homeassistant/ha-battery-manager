@@ -27,9 +27,10 @@ Proposed sequence for owner approval, informed by the [visual findings](VALIDATI
 1. Header and overflow with Media as reference. Published at `c281ba0` with partial owner visual acceptance. The owner reported improved alignment, typography, compact view menu and icons.
 2. Shared native-aligned dropdown styling. Address the remaining divergence in menu corners and item styling.
 3. Devices-style toolbar. Review text button shape, menu width and option borders, selected criteria and group-action separation, and search result-count placement.
-4. Desktop and mobile filters. Review category expansion, icons, checkbox alignment, spacing, clearing, range overflow, horizontal scrolling, H-03 resize, query failures and coexistence with other dialogs.
-5. List and grouping. Review lateral margins, row typography and grouped heading geometry without regressing the existing repair.
-6. Cards and shared presentation consistency. Check theme inheritance, visual consistency and both selectable views.
+4. **HAUI-01b — priority mobile sidebar navigation.** The Home link leaves Batteries. Native sidebar access stays in the current panel. Establish a supported external-panel contract before implementation. This work precedes HAUI-03.
+5. Desktop and mobile filters (HAUI-03). Review category expansion, icons, checkbox alignment, spacing, clearing, range overflow, horizontal scrolling, H-03 resize, query failures and coexistence with other dialogs.
+6. List and grouping (HAUI-04). The owner observed mobile word fragmentation and identified the native responsive list, table typography, sort-arrow placement and group-header styling as review targets. Review lateral margins, row typography and grouped heading geometry without regressing the existing repair.
+7. Cards and shared presentation consistency. Check theme inheritance, visual consistency and both selectable views.
 
 Before implementing any block, complete the relevant [component contract
 investigation](HA_UI_COMPONENTS.md), present a justified approach, and

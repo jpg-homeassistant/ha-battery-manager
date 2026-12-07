@@ -871,3 +871,81 @@ in both views, and keyboard and pointer dismissal at viewport edges.
 Official Python 3.14 frontend validation with the pinned browser,
 matching CI, full WSL2 and real-HA acceptance remain pending. H-03,
 native sidebar navigation and later visual blocks remain open.
+
+### HAUI-02b native toolbar and dropdown fidelity
+
+The owner partially accepted published HAUI-02 at
+`410f120a9b856d35f9baad977822b0fd53a05670`. Desktop feedback covered
+control typography, selected option colors, labels and search. At
+393 × 852 CSS px the Devices control row scrolled horizontally while
+Batteries wrapped across several rows.
+
+Targeted frontend 20261125.4 comparison:
+
+- [Devices dashboard](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/config/devices/ha-config-devices-dashboard.ts#L830)
+  passes the localized inventory count to Search. The
+  [English message](https://github.com/home-assistant/frontend/blob/20261125.4/src/translations/en.json)
+  uses “Search” plus count and the pluralized inventory noun. The panel
+  uses its own battery noun and confirmed authorized count.
+- [Subpage data table](https://github.com/home-assistant/frontend/blob/20261125.4/src/layouts/hass-tabs-subpage-data-table.ts#L996)
+  uses a 56 px scrollable toolbar, space-4 gaps, toolbar background and
+  divider tokens, and a 32 px desktop search override. Its
+  [selected class](https://github.com/home-assistant/frontend/blob/20261125.4/src/layouts/hass-tabs-subpage-data-table.ts#L1158)
+  applies a 1 px primary border, medium weight and quiet primary fill
+  independently of keyboard focus. Group and sort use `mdiMenuDown`.
+  The selected sort item carries the direction arrow. Group actions use
+  `mdiUnfoldLessHorizontal` and `mdiUnfoldMoreHorizontal`.
+- [Filter chip](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-filter-pane-chip.ts#L47)
+  wraps an assist chip and supplies a 10 px shape. The
+  [chip base](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/chips/ha-chip-base.ts#L334)
+  uses a 32 px control, HA body family, normal weight and a 0.875rem
+  label with 1.25rem line height. [HA button](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-button.ts#L60)
+  has separate medium-weight action geometry. [Search](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/input/ha-input-search.ts#L36)
+  uses `mdiMagnify`, default 40 px height and configurable radius. Its
+  [input base](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/input/ha-input.ts#L553)
+  uses neutral-60 for placeholder text.
+- [Dropdown](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-dropdown.ts#L96)
+  uses the dropdown font-size hook and card surface with space-1 padding.
+  The [item](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-dropdown-item.ts#L64)
+  uses space-10 minimum height, medium selected weight and separate
+  selected hover fill. Effective inherited Web Awesome letter spacing,
+  corner and shadow defaults remain unverified in the owner environment.
+
+Use native controls and public theme hooks. Public external-panel
+contracts and guaranteed direct-entry availability for the internal HA
+controls remain unverified. Keep independent focus and selected styles,
+one action scroll row and a separate Search field ahead of the mobile
+row in keyboard order. The confirmed count remains in the accessible
+live region. Pending, error and empty states remain visible. Exact
+unfold icon paths use the existing Material Design Icons 7.4.47 license.
+
+**Navigation priority.** HAUI-01b precedes HAUI-03. The Home link leaves
+Batteries. Native [ha-menu-button](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-menu-button.ts)
+opens the sidebar in place and handles `hass-toggle-menu`, notifications,
+localization, preferences, kiosk mode and subscriptions. Its public
+external-panel contract, context availability and direct-entry
+registration remain unverified. No navigation implementation is in this
+candidate. HAUI-04 tracks mobile table word fragmentation, native
+responsive list presentation, table typography, sort-arrow placement
+and group-header styling.
+
+Focused alternate validation passed strict TypeScript 6.0.3, Vite 8.3.8,
+repository package verification under Python 3.12.14, build/distribution
+and license parity, and 135 EN/ES keys with matching substitutions.
+All four fixtures passed at 1280, 320 and 393 CSS px (145 grouping,
+30 lab corrections, 7 localization and 51 preference-switch assertions
+per width). The alternate driver used existing Playwright 1.57.0 and
+system Chromium 156.0.8078.79. Trusted checks covered use of Tab to
+bring Sorting into view in both directions on mobile, in-bounds
+positioning after scrolling, Enter/Space, Escape and focus return.
+Desktop also verified distinct selection, hover, keyboard focus and
+outside dismissal. Production bundle: 64,955 B raw, 21,647 B gzip,
+45 B under the raw limit. The earlier oversized local builds were
+superseded by typed reuse of translation and preference references.
+
+The owner lab should compare actual fonts, letter spacing, colors,
+corner and shadow rendering, touch scroll, long translated labels,
+indicator direction and label readability, count and error announcements,
+and anchor fallback on the supported browsers. Official Python 3.14
+frontend validation with the pinned browser, matching CI, full WSL2
+validation, H-03 and real-HA acceptance remain pending.

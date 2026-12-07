@@ -80,11 +80,11 @@ try {
   const groups = () => toolbar().querySelector('[popovertarget="groups"]');
   const sorting = () => toolbar().querySelector('[popovertarget="sorting"]');
   const searchField = () => toolbar().querySelector('input[type="search"]');
-  check(searchField().placeholder === "Search (2 results)", "Initial search hint must use the confirmed count");
+  check(searchField().placeholder === "Search 2 batteries", "Initial search hint must use the confirmed count");
   for (const [index, grouping] of ["room", "status", "level", "none"].entries()) {
     choose(panel.shadowRoot, "groups", index);
     await settle();
-    check(groups().textContent.trim() === ["Group by: Area", "Group by: Status", "Group by: Battery level", "Group by"][index],
+    check(groups().textContent.trim() === ["Group by Area", "Group by Status", "Group by Battery level", "Group by"][index],
       `Grouping trigger did not update for ${grouping}`);
     for (const view of ["List", "Cards", "List", "Cards"]) {
       const root = panel.shadowRoot;
@@ -143,9 +143,10 @@ try {
   await settle();
   check(request.search === "Sensor" && request.filters.states[0] === "normal" &&
     request.sort === "desc" && request.order_by === "level", "Toolbar lost search, filters or ordering");
-  check(sorting().textContent.trim() === "Sort by: Battery level" &&
-    sorting().getAttribute("aria-label") === "Sort by: Battery level, Descending" &&
-    sorting().hasAttribute("data-descending"), "Table sorting must expose field and direction on the toolbar");
+  check(sorting().textContent.trim() === "Sort by Battery level" &&
+    root.querySelector("#sorting button[aria-pressed=true]").getAttribute("aria-description") === "Descending" &&
+    root.querySelector("#sorting button[data-descending] svg") &&
+    sorting().querySelector("path").getAttribute("d") === groups().querySelector("path").getAttribute("d"), "Table sorting must expose field and direction on the toolbar");
   check([...root.querySelectorAll("#sorting button")].map((button) => button.textContent.trim()).join("|") ===
     "Device|Area|Battery level|Status", "Sort fields must appear once without a direction suffix");
   const groupActions = root.querySelector("#groups hr");
@@ -220,7 +221,7 @@ try {
   const viewButtons = [...menu.querySelectorAll("button")];
   const selectedView = menu.querySelector('[aria-pressed="true"]');
   check(viewButtons.length === 2 && viewButtons.every((button) => button.querySelector('svg[aria-hidden="true"]')) &&
-    selectedView === root.activeElement && getComputedStyle(viewButtons[0]).borderTopWidth === "0px",
+    selectedView === root.activeElement && getComputedStyle(selectedView).borderTopWidth === "1px",
     "View options need icons, compact styling and focus on the active choice");
   check(selectedView.textContent.trim() === "List" && JSON.parse(localStorage.getItem(key)).view === "table",
     "The active choice and stored view must agree");
@@ -244,7 +245,9 @@ try {
   for (const dir of ["ltr", "rtl"]) {
     main.dir = dir;
     for (const id of ["views", "groups", "sorting"]) {
-      root.querySelector(`[popovertarget="${id}"]`).click();
+      const dropdownTrigger = root.querySelector(`[popovertarget="${id}"]`);
+      dropdownTrigger.scrollIntoView({block: "nearest", inline: "nearest"});
+      dropdownTrigger.click();
       const dropdown = root.getElementById(id);
       const style = getComputedStyle(dropdown);
       const rect = dropdown.getBoundingClientRect();
@@ -257,14 +260,19 @@ try {
       const options = [...dropdown.querySelectorAll("button")];
       check(getComputedStyle(selected).backgroundColor !== "rgba(0, 0, 0, 0)" &&
         options.every((option) => getComputedStyle(option).borderRadius === "6px" &&
-          getComputedStyle(option).borderTopWidth === "0px" &&
+          getComputedStyle(option).borderTopWidth === "1px" &&
           option.getBoundingClientRect().height === selected.getBoundingClientRect().height),
-        `${id} must distinguish selection and use consistent, borderless rows (${dir}): ${options.map((option) => [option.textContent.trim(), option.getBoundingClientRect().height, getComputedStyle(option).borderRadius, getComputedStyle(option).borderTopWidth])}, selected background ${getComputedStyle(selected).backgroundColor}`);
+        `${id} must distinguish selection and use consistent, outlined rows (${dir}): ${options.map((option) => [option.textContent.trim(), option.getBoundingClientRect().height, getComputedStyle(option).borderRadius, getComputedStyle(option).borderTopWidth])}, selected background ${getComputedStyle(selected).backgroundColor}`);
       dropdown.hidePopover();
     }
   }
   main.dir = "";
   for (const token of Object.keys(dropdownTheme)) panel.style.removeProperty(token);
+  const actionRow = toolbar().querySelector(".toolbar-actions");
+  check(getComputedStyle(actionRow).flexWrap === "nowrap" &&
+    (innerWidth > 759 || getComputedStyle(actionRow).overflowX === "auto") &&
+    document.documentElement.scrollWidth <= innerWidth, "Only the action row may scroll horizontally");
+  check(root.querySelector(".summary").matches("[data-count]"), "Confirmed count should remain live without a visible row");
   const inventory = root.querySelector(".inventory");
   const before = inventory.getBoundingClientRect().width;
   opener.focus();
@@ -316,7 +324,7 @@ try {
   check(pending.length === 1 && !request.filters.states, "Filter edit must subscribe immediately");
   check(root.querySelector("tbody tr") && status.textContent.trim() === "Loading batteries…" &&
     showResults.disabled && showResults.textContent.trim() === "Loading batteries…" &&
-    searchField().placeholder === "Search (Loading batteries…)",
+    searchField().placeholder === "Loading batteries…",
     "Pending results must retain rows without announcing the previous total");
   checkbox.click();
   await settle();
@@ -328,7 +336,7 @@ try {
   pending[1].respond(1);
   await settle();
   check(status.textContent.trim().startsWith("1 result") && !showResults.disabled &&
-    showResults.textContent.trim() === "Show 1 results" && searchField().placeholder === "Search (1 result)", "Current response must confirm the new total");
+    showResults.textContent.trim() === "Show 1 results" && searchField().placeholder === "Search 1 battery", "Current response must confirm the new total");
 
   checkbox.click();
   pending[2].reject(new Error("Synthetic subscription failure"));
