@@ -1194,3 +1194,45 @@ repeat touch and keyboard use after installing both new assets. Keep
 the versioned asset upgrade and refresh checks, official Python 3.14
 frontend validation, pinned browser, matching CI, full WSL2, H-03 and
 owner visual acceptance pending.
+
+### HAUI-02e mobile horizontal dropdown anchoring
+
+At 375 × 667 CSS px the owner confirmed that HAUI-02d at
+`c0fb445` restored vertical adjacency and improved chip typography.
+Horizontal placement was rejected because Grouping and Sorting both
+opened at the viewport center. The mobile rule explicitly used automatic
+inline margins and center alignment, regardless of trigger position.
+
+Both mobile menus now start at the trigger's logical inline-start edge.
+The existing pre-open geometry measurement supplies the menu width and
+requested position. The shared viewport clamp moves that position only
+when required by the safe inline bounds. This also applies when a
+trigger is partially visible in the horizontal toolbar. CSS Anchor
+Positioning still governs vertical placement, flipping and bounded
+height where supported. The fallback retains its measured vertical
+placement. Desktop CSS anchor placement, typography and native popover
+interaction remain unchanged. The native
+[Devices trigger and option composition](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/layouts/hass-tabs-subpage-data-table.ts#L379-L443)
+and [Home Assistant dropdown viewport rules](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/components/ha-dropdown.ts#L95-L132)
+remain the references. No internal component reuse was added.
+
+The regression checks the trigger-to-menu vertical gap and compares the
+measured menu left edge with the exact clamped coordinate for Grouping
+and Sorting in both directions. It covers fully and partially visible
+mobile triggers. The fallback harness now strips the anchor support rule
+with whitespace-independent matching so it also catches Vite's minified
+CSS. It checks which placement path actually ran. The anchor path on
+desktop keeps the existing behavior.
+
+Alternate strict TypeScript, Vite, asset/license parity, package
+verification and the translation unittest passed. All four synthetic
+fixtures passed at 1280, 320, 375 and 393 CSS px with 276 assertions per
+viewport. Trusted toolbar checks passed at each width. Distributed
+JavaScript is 57,535 B raw / 19,422 B gzip, with 7,465 B headroom.
+The referenced CSS is 13,278 B raw / 3,802 B gzip.
+
+In real HA, retest both menus at 375 × 667 with space to align and from
+partially visible triggers. Check both inline edges, RTL, vertical flip
+and horizontal scrolling. The versioned asset upgrade and refresh
+checks, official Python 3.14 frontend validation, pinned browser,
+matching CI, full WSL2, H-03 and owner acceptance remain pending.

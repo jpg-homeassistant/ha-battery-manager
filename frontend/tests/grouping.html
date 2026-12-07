@@ -304,11 +304,12 @@ try {
     "Desktop Filters must lead Search; on mobile Search must occupy its own row");
 
   const sheets = root.adoptedStyleSheets;
+  const supportsAnchor = CSS.supports("position-area", "block-end") && CSS.supports("position-anchor", "auto");
   for (const fallback of [false, true]) {
     if (fallback) {
       const replacement = new CSSStyleSheet();
       replacement.replaceSync(sheets.flatMap((sheet) => [...sheet.cssRules]).filter((rule) =>
-        !rule.conditionText?.startsWith("(position-area: block-end)")).map((rule) => rule.cssText).join("\n"));
+        !rule.conditionText?.replace(/\s/g, "").startsWith("(position-area:block-end)")).map((rule) => rule.cssText).join("\n"));
       root.adoptedStyleSheets = [replacement];
     }
     for (const dir of ["ltr", "rtl"]) {
@@ -338,11 +339,16 @@ try {
           const dropdown = trigger.popoverTargetElement;
           const box = geometry(dropdown);
           const anchor = geometry(trigger);
-          check(expectedVisibility && dropdown.matches(":popover-open") && box.width > 0 &&
+          const usesAnchor = Boolean(getComputedStyle(dropdown).getPropertyValue("--toolbar-anchor").trim());
+          check(usesAnchor === (!fallback && supportsAnchor) && expectedVisibility &&
+            dropdown.matches(":popover-open") && box.width > 0 &&
             box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight,
             `${dropdown.id} must fit (${dir}, fallback=${fallback}, clipped=${clipTrigger}): ${JSON.stringify(box)}`);
-          check(Math.abs(box.top - anchor.bottom) <= 1,
-            `${dropdown.id} must open immediately below its trigger when space allows (gap ${box.top - anchor.bottom}px)`);
+          const desiredLeft = dir === "rtl" ? anchor.right - box.width : anchor.left;
+          const expectedLeft = Math.max(8, Math.min(desiredLeft, innerWidth - 8 - box.width));
+          check(Math.abs(box.top - anchor.bottom) <= 1 &&
+            ((innerWidth >= 760 && usesAnchor) || Math.abs(box.left - expectedLeft) <= 1),
+            `${dropdown.id} must open below its trigger and shift inline only to avoid clipping (actual ${box.left}, expected ${expectedLeft}, vertical gap ${box.top - anchor.bottom}, dir=${dir}, fallback=${fallback})`);
           dropdown.hidePopover();
         }
       }

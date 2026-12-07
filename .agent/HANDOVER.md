@@ -1,13 +1,12 @@
-# Active handover — HAUI-02d candidate
+# Active handover — HAUI-02e candidate
 
-Published baseline `64b886e75c2a9cf47f219595998db511a43a5d50` received
-partial owner acceptance. Leading Filters and Cards spacing were
-accepted. Mobile vertical menu placement was rejected. The local
-candidate corrects anchor resolution, adds a geometry fallback and
-uses the pinned Devices chip label fallback. The versioned asset
-contract holds and the alternate four-width checks passed. See the
-[HAUI-02d evidence](../docs/HA_UI_COMPLIANCE.md#haui-02d-owner-lab-corrections)
-for the computed baseline and acceptance checklist.
+Published baseline `c0fb445d35d2b98cf6b83022443265bf7edb03e7` received
+partial owner acceptance. Vertical placement and improved typography
+were confirmed at 375 × 667 CSS px. Viewport-centered mobile menus
+were rejected. The local candidate aligns Grouping and Sorting to their
+triggers, shifting only at a viewport boundary. Existing vertical
+positioning, typography and versioned assets are preserved. Alternate
+four-width checks passed. See the [HAUI-02e evidence](../docs/HA_UI_COMPLIANCE.md#haui-02e-mobile-horizontal-dropdown-anchoring).
 
 ## Recover current state
 

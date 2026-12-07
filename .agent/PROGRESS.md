@@ -443,3 +443,13 @@ adjacency, flip and fallback coverage and follows the exact chip
 label token fallback. Alternate four-width frontend checks passed.
 See [HAUI-02d evidence](../docs/HA_UI_COMPLIANCE.md#haui-02d-owner-lab-corrections).
 No commit or publication.
+
+### HAUI-02e candidate
+
+The owner confirmed HAUI-02d vertical placement and improved typography
+but rejected the mobile viewport-centered menus. HAUI-02e reuses the
+existing geometry clamp to align both mobile menus to their triggers
+unless the viewport edge requires a shift. The four-width alternate
+checks verify both axes and assert that the simulated fallback actually
+runs. See [HAUI-02e evidence](../docs/HA_UI_COMPLIANCE.md#haui-02e-mobile-horizontal-dropdown-anchoring).
+No commit or publication.

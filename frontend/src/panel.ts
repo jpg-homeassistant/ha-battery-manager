@@ -1135,8 +1135,13 @@ class DeviceBatteryPanel extends LitElement {
 
   #positionToolbarMenu(event: ToggleEvent): void {
     const menu = event.currentTarget as HTMLElement;
-    if (event.newState !== "open" || menu.id === "views" ||
-        getComputedStyle(menu).getPropertyValue("--toolbar-anchor").trim()) return;
+    if (event.newState !== "open" || menu.id === "views") return;
+
+    const style = getComputedStyle(menu);
+    const anchored = style.getPropertyValue("--toolbar-anchor").trim() !== "";
+    const clampInline = style.getPropertyValue("--toolbar-inline-clamp").trim() !== "";
+    menu.removeAttribute("data-inline-positioned");
+    if (anchored && !clampInline) return;
 
     // Measure the closed menu without painting it. The native popover
     // still owns activation, top-layer placement, focus and dismissal.
@@ -1149,14 +1154,16 @@ class DeviceBatteryPanel extends LitElement {
     menu.style.removeProperty("display");
     menu.style.removeProperty("visibility");
 
+    menu.setAttribute("data-inline-positioned", "");
+    menu.style.setProperty("--menu-width", `${width}px`);
+    menu.style.setProperty("--menu-left", `${rtl ? trigger.right - width : trigger.left}px`);
+    if (anchored) return;
+
     const below = Math.max(0, innerHeight - trigger.bottom);
     const above = Math.max(0, trigger.top);
     const flip = height > below && above > below;
     menu.style.setProperty("--menu-top", flip ? "auto" : `${trigger.bottom}px`);
     menu.style.setProperty("--menu-bottom", flip ? `${innerHeight - trigger.top}px` : "auto");
-    menu.setAttribute("data-fallback", "");
-    menu.style.setProperty("--menu-width", `${width}px`);
-    menu.style.setProperty("--menu-left", `${rtl ? trigger.right - width : trigger.left}px`);
     const available = flip ? above : below;
     const inset = flip ? "safe-area-inset-top" : "safe-area-inset-bottom";
     menu.style.setProperty("--menu-height", `max(0px, calc(${available}px - env(${inset})))`);

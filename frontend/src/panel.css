@@ -110,7 +110,7 @@ button[aria-pressed=true], button[aria-expanded=true], [data-active] { border-co
   inset-block-end: var(--menu-bottom, auto);
   max-block-size: var(--menu-height, 70dvh);
 }
-.toolbar-actions .menu[data-fallback] {
+.toolbar-actions .menu[data-inline-positioned] {
   left: clamp(var(--start), var(--menu-left), calc(100vw - var(--end) - var(--menu-width)));
   right: auto; margin-inline: 0;
 }
@@ -128,9 +128,10 @@ button[aria-pressed=true], button[aria-expanded=true], [data-active] { border-co
   }
   @media (max-width: 759px) {
     .toolbar-actions .menu {
+      --toolbar-inline-clamp: 1;
       position-area: none; position-anchor: auto;
-      inset: anchor(bottom) var(--end) auto var(--start);
-      margin-inline: auto; align-self: start; justify-self: center;
+      inset-block: anchor(bottom) auto;
+      align-self: start; justify-self: start;
       max-block-size: 70dvh; position-try-fallbacks: flip-block, --fit-toolbar, --fit-toolbar flip-block;
     }
   }
