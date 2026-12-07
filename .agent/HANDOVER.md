@@ -1,21 +1,18 @@
-# Active handover — shared dropdown styling candidate
+# Active handover — HAUI-02 candidate
 
-The published baseline is `547bb3be33c85db29a06ffca3c5c5b6ababdbf4e`.
-HAUI-01 at `c281ba0` remains partially accepted. The owner confirmed
-improved alignment, typography, compact view menu and icons, and
-identified dropdown corners and item styling as remaining differences.
+The verified published baseline is
+`dc094043428373967107cb8f16b106c34966acb0`. The owner reported improved
+dropdown compactness and appearance with partial visual acceptance.
+The local HAUI-02 candidate aligns the toolbar and refines the shared
+dropdowns. Focused alternate checks passed. See the
+[HAUI-02 evidence](../docs/HA_UI_COMPLIANCE.md#haui-02-inventory-toolbar-and-dropdown-refinement)
+for exact coverage and pending gates. Internal component reuse remains
+unapproved.
 
-The shared-dropdown checkpoint applies shared styling to view, grouping
-and sorting. Focused alternate checks passed. See the
-[dropdown evidence](../docs/HA_UI_COMPLIANCE.md#shared-dropdown-styling-candidate)
-for validation boundaries and use the Git checks below to determine
-publication state. Internal HA component reuse remains unapproved.
-
-On mobile the owner observed that native Home and Media show the sidebar
-hamburger and notification indicator, while Batteries shows an underlined
-Home link that displaces the title. Native sidebar navigation remains a
-pending HAUI-01 requirement. The public external-panel contract is still
-unverified.
+Native Home and Media show the mobile sidebar hamburger and notification
+indicator. Batteries shows an underlined Home link that displaces the
+title. Native sidebar navigation remains pending under HAUI-01 and its
+public external-panel contract is unverified.
 
 ## Recover current state
 
@@ -35,8 +32,7 @@ validation copies. A prior push approval does not cover subsequent work.
 
 ## Next safe action
 
-Verify the published checkpoint with the Git commands above. Official
-frontend, CI, full WSL2, H-03 and remaining real-HA gates stay open.
-Native mobile sidebar navigation needs public-contract evidence and
-separate implementation authorization. The Devices-style toolbar follows
-dropdown review. Filters and later blocks remain pending.
+Review the local diff. Commit and publication require separate owner
+authorization. Official frontend, CI, full WSL2, H-03 and real-HA
+acceptance remain open. No lab operations or later increment are
+authorized here.

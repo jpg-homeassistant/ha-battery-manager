@@ -374,3 +374,14 @@ Native Home and Media show the sidebar hamburger and notification
 indicator. Batteries shows an underlined Home link that displaces the
 title. The external contract remains unverified. Reused the focused
 validation evidence for the unchanged runtime.
+
+### HAUI-02 candidate
+
+Verified the published shared-dropdown checkpoint at `dc09404` and
+prepared the local toolbar and dropdown refinement. Alternate strict
+typing, production build, package, translation and two-width synthetic
+checks passed. The trusted keyboard check exposed a grouping focus
+return gap, corrected using the shared dropdown handler. Evidence,
+remaining gates and the owner checklist are in
+[HA UI compliance](../docs/HA_UI_COMPLIANCE.md#haui-02-inventory-toolbar-and-dropdown-refinement).
+No commit or publication.

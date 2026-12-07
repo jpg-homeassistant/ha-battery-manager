@@ -1,4 +1,8 @@
 {
+  "searchResults": "Search ({results})",
+  "groupCriterion": "Group by: {criterion}",
+  "sortCriterion": "Sort by: {criterion}",
+  "sortDirection": "{label}, {direction}",
   "activeFilters": "Active filters: {count}",
   "showResults": "Show {count} results",
   "expandAll": "Expand all",

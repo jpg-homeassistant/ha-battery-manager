@@ -823,3 +823,51 @@ Official tooling, matching CI and full WSL2 validation remain pending.
 Verify actual Media/Devices visual parity, dark and custom themes,
 long localized labels, edge collision and legacy anchor fallback in
 the owner lab. H-03, the Devices-style toolbar and later blocks stay open.
+
+### HAUI-02 inventory toolbar and dropdown refinement
+
+The owner reported more compact dropdowns and improved appearance at
+`dc094043428373967107cb8f16b106c34966acb0`. Visual acceptance remained
+partial. The mobile sidebar finding remains under HAUI-01.
+
+The [Devices dashboard](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/config/devices/ha-config-devices-dashboard.ts),
+[table](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/data-table/ha-data-table.ts),
+[search](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/input/ha-input-search.ts),
+[filter trigger](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-filter-pane-chip.ts)
+and the [Media and dropdown references](#cross-panel-source-evidence)
+remain the visual evidence. The component catalog does not establish a
+public external-panel contract and direct-entry availability for these
+controls. Keep native search, buttons and popovers with inherited Home
+Assistant typography, semantic radius, spacing, surface and color hooks.
+The toolbar uses the existing toolbar background hook and wraps on narrow
+screens. Header typography and the filter pane are outside this change.
+
+Parameterized EN/ES labels identify grouping, sort field and sort
+direction. Search includes the current confirmed count or query feedback
+in its placeholder and retains a stable accessible name and separate
+live status. Sorting lists each field once. The shared dropdown uses a
+medium surface radius, compact rows, accent-colored selection, keyboard
+focus outlines and native disabled options. Group actions have a divider
+and decorative icons. Escape and option activation restore focus through
+the shared dropdown logic. Native private names on non-reactive
+implementation details let the build minifier compact their references.
+
+Focused alternate checks passed strict TypeScript 6.0.3, Vite 8.3.8,
+distributed bundle and license parity, the repository package function
+under Python 3.12.14, and EN/ES key and substitution parity (135 keys).
+Synthetic Chromium 156.0.8078.79 with existing Playwright 1.57.0 passed
+grouping (143), lab corrections (30), localization (7) and preference
+switches (51) assertions at both 1280 and 320 CSS px. A separate trusted
+keyboard check within those runs verified Enter/Space activation, Tab
+focus and Escape dismissal with focus return for Grouping and Sorting.
+It exposed an Escape focus gap before the shared correction. Final
+bundle: 64,607 B raw, 21,246 B gzip, 393 B raw headroom.
+
+In the owner lab, compare toolbar geometry, native typography, result
+placeholder, dropdown corners and selected/hover/focus/disabled states
+against Devices and Media. Check light/dark/custom themes, long EN/ES
+labels, 320 CSS px and RTL, authorized and delayed counts, sort direction
+in both views, and keyboard and pointer dismissal at viewport edges.
+Official Python 3.14 frontend validation with the pinned browser,
+matching CI, full WSL2 and real-HA acceptance remain pending. H-03,
+native sidebar navigation and later visual blocks remain open.

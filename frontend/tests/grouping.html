@@ -76,9 +76,16 @@ const attach = async () => {
 try {
   localStorage.setItem(key, JSON.stringify({ cards: "level", grouping: "room" }));
   await attach();
+  const toolbar = () => panel.shadowRoot.querySelector(".top");
+  const groups = () => toolbar().querySelector('[popovertarget="groups"]');
+  const sorting = () => toolbar().querySelector('[popovertarget="sorting"]');
+  const searchField = () => toolbar().querySelector('input[type="search"]');
+  check(searchField().placeholder === "Search (2 results)", "Initial search hint must use the confirmed count");
   for (const [index, grouping] of ["room", "status", "level", "none"].entries()) {
     choose(panel.shadowRoot, "groups", index);
     await settle();
+    check(groups().textContent.trim() === ["Group by: Area", "Group by: Status", "Group by: Battery level", "Group by"][index],
+      `Grouping trigger did not update for ${grouping}`);
     for (const view of ["List", "Cards", "List", "Cards"]) {
       const root = panel.shadowRoot;
       const menu = root.querySelector('[popovertarget="views"]');
@@ -136,6 +143,22 @@ try {
   await settle();
   check(request.search === "Sensor" && request.filters.states[0] === "normal" &&
     request.sort === "desc" && request.order_by === "level", "Toolbar lost search, filters or ordering");
+  check(sorting().textContent.trim() === "Sort by: Battery level" &&
+    sorting().getAttribute("aria-label") === "Sort by: Battery level, Descending" &&
+    sorting().hasAttribute("data-descending"), "Table sorting must expose field and direction on the toolbar");
+  check([...root.querySelectorAll("#sorting button")].map((button) => button.textContent.trim()).join("|") ===
+    "Device|Area|Battery level|Status", "Sort fields must appear once without a direction suffix");
+  const groupActions = root.querySelector("#groups hr");
+  check(groupActions.previousElementSibling.matches("button[aria-pressed]") &&
+    groupActions.nextElementSibling.querySelector('svg[aria-hidden="true"]') &&
+    groupActions.nextElementSibling.nextElementSibling.querySelector('svg[aria-hidden="true"]'),
+    "Grouping actions require a separator and decorative icons");
+  panel.style.setProperty("--ha-font-size-m", "15px");
+  check([opener, searchField(), groups(), sorting()].every((control) =>
+    getComputedStyle(control).fontSize === "15px") && getComputedStyle(opener).borderRadius !== "50%",
+    "Toolbar controls must inherit typography and use a defined button shape");
+  check(toolbar().scrollWidth <= toolbar().clientWidth, "Toolbar controls must fit within the panel");
+  panel.style.removeProperty("--ha-font-size-m");
   const headings = [...root.querySelectorAll("tbody summary")];
   check(headings.length === 2 && headings[0].textContent.includes(longRoom), "Multiple named groups were lost");
   const badge = headings[0].querySelector(".count");
@@ -211,7 +234,7 @@ try {
   menu.hidePopover();
   main.dir = "";
   const dropdownTheme = {
-    "--ha-border-radius-lg": "14px",
+    "--ha-border-radius-md": "14px",
     "--ha-border-radius-sm": "6px",
     "--ha-dropdown-font-size": "15px",
     "--ha-box-shadow-m": "0 2px 6px rgb(1, 2, 3)",
@@ -292,7 +315,8 @@ try {
   await settle();
   check(pending.length === 1 && !request.filters.states, "Filter edit must subscribe immediately");
   check(root.querySelector("tbody tr") && status.textContent.trim() === "Loading batteries…" &&
-    showResults.disabled && showResults.textContent.trim() === "Loading batteries…",
+    showResults.disabled && showResults.textContent.trim() === "Loading batteries…" &&
+    searchField().placeholder === "Search (Loading batteries…)",
     "Pending results must retain rows without announcing the previous total");
   checkbox.click();
   await settle();
@@ -304,7 +328,7 @@ try {
   pending[1].respond(1);
   await settle();
   check(status.textContent.trim().startsWith("1 result") && !showResults.disabled &&
-    showResults.textContent.trim() === "Show 1 results", "Current response must confirm the new total");
+    showResults.textContent.trim() === "Show 1 results" && searchField().placeholder === "Search (1 result)", "Current response must confirm the new total");
 
   checkbox.click();
   pending[2].reject(new Error("Synthetic subscription failure"));
