@@ -84,7 +84,7 @@ try {
       const menu = root.querySelector('[popovertarget="views"]');
       menu.click();
       check(root.querySelector("#views").matches(":popover-open"), "View menu did not open");
-      const option = [...root.querySelectorAll("#views button")].find((button) => button.textContent === view);
+      const option = [...root.querySelectorAll("#views button")].find((button) => button.textContent.trim() === view);
       option.click();
       await settle();
       check(option.getAttribute("aria-pressed") === "true" &&
@@ -166,6 +166,20 @@ try {
   check(header.getBoundingClientRect().top === 0, "Inventory controls scroll out of reach");
   window.scrollTo(0, 0);
   const trigger = root.querySelector('[popovertarget="views"]');
+  const heading = root.querySelector(".heading");
+  const title = heading.querySelector("h1");
+  check(heading.getBoundingClientRect().height === 56 &&
+    Math.abs(heading.getBoundingClientRect().width - panel.getBoundingClientRect().width) < 2,
+    "The header row must fill the panel at the default height");
+  check(getComputedStyle(title).fontWeight === "400" && getComputedStyle(title).textOverflow === "ellipsis",
+    "The header title must have normal weight and truncate");
+  panel.style.setProperty("--header-height", "60px");
+  panel.style.setProperty("--app-header-background-color", "rgb(24, 35, 46)");
+  panel.style.setProperty("--app-header-text-color", "rgb(241, 242, 243)");
+  check(heading.getBoundingClientRect().height === 60 &&
+    getComputedStyle(heading).backgroundColor === "rgb(24, 35, 46)" &&
+    getComputedStyle(title).color === "rgb(241, 242, 243)", "Header theme overrides must be inherited");
+  trigger.focus();
   const idle = getComputedStyle(trigger).backgroundColor;
   trigger.click();
   const menu = root.querySelector("#views");
@@ -180,7 +194,22 @@ try {
   } else {
     check(bounds.top >= 0, "The fallback placement must stay visible");
   }
+  const viewButtons = [...menu.querySelectorAll("button")];
+  const selectedView = menu.querySelector('[aria-pressed="true"]');
+  check(viewButtons.length === 2 && viewButtons.every((button) => button.querySelector('svg[aria-hidden="true"]')) &&
+    selectedView === root.activeElement && getComputedStyle(viewButtons[0]).borderTopWidth === "0px",
+    "View options need icons, compact styling and focus on the active choice");
+  check(selectedView.textContent.trim() === "List" && JSON.parse(localStorage.getItem(key)).view === "table",
+    "The active choice and stored view must agree");
+  selectedView.click();
+  await settle();
+  check(root.activeElement === trigger, "Selecting a view must restore trigger focus");
+  main.dir = "rtl";
   trigger.click();
+  const rtlBounds = menu.getBoundingClientRect();
+  check(rtlBounds.left >= 0 && rtlBounds.right <= innerWidth, "RTL menu must stay within the viewport");
+  menu.hidePopover();
+  main.dir = "";
   const inventory = root.querySelector(".inventory");
   const before = inventory.getBoundingClientRect().width;
   opener.focus();

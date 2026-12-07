@@ -1,24 +1,17 @@
-# Active handover — GOV-001 evidence-first governance
+# Active handover — HAUI-01 header and view overflow
 
-Published documentation checkpoint
-`9f25c1933806d77f29c152f90d3d067ecc4a8d4f` on feature/initial-integration
-has direct parent `0ea2ab292893fc35aeb220719e77d58b849f5ba2`.
-The owner authorized its fast-forward publication. Its 16-document diff
-changed no application code or runtime assets. The owner reported a clean
-detached checkout after publication. This task independently confirmed the
-same local and remote tips, the direct parent and a clean starting tree.
+The GOV-001 checkpoint `1d11272b3af2601172f7c11706452858986c7d20` is
+published on feature/initial-integration, with parent `9f25c19`.
+The local and remote tips matched and the starting tree was clean.
+The HAUI-01 candidate is local. The owner authorized focused alternate
+frontend checks. No commit, push, installation, lab access or CI
+dispatch is authorized.
 
-The current GOV-001 refinement is local and uncommitted. Authority is
-documentation-only; further publication requires separate approval.
-No operation is in flight. Evidence policy and stale publication
-statements were reconciled. No application validation, installations,
-CI dispatch or laboratory operations were performed.
-
-The runtime baseline remains `0ea2ab2`: H-01 and H-02 passed owner
-official frontend/full WSL2 checks. Owner real-HA visual acceptance
-failed. H-03, matching CI evidence, mobile query failure, nonmodal dialog
-coexistence and full functional acceptance remain open. See
-[exact evidence](../docs/VALIDATION.md#owner-validation-of-0ea2ab2).
+The accepted scope is the header and view overflow. Settings and
+the narrow Home link remain direct. Internal HA component reuse is
+unapproved. Devices toolbar, grouping, filters and later visual blocks
+remain outside this increment. The owner rejected visual acceptance of
+runtime baseline `0ea2ab2`; H-03 and earlier lab gates remain open.
 
 ## Recover current state
 
@@ -38,9 +31,6 @@ validation copies. A prior push approval does not cover subsequent work.
 
 ## Next safe action
 
-Review the GOV-001 documentation-only diff against 9f25c19. Obtain separate
-approval before any commit or push. The next technical work is Media
-header and overflow contract investigation, subject to owner approval.
-Use the [catalog](../docs/HA_UI_COMPONENTS.md) and
-[evidence procedure](../docs/RESEARCH.md#evidence-first-verification).
-Internal component reuse remains unapproved.
+Review the HAUI-01 diff against 1d11272 and the
+[header evidence and checklist](../docs/HA_UI_COMPLIANCE.md#haui-01-header-and-view-overflow).
+Publication and real HA acceptance need separate authorization.

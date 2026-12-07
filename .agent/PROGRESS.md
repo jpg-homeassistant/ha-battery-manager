@@ -338,3 +338,11 @@ Confirmed 9f25c19 as published local and remote HEAD with direct parent
 and added the canonical evidence procedure and GOV-001 traceability.
 Preserved source IDs, catalog scope and runtime validation history.
 Prepared a local documentation-only diff; no execution or publication.
+
+### HAUI-01 header and view overflow
+
+GOV-001 is published at 1d11272. Verified exact local and remote baseline
+and prepared the authorized header-only candidate. Focused alternate
+type, build, package, translation and synthetic checks passed. Bundle:
+64,963 B raw and 21,160 B gzip. Owner lab, commit and push remain pending
+separate authorization.

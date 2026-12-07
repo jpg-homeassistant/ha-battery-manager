@@ -692,3 +692,83 @@ the viewport below 760 px with the pane still open, then repeat in
 reverse from the mobile modal. Record pane geometry, modality, focus,
 and retained selections both before and after closing and reopening.
 Compare the same candidate against Media and Devices in real HA.
+
+
+### HAUI-01 header and view overflow
+
+The approved local candidate follows the single-row geometry of
+[Media](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/media-browser/ha-panel-media-browser.ts#L94)
+and [Map](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/map/ha-panel-map.ts#L22).
+The 56 px border-box fallback, title normal weight and ellipsis,
+app-header colors and border, and logical spacing are derived from the
+[fixed app bar](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-top-app-bar-fixed.ts#L25).
+The panel uses its own semantic header and no additional safe-area padding;
+check the [host wrapper](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/custom/ha-panel-custom.ts#L168)
+in the exact owner environment.
+
+#### Cross-panel source evidence
+
+The comparison uses [Core 2026.12.0's frontend pin](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/frontend/manifest.json)
+and frontend [20261125.4](https://github.com/home-assistant/frontend/tree/088640642c8c27ea762641867c4ce07c1d01d5bd).
+The following behaviors are **OBSERVED** in that tagged source.
+
+| Panel | Layout, navigation and actions |
+| --- | --- |
+| [Media](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/media-browser/ha-panel-media-browser.ts#L94) | Single-pane fixed app bar with localized title, sidebar navigation at root and back navigation for deeper media. Direct media actions and a labelled three-dot view picker, decorated options and primary-color treatment for the current choice. The `wa-select` event supplies the selected item's value. |
+| [Map](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/map/ha-panel-map.ts#L22) | Same single-pane shell and narrow behavior. Localized title and a direct, administrator-only Edit zones icon outside demo mode. No overflow menu in this header. |
+| [Calendar](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/calendar/ha-panel-calendar.ts#L123) | [Two-pane app bar](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-two-pane-top-app-bar-fixed.ts#L13) aligns the title with the selector pane above 750 px of measured content width. With the pane closed, the title becomes a checkbox picker. Refresh stays direct; administrator-only Create calendar moves between pane footer and picker. |
+| [To-do](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/todo/ha-panel-todo.ts#L181) | Same two-pane layout and measured content-width threshold. The compact title picker indicates the selected list. A separate [overflow](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/todo/ha-panel-todo.ts#L272) holds list commands; its empty trigger label is not the accessibility model for Batteries. |
+| [Home](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/home/ha-panel-home.ts#L324) | Delegates to [hui-root](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/lovelace/hui-root.ts#L590), which owns the fixed dashboard header, title/tab/subview variants and contextual sidebar/back navigation. It applies [dashboard-specific widths and insets](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/lovelace/hui-root.ts#L1484), with [conditional overflow](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/lovelace/hui-root.ts#L390) when actions are not promoted to direct buttons. |
+
+The [shared fixed app bar](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-top-app-bar-fixed.ts#L110)
+and dashboard use the 56 px default `--header-height`, normal-weight
+`--ha-font-size-xl` titles, reduced start spacing when narrow, app-header
+colors and safe-area handling. The two-pane variant adds independently
+scrollable regions and a shared title/pane width. Media's
+[icon button](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-icon-button.ts#L73)
+defaults to a 48 px hit target. Its
+[dropdown](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-dropdown.ts)
+uses a slotted trigger, Web Awesome collision handling and selected-trigger
+styling. Its [items](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-dropdown-item.ts)
+support decorative icons and selection styling. See the [earlier audit](#official-source-register)
+for applicable theme and dropdown guidance.
+
+Media and Map support the single-row choice with a direct Settings action.
+The split selectors and dashboard routing solve different needs. Devices
+remains the later toolbar reference. The
+[external custom-panel contract](https://contributors.home-assistant.io/frontend/custom-ui/panel/#what-a-panel-gets)
+is **DOCUMENTED**. Internal component reuse and an external
+sidebar-toggle mechanism are **UNVERIFIED**. The
+[tagged resolver](https://github.com/home-assistant/frontend/blob/20261125.4/src/layouts/partial-panel-resolver.ts#L37)
+shows separate lazy loads for Media and the custom-panel wrapper.
+Component registration on fresh direct entry, dependency availability
+after navigation, stable/beta compatibility and real-HA behavior remain
+**UNVERIFIED**. Internal reuse remains unapproved.
+
+The native popover retains its anchor and viewport fallback, uses
+decorative Cards and Table icons and indicates the current choice with
+an accessible pressed state. Opening focuses the active choice. A
+labelled trigger, native buttons, the narrow Home link, direct Settings
+access and view persistence remain. Private implementation helpers now
+use native class-private methods for size compaction under the existing
+ES2022 target. No internal Home Assistant components or new dependency
+were introduced.
+
+Owner acceptance checklist: compare the baseline and candidate against
+Media and Map on the same supported HA revision and browser. Check
+header/sidebar divider alignment, zoom and 320 px reflow, touch targets
+and insets on mobile, RTL, light/dark/custom theme contrast, long EN/ES
+titles, menu anchoring and clipping, keyboard activation, Escape, outside
+dismissal and focus return. Switch Cards/Table, reload to verify
+persistence and open Settings and the narrow Home link. Confirm
+toolbar and filter behavior remain as before; H-03 stays open.
+
+Alternate local validation passed strict TypeScript, Vite, bundle and
+license parity, the repository package function and translations. All
+four synthetic fixtures passed at both 1280 and 320 px (203 assertions
+per width). A separate trusted Chromium keyboard/pointer check passed
+Enter/Space, Tab, Escape, outside dismissal, focus return and persisted
+view selection in light LTR and dark RTL. The fixture checks custom
+header colors and sizing. Raw 64,963 B, gzip 21,160 B, 37 B headroom.
+Official Python 3.14 frontend validation with the pinned browser, CI
+and real HA acceptance were not run for this candidate.
