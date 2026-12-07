@@ -28,8 +28,10 @@ Use the transfer inventory in Development for all four known temporary files and
 - Automated Ubuntu/WSL2 validation and repository-only documentation cold
   start are complete for a7628da. See [STATUS](../docs/STATUS.md).
 - LAB-001 is closed for the owner's Windows/Rancher setup at 602ccff.
-  Next: review the consolidated UX candidate, obtain separate publication
-  authorization, then validate that exact candidate in the existing isolated lab.
+  The owner passed full on the consolidated UX base e8619f14.
+  Next: review the native alignment candidate and obtain separate
+  publication authorization, then validate that SHA in the existing
+  isolated lab. See [Validation](../docs/VALIDATION.md#native-panel-alignment-candidate).
   Real E2E remains pending under separate authorization.
 - Preserve actual interrupted-execution recovery, final continuity transfer,
   risk-based coverage and TypeScript coverage, compatibility floors and

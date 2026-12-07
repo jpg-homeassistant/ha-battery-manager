@@ -144,3 +144,10 @@ See [owner evidence](VALIDATION.md#owner-lab-evidence-at-602ccff).
 The consolidated UX candidate passed focused synthetic checks and package
 verification. Functional acceptance of the new SHA, Core tests and real
 E2E remain pending. See [candidate evidence](VALIDATION.md#consolidated-ux-candidate).
+
+
+The owner subsequently passed [full on e8619f14](VALIDATION.md#owner-full-run-at-e8619f14).
+Real Home Assistant acceptance remains partial. The [native panel alignment
+candidate](VALIDATION.md#native-panel-alignment-candidate) has separate
+build, package and synthetic Chromium evidence. Owner review, full and
+functional acceptance of that candidate remain pending.

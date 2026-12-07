@@ -49,3 +49,15 @@ Validation tooling adds candidate identity / reporting regressions in tests/test
 
 See [validation](VALIDATION.md#consolidated-ux-candidate) for evidence and
 remaining gates.
+
+
+### Native panel alignment
+
+| ID | Requirement and evidence | State |
+| --- | --- | --- |
+| UX-050 | Sticky section header and common toolbar, with preferences and two-view popover. Grouping fixture checks view selection, persistence, search, filters and ordering. | Synthetic verification passed |
+| UX-053 | Shared grouping and collapsible list sections over the existing authorized query. Grouping fixture checks disclosure and query continuity. | Synthetic verification passed; owner lab pending |
+| UX-055 | Responsive filter dialog, themed controls, retained draft semantics and accessible disclosure. Grouping fixture checks narrow layout, logical side, scrolling and focus return. | Synthetic verification passed; owner visual acceptance pending |
+
+These rows consolidate the header, listing and filter decisions for the
+approved native-style increment. Earlier UX corrections remain applicable.

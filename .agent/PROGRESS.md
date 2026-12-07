@@ -246,3 +246,20 @@ pinned tools if available, then preserve a single local commit.
 - Owner evidence closes LAB-001 only for the documented setup at 602ccff.
   Core regression, real E2E and functional acceptance of this UX candidate
   remain pending. See [Validation](../docs/VALIDATION.md#consolidated-ux-candidate).
+
+### Native panel alignment
+
+Base e8619f14 verified locally and remotely with a clean tree. Owner full
+evidence belongs to that base. Implement locally under the 65,000 B cap:
+separate header and common toolbar, side-positioned modal filters retaining
+Apply/Cancel/Reset, and server-grouped collapsible table sections. Preserve
+existing WebSocket and preference formats. No publication authorization.
+
+- Native alignment implemented for UX-050, UX-053 and UX-055 with public
+  panel inputs and native HTML. Stable tagged HA references informed the
+  layout. No backend or stored preference format changed.
+- Build, strict types, package helper, panel translations, four synthetic
+  fixtures at 360 px and grouping at 1,100 px passed. Final bundle was
+  64,972 B raw and 20,600 B gzip. Full and real HA remain with the owner.
+- Owner full evidence at e8619f14 and native candidate evidence are
+  recorded separately. Pending docs reorganization is tracked in Roadmap.

@@ -251,3 +251,47 @@ multiple information rows and field inheritance combinations, restarts,
 assignments and permissions, mobile, themes, full accessibility, prolonged
 stability and real E2E remain open. Continuity transfer, coverage,
 compatibility, translations and safe unattended automation remain tracked.
+
+
+## Owner full run at e8619f14
+
+The owner reported a passing clean-checkout run
+`1dc0d54cda554492a54692da83ad20fc` on
+`e8619f14f2a2b298d6db0e0efa4fc39476991056` at
+`2026-12-06T23:24:55.879004+00:00`. Duration was 53.52 seconds.
+All 11 steps passed, with 77 tests passed and zero failures, skips or
+errors. Environment was Ubuntu/WSL2, Python 3.14.4, Node 24.22.3,
+npm 11.19.1, Home Assistant Core and fixtures 2026.12.0. Fingerprint
+`e36729d67b8bfdd124a538f0c53931f88425aeeedb9e718cb3fe479622cf3369`.
+Integration coverage was 866/945 lines and 264/332 branches. Scripts
+coverage was 658/962 lines and 232/392 branches. ConfigFlow coverage
+was 11/11 lines and 2/2 branches. Real-HA acceptance remains partial.
+
+## Native panel alignment candidate
+
+Strict TypeScript and the pinned Vite production build passed. The
+panel translation check passed. All four existing fixtures passed in
+synthetic Chromium at 360 px (75 grouping, 30 lab corrections, 7
+localization and 51 preference-switch assertions). The 75 grouping
+assertions also passed at 1,100 px. This exercised the view popover,
+shared query grouping, disclosure, filter and search continuity,
+sort, sticky header, dialog body scroll, cancel focus return and
+LTR/RTL filter positioning. Permission projection and backend queries
+are unchanged. Earlier Core evidence belongs to the base SHA.
+
+The existing package check ran in isolation from the developer CLI
+and checked ZIP contents, resource parity and the unchanged size gate.
+The distributed JS is 64,972 B (+643 B), 20,600 B gzip (+106 B) with
+28 B of raw headroom. The pinned build reported its own gzip estimate
+at 20.90 kB. CI, full, coverage, Docker, real HA and real E2E were not
+run for this candidate.
+
+After separate publication approval, use the exact candidate in the
+existing isolated lab, retaining the image and volume. Run the existing
+`full` validation in the owner's validation checkout. Check both views
+with search and filters applied, grouping and scrolling across pages,
+sort direction per view, Apply/Cancel/Reset, and the unfiltered reference
+counts Critical 1, Low 1, Normal 2. Compare the layout in light and dark
+themes, desktop and mobile, keyboard and assistive technology. Confirm
+original names, local label edits, partial saves and preference
+inheritance. Compare behavior with [the pinned frontend references](ARCHITECTURE.md).

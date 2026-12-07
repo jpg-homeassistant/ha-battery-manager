@@ -14,3 +14,9 @@ The owner completed consolidated automated validation and a repository-only
 documentation cold start at `a7628da`. Resume with isolated laboratory
 acceptance. Actual interrupted-execution recovery and permanent continuity
 transfer remain open. See [Status](STATUS.md) for the evidence boundaries.
+
+
+**Separate documentation increment.** Propose a `docs/README.md` index,
+thematic navigation and a coherent architecture/ADR structure. Preserve
+cold-start and progressive reading, traceability and all internal links.
+File moves and the cross-document reorganization await separate authorization.

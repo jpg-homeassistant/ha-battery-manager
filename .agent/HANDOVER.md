@@ -1,11 +1,13 @@
-# Active handover — isolated laboratory acceptance
+# Active handover — native panel alignment
 
-Published evidence checkpoint: `a7628dac1dbab796b0cbe2686605b9f25eb6da2e`.
-The owner verified setup reuse, self-test and full on Ubuntu/WSL2. The
-repository-only documentation cold start passed with a minor platform
-recommendation observation. See [STATUS](../docs/STATUS.md) and
-[Validation](../docs/VALIDATION.md#repository-only-documentation-cold-start-at-a7628da).
-Use the live Git comparison below for publication state.
+Base e8619f14 is the last verified remote SHA. Owner full evidence
+for that SHA is recorded in [Validation](../docs/VALIDATION.md#owner-full-run-at-e8619f14).
+The native-alignment changes are local. Use Git below to determine whether
+they are uncommitted or present in a single child commit.
+Strict types, production build, package verification, translations and
+focused Chromium passed. The [candidate record](../docs/VALIDATION.md#native-panel-alignment-candidate)
+lists exact evidence and remaining owner checks. CI was not run for
+the candidate. No operation is in flight. Authorization is local only.
 
 ## Recover current state
 
@@ -32,10 +34,8 @@ does not extend to later documentation or code commits.
 
 ## Next safe action
 
-The owner confirmed loopback publication and lab startup at 602ccff.
-See the [owner evidence](../docs/VALIDATION.md#owner-lab-evidence-at-602ccff)
-and [UX checks](../docs/VALIDATION.md#consolidated-ux-candidate).
-Review the single UX commit against 602ccff and verify its publication
-state with Git. With separate authorization, publish the exact reviewed
-SHA, then have the owner accept it in the existing isolated lab with the
-cached image and named volume. LAB-002 and LAB-003 remain tracked.
+Review the exact candidate against e8619f14 and obtain authorization
+for one fast-forward push. The owner then runs full and visual and
+functional acceptance in their existing isolated lab. Real HA/E2E
+and visual acceptance remain open. No reorganization of docs,
+installations, promotion or publication is authorized by this handover.

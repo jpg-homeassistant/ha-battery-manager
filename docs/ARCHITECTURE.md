@@ -52,7 +52,32 @@ Presentation preferences and stable row-key field selections use user- and brows
 Core 2026.12.0 pins frontend 20261125.4. The panel follows the leading close/back and trailing settings convention from [More Info](https://github.com/home-assistant/frontend/blob/20261125.4/src/dialogs/more-info/ha-more-info-dialog.ts) and its [dialog header](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-dialog-header.ts). It uses native HTML dialogs and themed controls rather than importing frontend internals. Escape and leading navigation protect local editing drafts. Browser and system back remain owned by Home Assistant and the browser. Confirm those flows, themes and assistive technology in the lab. Advanced options are off by default and stored per user and browser, independently of authorization.
 
 
-The panel keeps grouping in the toolbar. Ordering and direction are draft controls in Filters, committed on Apply and persisted by view. Active chips represent restrictive filters only. The same field list handles optional visibility and bidirectional movement for card fields and table columns, while preserving required columns. Native HTML checkbox and switch semantics and theme variables avoid depending on the internal `ha-*` controls. The battery outline, fill and binary mark share one SVG template. Inserting a nested HTML template for the fill produced XHTML nodes inside SVG, which browsers did not paint.
+Before creating a control, review the equivalent in the pinned Home
+Assistant frontend. Use documented public mechanisms first, then theme
+variables and native interaction patterns, then small accessible controls.
+Apply the same rule to future controls and keep frontend internals out
+of the custom panel's runtime dependencies.
+
+The header draws on [Media](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/media-browser/ha-panel-media-browser.ts),
+[To-do](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/todo/ha-panel-todo.ts)
+and [Map](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/map/ha-panel-map.ts).
+The common toolbar and list follow the structure of the
+[Devices dashboard](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/config/devices/ha-config-devices-dashboard.ts).
+The dialog header reference is linked above. These tagged examples use
+Home Assistant's own app bar, data table and filter elements. Their use
+within the host does not establish a public custom-panel contract. The
+panel keeps its documented registration and inputs and uses HTML
+popover, select, details, table and dialog with HA theme tokens and
+the existing licensed MDI subset.
+
+Grouping is shared and uses the existing authorized server query for
+both views. List group disclosure is local to the rendered page, with
+totals supplied by the server before pagination. Ordering and direction
+are changed in the toolbar and retain separate saved values for cards
+and list. The filter form opens as a side-positioned modal on wide screens
+and as a centered modal on narrow screens. This preserves the existing
+Apply, Cancel and draft Reset semantics. Active chips reflect applied
+filters. The same field list handles optional visibility and bidirectional movement for card fields and table columns, while preserving required columns. Native HTML checkbox and switch semantics and theme variables avoid depending on the internal `ha-*` controls. The battery outline, fill and binary mark share one SVG template. Inserting a nested HTML template for the fill produced XHTML nodes inside SVG, which browsers did not paint.
 
 ## Current module map
 
