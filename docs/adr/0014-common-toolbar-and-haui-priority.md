@@ -1,6 +1,6 @@
 # ADR-0014: Common toolbar ordering and HAUI priority
 
-Status: Accepted by owner on 2026-12-07; external documentation candidate, publication pending.
+Status: Accepted by owner on 2026-12-07. The decision was recorded in the published DOC-001 policy at `a0db48c`. The consolidation and follow-up evidence were published at `9f25c1933806d77f29c152f90d3d067ecc4a8d4f`. The former external-candidate status was a preparation milestone.
 
 ## Context and decision
 

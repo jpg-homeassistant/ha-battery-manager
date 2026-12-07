@@ -28,3 +28,9 @@ each approved design block in real HA for visual and behavioral parity.
 Retain focused checks for disclosure and counts, delayed and failed
 queries, keyboard and focus, themes, EN/ES and RTL, and both views.
 See [owner validation](VALIDATION.md#owner-validation-of-0ea2ab2).
+
+
+Technical compliance claims require evidence adequate for the claim under
+[Evidence-first verification](RESEARCH.md#evidence-first-verification).
+Record security and authorization evidence separately from presentation
+and synthetic checks. Maintain manual and real-HA acceptance as required.

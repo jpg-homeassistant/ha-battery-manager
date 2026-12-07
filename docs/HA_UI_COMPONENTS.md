@@ -13,8 +13,13 @@ where established. It is not a public API inventory.
 
 ## Common contract and evidence for each entry
 
-Every row is **internal reference, external contract not established, reuse
-unapproved**. Risk is elevated when a component depends on host routing,
+Apply the [claim statuses](RESEARCH.md#claim-statuses) separately to each row.
+An exact source path or identifier is OBSERVED where the tag shows it.
+The attempted `ha-search-input` source name is NOT_FOUND in the inspected
+tag tree; the Devices use of `ha-input-search` is VERIFIED by its exact
+import and render path. Public external contract, loader availability,
+stable/beta compatibility and real-HA behavior are UNVERIFIED unless
+evidence is identified individually. Reuse remains unapproved for all rows. Risk is elevated when a component depends on host routing,
 context, managers or data, and otherwise remains an integration risk.
 Direct-entry registration, lazy-loading dependencies and stability through
 the project's stable/beta matrix have not been verified. A source import

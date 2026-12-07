@@ -14,7 +14,7 @@ Before introducing or modifying a control:
 2. Consult current official custom-panel, design and development guidance in the [source register](HA_UI_COMPLIANCE.md#official-source-register).
 3. Consult the [native component catalog](HA_UI_COMPONENTS.md).
 4. Inspect the matching native implementation at the supported frontend tag.
-5. Establish the external contract, direct-entry availability and compatibility.
+5. Apply [Evidence-first verification](RESEARCH.md#evidence-first-verification). Verify the exact identifier and source path before listing a component as a viable reuse candidate. Establish the external contract, direct-entry availability and compatibility as separate claims.
 6. Prefer supported native components and documented inherited theme hooks.
 7. Justify local controls and record exceptions. Obtain owner approval and document risks before adopting any internal component.
 8. Preserve accessibility, localization, RTL, responsive behavior and themes.

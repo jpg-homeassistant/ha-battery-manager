@@ -118,3 +118,8 @@ At the published `0ea2ab2` checkpoint H-01/H-02 passed official automated
 validation. H-03, mobile failure feedback and nonmodal dialog coexistence
 remain owner lab checks. See [exact evidence](VALIDATION.md#owner-validation-of-0ea2ab2)
 and the [reuse catalog](HA_UI_COMPONENTS.md) for HAUI-REQ-003/006/007/009.
+
+
+| Governance ID | Policy | Authority and evidence |
+| --- | --- | --- |
+| GOV-001 | Evidence-first engineering across contributor decisions | [AGENTS](../AGENTS.md#evidence-first-engineering) and the [operational procedure](RESEARCH.md#evidence-first-verification). Applies to claim assessment and review. Adds no functional requirement or reuse approval. |

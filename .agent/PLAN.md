@@ -12,7 +12,7 @@ The permanent [Status](../docs/STATUS.md) and [Roadmap](../docs/ROADMAP.md) gove
 ## Next tasks — no new functional authorization implied
 
 1. **P0 continuity:** reconcile permanent docs and branch checkpoint, confirm that a new agent can resume using only repo+branch, and preserve evidence as a protected Git checkpoint. Do not equate self-review with an independent cold-context test.
-2. **HAUI and DOC-001, then correction and acceptance:** complete audit and documentary review, obtain exact publication authorization, separately authorize frontend correction, then owner full WSL2 and isolated HA acceptance. Verify UX-001 switch alignment, modal/persistence/permissions/EN-ES/fallback/orphan reassociation, dark/light, mobile, accessibility, reload/restart and bounded resource use. Obtain authorization before local commands.
+2. **HAUI and DOC-001, then correction and acceptance:** the documentation consolidation is published at 9f25c19. The owner passed official validation on 0ea2ab2 and rejected visual acceptance. Investigate the Media header and overflow only after separate authorization. Verify UX-001 switch alignment, modal/persistence/permissions/EN-ES/fallback/orphan reassociation, dark/light, mobile, accessibility, reload/restart and bounded resource use. Obtain authorization before local commands.
 3. **Security decision pending:** unattended automation action/trigger/Blueprint access requires an approved principal, explicit scope and revocation model; see [AUTOMATIONS](../docs/AUTOMATIONS.md). No global attention event or own attention sensor.
 4. **Later separately authorized work:** complete officially supported HA locales and linguistic validation **before** the prolonged functional pause; reconcile the full stable scope and lab gates. Do not implement on resume alone.
 5. **Initial branch promotion:** only after real-HA evidence, independent cold-read audit, permanent knowledge transfer, explicit approval and a final tree excluding `.agent/`. Compatibility activation, main/develop changes and production/release stay separate.
@@ -29,7 +29,7 @@ Use the transfer inventory in Development for all four known temporary files and
   start are complete for a7628da. See [STATUS](../docs/STATUS.md).
 - LAB-001 is closed for the owner's Windows/Rancher setup at 602ccff.
   The owner passed full on the consolidated UX base e8619f14.
-  Native alignment baseline was published at `2c7429565c808183fa99c1bd5c78db92425a783e`. Next: HAUI/DOC-001 consolidation and corrective implementation before owner acceptance of the resulting candidate. See [Validation](../docs/VALIDATION.md#native-panel-alignment-candidate).
+  Native alignment baseline was published at `2c7429565c808183fa99c1bd5c78db92425a783e`. That checkpoint predates DOC-001, later structural fixes and owner acceptance evidence. See [Validation](../docs/VALIDATION.md#native-panel-alignment-candidate).
   Real E2E remains pending under separate authorization.
 - Preserve actual interrupted-execution recovery, final continuity transfer,
   risk-based coverage and TypeScript coverage, compatibility floors and
@@ -60,11 +60,10 @@ and interaction checks before promotion. Preserve official candidate
 validation and owner lab acceptance as separate gates.
 
 
-## Current HAUI documentation checkpoint
+## Current governance checkpoint
 
-1. Preserve published H-01/H-02 and owner evidence at 0ea2ab2.
-2. Consolidate official sources, tagged components and the mandatory workflow.
-3. Review the documentation-only diff and stop before commit/publication.
-4. After separate approval, investigate and review each design block in
-   [Roadmap](../docs/ROADMAP.md#ha-ui-work-sequence). Obtain owner approval
-   per block and real-HA acceptance before closing it. H-03 remains pending.
+The HAUI consolidation is published at 9f25c19. Review the local
+documentation-only GOV-001 policy and publication-state reconciliation.
+Stop before commit or publication. The Media header and overflow
+investigation is next only with owner approval. Preserve H-03 and all
+real-HA acceptance gates.

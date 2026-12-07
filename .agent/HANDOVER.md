@@ -1,18 +1,24 @@
-# Active handover — HAUI design knowledge consolidation
+# Active handover — GOV-001 evidence-first governance
 
-Local and remote runtime baseline verified at
-`0ea2ab292893fc35aeb220719e77d58b849f5ba2` on feature/initial-integration.
-The starting tree was clean. H-01 and H-02 are published and passed the
-owner's official frontend and full WSL2 checks. Owner real-HA visual
-acceptance failed. See [exact evidence and findings](../docs/VALIDATION.md#owner-validation-of-0ea2ab2).
-H-03, mobile query failure, nonmodal dialog coexistence and complete
-functional acceptance remain pending.
+Published documentation checkpoint
+`9f25c1933806d77f29c152f90d3d067ecc4a8d4f` on feature/initial-integration
+has direct parent `0ea2ab292893fc35aeb220719e77d58b849f5ba2`.
+The owner authorized its fast-forward publication. Its 16-document diff
+changed no application code or runtime assets. The owner reported a clean
+detached checkout after publication. This task independently confirmed the
+same local and remote tips, the direct parent and a clean starting tree.
 
-Only documentation preparation is authorized. The local documentation
-changes are uncommitted. No operation is in flight. The last completed
-work was the source register consolidation, contract catalog, design
-procedure, evidence update and repository-only cold read. No validation
-tools, lab, installations, workflow changes, commit or push occurred.
+The current GOV-001 refinement is local and uncommitted. Authority is
+documentation-only; further publication requires separate approval.
+No operation is in flight. Evidence policy and stale publication
+statements were reconciled. No application validation, installations,
+CI dispatch or laboratory operations were performed.
+
+The runtime baseline remains `0ea2ab2`: H-01 and H-02 passed owner
+official frontend/full WSL2 checks. Owner real-HA visual acceptance
+failed. H-03, matching CI evidence, mobile query failure, nonmodal dialog
+coexistence and full functional acceptance remain open. See
+[exact evidence](../docs/VALIDATION.md#owner-validation-of-0ea2ab2).
 
 ## Recover current state
 
@@ -32,10 +38,9 @@ validation copies. A prior push approval does not cover subsequent work.
 
 ## Next safe action
 
-Review the documentation-only diff against 0ea2ab2. A publication needs
-separate approval. Before any new implementation, start the first
-[design block](../docs/ROADMAP.md#ha-ui-work-sequence) with Media header
-and overflow contract investigation. Use the
-[component catalog](../docs/HA_UI_COMPONENTS.md), preserve existing views
-and behavior, and present a justified approach to the owner. Registry
-observations, reuse permission and real-HA acceptance are still open.
+Review the GOV-001 documentation-only diff against 9f25c19. Obtain separate
+approval before any commit or push. The next technical work is Media
+header and overflow contract investigation, subject to owner approval.
+Use the [catalog](../docs/HA_UI_COMPONENTS.md) and
+[evidence procedure](../docs/RESEARCH.md#evidence-first-verification).
+Internal component reuse remains unapproved.

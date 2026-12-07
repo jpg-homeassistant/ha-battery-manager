@@ -17,8 +17,10 @@
 | Compatibility | Matrix/workflows prepared but not activated; exact Core 2026.10.4 fixture still pending; declared minimum 2026.12.0 unchanged; technical floor not independently established |
 | Initial merge, Marketplace, release, production | Not authorized; real HA and owner gates remain |
 
-**Current priority.** Preserve permanent HAUI design knowledge before
-further frontend work. Published runtime baseline
+**Current priority.** The HAUI documentation consolidation is published at
+`9f25c1933806d77f29c152f90d3d067ecc4a8d4f`. The documentation-only
+GOV-001 refinement is under review. The next technical investigation is
+the Media header and overflow contract, subject to owner approval. Published runtime baseline
 `0ea2ab292893fc35aeb220719e77d58b849f5ba2` implements H-01/H-02 and passed
 the owner's official frontend and full WSL2 runs. The owner rejected
 real-HA visual acceptance. H-03, matching CI and complete functional

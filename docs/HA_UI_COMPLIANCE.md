@@ -27,7 +27,7 @@ limitations are preserved in the dated sections. Design and contributor
 guidelines inform the external panel where applicable. Host architecture
 and tagged source document internal behavior. The external custom-panel
 contract starts at SRC-002. See [component catalog](HA_UI_COMPONENTS.md)
-for tagged paths and approval boundaries.
+for tagged paths and approval boundaries. Apply the [claim status vocabulary](RESEARCH.md#claim-statuses) to each current claim. Historical register descriptions retain their original scope; a resolved URL alone establishes access.
 
 | Source ID | Canonical URL | Applicability and audit mapping | Review or follow-up |
 | --- | --- | --- | --- |

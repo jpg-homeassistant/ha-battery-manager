@@ -20,6 +20,7 @@ Read [AGENTS.md](../AGENTS.md) first for authorization and recovery rules. Check
 - [QUALITY](QUALITY.md)
 - [HA_UI_COMPLIANCE](HA_UI_COMPLIANCE.md) — dated audit and canonical official source register
 - [HA_UI_COMPONENTS](HA_UI_COMPONENTS.md) — native references, contract evidence and reuse decisions
+- [Evidence-first verification](RESEARCH.md#evidence-first-verification) — mandatory procedure, claim statuses and unresolved evidence
 - [TRACEABILITY](TRACEABILITY.md)
 - [TESTING](TESTING.md)
 - [VALIDATION](VALIDATION.md)

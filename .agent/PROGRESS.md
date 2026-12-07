@@ -329,3 +329,12 @@ Devices uses ha-input-search. Built the component investigation catalog
 without authorizing reuse or making runtime claims. Cold-read the
 repository entry points, evidence, catalog and roadmap together.
 No application changes, validation execution, lab operations or publication.
+
+
+### GOV-001 evidence-first documentation
+
+Confirmed 9f25c19 as published local and remote HEAD with direct parent
+0ea2ab2 and a clean starting tree. Reconciled stale publication wording
+and added the canonical evidence procedure and GOV-001 traceability.
+Preserved source IDs, catalog scope and runtime validation history.
+Prepared a local documentation-only diff; no execution or publication.

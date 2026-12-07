@@ -6,6 +6,19 @@ Read this file and the linked documentation before work. **The repository at the
 
 Home Assistant First; KISS, YAGNI, DRY; public supported APIs first; local first; minimal dependencies; strict typing; correct async behavior; accessibility and quality by design; measure before optimizing. Prefer explicit readable code. Remove obsolete code rather than accumulating compatibility layers. Justify complexity by a real requirement or measured benefit. Do not reinvent HA functionality. Do not modify original device entities. Consult current official docs and the exact stable source tag before choosing APIs. Report contradictions rather than silently changing approved requirements.
 
+### Evidence-first engineering
+
+**Verify before assuming. Reuse before reinventing. Document before forgetting.**
+
+Every human and AI contributor must verify material technical claims using the
+[verification procedure and status vocabulary](docs/RESEARCH.md#evidence-first-verification).
+Apply it to frontend, backend, security, compatibility, localization,
+accessibility, tooling, validation, packaging and repository decisions.
+Verify the exact identifier, signature, contract, availability, ownership,
+version and behavior as appropriate to the risk. Use authoritative guidance
+and tagged evidence before relying on examples or recollection. Record
+material uncertainty and keep authorization separate from evidence.
+
 ### Battery Management First
 
 Prioritize monitoring, maintenance, replacement and replenishment. Keep controls that help the user decide what needs attention or take the next battery-related action. Keep technical information secondary and defer general device management to Home Assistant. During the first-panel consolidation, correct existing behavior and presentation within the approved scope and defer new features, facets and configuration options until the owner reviews it.

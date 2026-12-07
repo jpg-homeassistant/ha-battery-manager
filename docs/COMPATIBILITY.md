@@ -76,3 +76,9 @@ to rerun and required compatibility actions. Preserve historical links.
 See the [source register](HA_UI_COMPLIANCE.md#official-source-register)
 and [component catalog](HA_UI_COMPONENTS.md). No new monitoring, workflow
 activation or schedule is authorized.
+
+
+Through COMP-001, reassess affected claims when an upstream version,
+contract, source URL or implementation path changes. Preserve historical
+evidence with its original version and scope. Use the
+[evidence vocabulary](RESEARCH.md#claim-statuses) for the new context.
