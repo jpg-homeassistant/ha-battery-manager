@@ -62,3 +62,7 @@ Python against tagged Core metadata and actual fixture requirements, audit
 the exact dependency constraints for each selected Core revision, and
 validate the declared Home Assistant minimum even when outside the rolling
 window. No matrix expansion or workflow activation is implied.
+
+## Frontend and integration upgrade resilience
+
+Resolve the pinned frontend for each selected Core release. Review applicable [developer](https://developers.home-assistant.io/blog/) and [contributor](https://contributors.home-assistant.io/blog/) change notices, public contracts, theme hooks and migrations. Record exact evidence in [HA UI compliance](HA_UI_COMPLIANCE.md). Use COMP-001 without new schedules. Preserve the declared floor and release gates. Core and synthetic checks do not establish real frontend compatibility. Preserve backend lifecycle, persistence and authorization; never bypass security on incompatibility.

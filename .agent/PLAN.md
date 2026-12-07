@@ -12,7 +12,7 @@ The permanent [Status](../docs/STATUS.md) and [Roadmap](../docs/ROADMAP.md) gove
 ## Next tasks — no new functional authorization implied
 
 1. **P0 continuity:** reconcile permanent docs and branch checkpoint, confirm that a new agent can resume using only repo+branch, and preserve evidence as a protected Git checkpoint. Do not equate self-review with an independent cold-context test.
-2. **Owner lab evidence:** verify UX-001 switch alignment in real HA, modal/persistence/permissions/EN-ES/fallback/orphan reassociation, dark/light, mobile, accessibility, reload/restart and bounded resource use. Obtain authorization before local commands.
+2. **HAUI and DOC-001, then correction and acceptance:** complete audit and documentary review, obtain exact publication authorization, separately authorize frontend correction, then owner full WSL2 and isolated HA acceptance. Verify UX-001 switch alignment, modal/persistence/permissions/EN-ES/fallback/orphan reassociation, dark/light, mobile, accessibility, reload/restart and bounded resource use. Obtain authorization before local commands.
 3. **Security decision pending:** unattended automation action/trigger/Blueprint access requires an approved principal, explicit scope and revocation model; see [AUTOMATIONS](../docs/AUTOMATIONS.md). No global attention event or own attention sensor.
 4. **Later separately authorized work:** complete officially supported HA locales and linguistic validation **before** the prolonged functional pause; reconcile the full stable scope and lab gates. Do not implement on resume alone.
 5. **Initial branch promotion:** only after real-HA evidence, independent cold-read audit, permanent knowledge transfer, explicit approval and a final tree excluding `.agent/`. Compatibility activation, main/develop changes and production/release stay separate.
@@ -29,9 +29,7 @@ Use the transfer inventory in Development for all four known temporary files and
   start are complete for a7628da. See [STATUS](../docs/STATUS.md).
 - LAB-001 is closed for the owner's Windows/Rancher setup at 602ccff.
   The owner passed full on the consolidated UX base e8619f14.
-  Next: review the native alignment candidate and obtain separate
-  publication authorization, then validate that SHA in the existing
-  isolated lab. See [Validation](../docs/VALIDATION.md#native-panel-alignment-candidate).
+  Native alignment baseline was published at `2c7429565c808183fa99c1bd5c78db92425a783e`. Next: HAUI/DOC-001 consolidation and corrective implementation before owner acceptance of the resulting candidate. See [Validation](../docs/VALIDATION.md#native-panel-alignment-candidate).
   Real E2E remains pending under separate authorization.
 - Preserve actual interrupted-execution recovery, final continuity transfer,
   risk-based coverage and TypeScript coverage, compatibility floors and
@@ -39,3 +37,5 @@ Use the transfer inventory in Development for all four known temporary files and
   authorization as separate work.
 - Recheck publication state using [HANDOVER](HANDOVER.md). Obtain explicit
   approval for each future commit and destination before any push.
+
+Owner ratification: [ADR-0014](../docs/adr/0014-common-toolbar-and-haui-priority.md). Review v3 before application; no functional authorization.

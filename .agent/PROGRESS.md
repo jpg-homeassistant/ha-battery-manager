@@ -263,3 +263,11 @@ existing WebSocket and preference formats. No publication authorization.
   64,972 B raw and 20,600 B gzip. Full and real HA remain with the owner.
 - Owner full evidence at e8619f14 and native candidate evidence are
   recorded separately. Pending docs reorganization is tracked in Roadmap.
+
+## HAUI documentation preparation · 2026-12-07
+
+Published native alignment baseline `2c7429565c808183fa99c1bd5c78db92425a783e`; static audit and documentation policy prepared externally. Owner acceptance deferred until separately authorized corrections. No new test evidence, repository writes or publication authority from this preparation. See [audit](../docs/HA_UI_COMPLIANCE.md).
+
+## DOC-001 v3 preparation
+
+Independent v2 review found H-01–H-10. Owner ratified HAUI, ordering and priority on 2026-12-07. External v3 preparation only; no Git writes or tests.

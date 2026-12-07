@@ -2,6 +2,8 @@
 
 Status: Accepted (retrospective record, 2026-12-06)
 
+**Current scope:** Ordering placement alone was superseded by [ADR-0014](0014-common-toolbar-and-haui-priority.md) on 2026-12-07. All other decisions remain accepted. The original decision below is preserved as historical evidence.
+
 ## Context
 
 Personal UI choices must not change shared battery supervision.

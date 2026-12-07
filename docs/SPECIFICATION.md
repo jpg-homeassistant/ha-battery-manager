@@ -32,3 +32,7 @@ Home stock and purchasing, shopping lists, replacement dates and history, mandat
 ## Boundaries
 
 Keep operation local with Home Assistant OS and Container support and no Supervisor dependency, mandatory YAML, telemetry or external runtime service. Preserve migrations and degrade gracefully when data, catalog matches or individual channels are unavailable. Use isolated Home Assistant Container for authorized validation and retain mandatory compatibility, security, accessibility and release gates.
+
+## Presentation non-regression
+
+Retain selectable table/list and card views, grouping, sorting, filtering, field customization and browser-local preferences. Visual alignment must preserve inventory semantics, shared settings and authorization.

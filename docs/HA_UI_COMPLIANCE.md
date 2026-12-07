@@ -1,0 +1,522 @@
+# Home Assistant frontend and custom-panel alignment audit
+
+**Project:** Device Battery Manager (`jpg-homeassistant/ha-battery-manager`)\
+**Baseline:** `feature/initial-integration` at `2c7429565c808183fa99c1bd5c78db92425a783e`\
+**Audit started:** 2026-12-07\
+**Status:** Consolidated static audit, revisions 1–17; **not** a certification or completed exhaustive review.\
+**Scope:** Public custom-panel contracts, applicable Home Assistant design guidance, theme integration, keyboard/accessibility, visual lifecycle and compatibility. No implementation, tests, installation, lab access or repository writes have occurred in this audit.
+
+## Current disposition and reading guide
+
+This candidate retains the dated evidence below for provenance. All historical next-action instructions, preparation proposals and workspace-status statements in revisions 1–17 are historical, not operational instructions. Use STATUS, ROADMAP and the active HANDOVER for current actions. The documentation candidate has been materialized externally; no publication or runtime acceptance is implied. Later evidence supersedes earlier provisional assessments only where explicitly stated. The audit is not exhaustive or a runtime certification.
+
+| Area | Current disposition | Evidence location |
+| --- | --- | --- |
+| Requirements | HAUI-REQ-001–010; owner-ratified requirements (ADR-0014), publication pending | Revision 2; FRONTEND.md |
+| Panel background | Confirmed static deviation | Initial matrix; revisions 15–16 |
+| Typography and spacing | Alignment opportunity; sampled tokens verified | Revisions 12–13 |
+| Dialog design | Confirmed design divergence; behavior pending | Revisions 3 and 14 |
+| Sidebar | Documented responsibility; public mechanism unconfirmed | Revisions 7, 15–16 |
+| Theme inheritance and accessibility | Runtime acceptance pending | Revisions 4, 9–10 |
+| Controls and inventory | Partial static review; both views mandatory | Revisions 5–6, 11, 14 |
+| Upgrade resilience | Existing COMP-001; no new workflow | Revisions 13, 15 |
+| Source register | Dated URLs and tagged evidence | Revision 7 and later additions |
+| Implementation priorities | Priority ratified; implementation not authorized | Revision 16 |
+| Documentation | Materialized candidate; review and publication pending | Revision 17 (historical preparation plan) |
+
+Do not treat unreviewed guidance, component-local hooks or internal events as verified public contracts. Keep unresolved applicability and runtime checks open. No implementation or publication authority follows from this audit.
+
+## Canonical current findings (2026-12-07)
+
+Owner ratification: [ADR-0014](adr/0014-common-toolbar-and-haui-priority.md). Historical assessments below are subordinate to this table. Severity denotes review priority, not demonstrated runtime failure. All code evidence is at the baseline; source register and tagged comparisons remain below. Unverified applicability is not compliance.
+
+| Audit ID | Current disposition / priority | Evidence and applicability | Required closure |
+| --- | --- | --- | --- |
+| HAUI-AUD-001 | Partial / P1 | panel.py registration; panel.ts hass/narrow; custom panel guidance | Lifecycle, routing and mobile sidebar contract |
+| HAUI-AUD-002 | Partial / P1 | AGENTS and native design guidance | Individual applicable guidance and exceptions |
+| HAUI-AUD-003 | Confirmed static deviation / P1 | panel.ts:144; 2026.11 migration; applicable host background | Remove obscuring background; real themes and sticky contrast |
+| HAUI-AUD-004 | Alignment opportunity / P1 | panel.ts hardcoded values; typography/spacing; sampled tags | Map inherited tokens; verify theme behavior, not presumed failure |
+| HAUI-AUD-005 | Risk / P1 | panel.ts focus and color-scheme; accessibility/theming | Contrast, focus and dynamic theme tests |
+| HAUI-AUD-006 | Static design divergence / P1 | panel.ts dialog geometry; dialog guidance | Geometry and behavior separately; focus/drafts/mobile |
+| HAUI-AUD-007 | Partial / P1 | panel.ts logical layout; localization fixtures | Manual accessibility, RTL, reflow |
+| HAUI-AUD-008 | Partial / P1 | Lit/native controls; custom panel guidance | Public API and browser baseline; sidebar blocked pending contract |
+| HAUI-AUD-009 | Maintenance / P1 | 2026.11/12 migration; COMP-001 | Exact stable/beta review |
+| HAUI-AUD-010 | Documentation candidate / P1 | TRACEABILITY and AGENTS | Independent review and authorized publication |
+| HAUI-AUD-011 | Partial or applicability pending / P2 | Color, typography, spacing, layout, motion | Token mapping at exact frontend tag, semantic battery colors, responsive and reduced motion; exact source and runtime evidence as applicable |
+| HAUI-AUD-012 | Partial or applicability pending / P2 | Button, dropdown, progress button | Toolbar, view popover, actions, busy/disabled states, keyboard; exact source and runtime evidence as applicable |
+| HAUI-AUD-013 | Partial or applicability pending / P2 | Select box, switch, text input, textarea, slider, color picker | Inventory filters, preferences, search and edit controls; justify unused controls as N/A after inventory; exact source and runtime evidence as applicable |
+| HAUI-AUD-014 | Partial or applicability pending / P2 | Area/device/entity pickers, form, selector | Existing selection workflows, permissions, labels and validation; no new feature scope; exact source and runtime evidence as applicable |
+| HAUI-AUD-015 | Partial or applicability pending / P2 | Adaptive dialog, dialog, alert, spinner, tooltip, tip | Detail/filter/presentation dialogs, status feedback, focus and touch; exact source and runtime evidence as applicable |
+| HAUI-AUD-016 | Partial or applicability pending / P2 | Badge, label badge, state icon, bar, gauge, select menu, controls, control scrubber | Battery indicators and filter counts; distinguish binary, unknown and percentage; justify irrelevant controls; exact source and runtime evidence as applicable |
+| HAUI-AUD-017 | Partial or applicability pending / P2 | Expansion panel, faded, list, marquee text | Group disclosure, long names, table/list semantics and overflow; exact source and runtime evidence as applicable |
+| HAUI-AUD-018 | Partial or applicability pending / P2 | Forms and validation, loading, empty states, errors/messages, confirmations/undo | Drafts, failures, retry, empty inventory versus no matches; preserve current semantics; exact source and runtime evidence as applicable |
+| HAUI-AUD-019 | Partial or applicability pending / P2 | UI text: buttons/labels, messages, remove/delete/add/create | EN/ES terminology, action clarity and accessible names; exact source and runtime evidence as applicable |
+| HAUI-AUD-020 | Partial or applicability pending / P2 | Dashboard cards, More Info | Compare relevant entity/area/tile cards and detail patterns; dashboard-only contracts not presumed applicable; exact source and runtime evidence as applicable |
+| HAUI-AUD-021 | Partial or applicability pending / P2 | Frontend architecture: components/Lit, hass, data layer, translations, routing | Lifecycle, update cost, user language, navigation, public/private boundary; exact source and runtime evidence as applicable |
+| HAUI-AUD-022 | Partial or applicability pending / P2 | Frontend development and migration guidance | Supported-series/browser matrix, dependency and bundle budget, existing compatibility infrastructure; exact source and runtime evidence as applicable |
+
+## Authority and decision rules
+
+1. The Home Assistant contributors' documentation is normative design guidance where applicable. It is not automatically a stable, public JavaScript API contract.
+2. Compare published guidance, the exact supported Home Assistant/Core/frontend release and our exact source before deciding to import an `ha-*` element. Internal use by Home Assistant does **not** establish a public API.
+3. Prefer supported public contracts, inherited HA design tokens and theme variables, native semantic HTML and small centralised fallbacks, in that order. Never depend on private Shadow DOM structure or silently change persisted settings/security behaviour.
+4. Classify each applicable recommendation as **verified**, **deviation**, **unverified**, **not applicable** (justified), or **blocked** (reason and owner decision). A synthetically passed assertion is not visual or screen-reader acceptance.
+5. The frontend raw bundle cap stays at **65,000 B**. Candidate is **64,972 B**, leaving **28 B**. Do not inflate the cap, hide code or compromise accessibility; quantify deduplication/refactoring before any new UI dependency.
+6. Track the page revision/date and the tested HA frontend tag. Re-audit relevant release notes before adopting a newer HA version. Keep feature code changes in a separate authorised increment; do not activate CI schedules or real-lab validation here.
+
+## Preliminary compliance matrix
+
+| ID | Relevant official guidance | Existing evidence at baseline | Assessment / next action |
+| --- | --- | --- | --- |
+| HAUI-AUD-001 | Public custom-panel registration and supported inputs | `custom_components/device_battery_manager/panel.py` calls `panel_custom.async_register_panel` with `webcomponent_name`, `frontend_url_path`, `module_url`; `frontend/src/panel.ts` exposes `hass` and `narrow`. | **Partially verified statically.** Confirm supported `hass`/`narrow` lifecycle and mobile-sidebar access. Browser navigation is not yet verified. |
+| HAUI-AUD-002 | Prefer applicable native UI/design guidance and record exceptions | `AGENTS.md` includes `Native Home Assistant UX`; `docs/ARCHITECTURE.md` explains native HTML over internal components. | **Documented principle, audit incomplete.** Record each exception and supporting public-contract evidence; do not label all internal `ha-*` tags public. |
+| HAUI-AUD-003 | Allow global panel theme background to show | `frontend/src/panel.ts` styles `:host { background: var(--primary-background-color, #fff); }`. | **Confirmed deviation.** The 2026.11 frontend guidance explicitly says to remove a host background that obscures panel themes. Also assess the sticky `.inventory-header` and `.table` surfaces using `--ha-panel-toolbar-background` and `--ha-data-table-background`, with readable fallbacks. |
+| HAUI-AUD-004 | Use design tokens for typography, spacing, radii, semantic colors and motion | Main stylesheet uses `font-size: 1.35rem`, `padding: .55rem`, `gap: .55rem`, `border-radius: .5rem` and older theme variables; no `--ha-*` token references found in the complete TypeScript source. | **Confirmed visual-architecture gap.** Prefer verified `--ha-font-*`, `--ha-space-*`, `--ha-border-radius-*` and semantic colors, retaining legacy theme-variable compatibility where users' themes depend on it. Do not blindly replace theme-overridable colors with palette constants. |
+| HAUI-AUD-005 | Use colour/focus that follows HA theme, including custom themes | `:focus-visible { outline: 2px solid currentColor; }`; `:host { color-scheme: light dark; }`, plus native HTML controls. | **Unverified theme/focus alignment.** Investigate `--ha-color-focus`, contrast, high-contrast and how `color-scheme` tracks the user's HA theme rather than only OS preference. Test before asserting failure. |
+| HAUI-AUD-006 | Dialog layout, sizing, scrolling, focus, reduced motion and guarded dismissal | HTML `dialog`, 32rem width, 1rem radius, 0.75rem padding, 85dvh height and scrollable body. | **Confirmed divergence from published design specifications; functional conformance unverified.** Compare against 580px medium width, 24px radius, mobile fullscreen at <=450px or <=500px height, 48px close target, scroll divider, header/footer padding, focus return and unsaved-draft safeguards. Use public CSS tokens if supported; retain safe native dialog semantics. |
+| HAUI-AUD-007 | RTL, translated labels, responsive layouts and accessible semantics | Logical CSS properties and `lang`/`dir`, translated UI labels, native `<button>`, `<select>`, `<details>`, `<dialog>`. Synthetic fixtures cover some 360px and RTL scenarios. | **Partially covered, not accepted.** Review screen readers, focus not obscured by sticky bars, menu state/navigation, grouping disclosure, reduced motion and 320px reflow. Some locales remain unimplemented; EN/ES is current validation scope. |
+| HAUI-AUD-008 | Use public panel APIs; avoid private component and DOM dependencies | Built frontend uses Lit and native popover/dialog/details; no private HA frontend component imports found in the reviewed panel. | **Favourable static indication.** Verify cross-version API and Popover support at the supported browser baseline; examine navigation/route handling without assuming internal `navigate()` is public to custom panels. |
+| HAUI-AUD-009 | Read new frontend release notes before adopting a version | Official 2026.11 migration removes `ha-formfield`, `--mdc-typography-*`, and introduces panel background tokens; 2026.12 publishes further component removals. | **New maintenance obligation.** Check official release notes and tagged source for each supported series, record impact and migration decisions. No need to add a parallel service or scheduled workflow until approved. |
+| HAUI-AUD-010 | Keep an auditable requirement-to-code-to-evidence chain | `docs/TRACEABILITY.md`, `docs/QUALITY.md`, `.agent/*` already provide infrastructure, but no `HAUI-*` entries were found in traceability. | **Pending documentation integration.** Add this matrix, its precise references and statuses to the permanent documentation, and add links from `docs/README.md`, `AGENTS.md` and traceability after DOC-001 link verification. |
+
+## First confirmed issue: theme background (P1, before visual acceptance)
+
+**Source:** [Frontend component updates in 2026.11, 2026-10-28](https://contributors.home-assistant.io/blog/2026/10/28/frontend-component-updates-2026.11/). The migration explicitly warns custom-panel authors against painting an opaque host background over the frontend's panel background. It also introduces `--ha-panel-background`, `--ha-panel-toolbar-background` and `--ha-data-table-background`.
+
+**Observed code:** `frontend/src/panel.ts`, `static override styles`, host background; `.inventory-header` uses `--primary-background-color` and the table header uses `--secondary-background-color`.
+
+**Expected correction:** remove the host background; review sticky toolbar and table surfaces against the new theme variables, with safe fallbacks; check custom image/gradient background, default light/dark, readable contrast and scrolling. A static substitution alone does not demonstrate visual acceptance.
+
+## Other important audit observations
+
+- **Static native controls are not necessarily an error.** Home Assistant's accessibility guidance encourages native controls and `ha-*` controls; we should not replace well-behaved HTML controls merely to imitate internals. Check visible semantics, focus and compatibility case by case.
+- **The dialog gap is not only aesthetics.** HA publishes behaviour for focus, Escape, reduced motion, draft protection and mobile fullscreen as well as geometry. Assess those behaviours individually.
+- **The heading/grouping UI passed the reported synthetics but has not been accepted in real HA.** The current group collapse uses a `tbody:has(details:not([open])) tr + tr` CSS selector; the one-item grouping fixture checks a collapse, but multiple groups, pagination and real assistive technology remain review targets. No defect is asserted here without reproducing it.
+- **`color-scheme: light dark` should be evaluated:** the native select/input/dialog appearance could follow OS color preference differently from a HA user-selected theme. It remains a risk hypothesis, not a confirmed mismatch.
+- **Bundling is critical:** an implementation can be compliant while avoiding private runtime dependencies; nevertheless a 28-byte margin is insufficient for subsequent code changes. Assess meaningful code simplifications instead of moving code out of the measured bundle.
+- **Sidebar/title contracts:** public `panel_custom` exposes a single sidebar title. Current server-language title differs from per-user panel strings; this is documented as an official API limitation, not an automatic compliance failure. Verify contemporary docs and exact tagged Core before revisiting.
+- **Do not mix Supervisor apps with integration custom panels.** App ingress, app logo requirements and add-on hardening guidance are not directly applicable to this integration's `panel_custom` registration.
+
+## Primary official references (verified 2026-12-07)
+
+- [Custom panels](https://contributors.home-assistant.io/frontend/custom-ui/panel/) — panel inputs (`hass`, `narrow`, `route`, `panel`), lifecycle and narrow-screen sidebar responsibility; page updated 2026-12-04.
+- [Theming and design tokens](https://contributors.home-assistant.io/frontend/architecture/theming/) — semantic `--ha-*` tokens, legacy compatibility, theme propagation and RTL; page updated 2026-11-03.
+- [Frontend component updates in 2026.11](https://contributors.home-assistant.io/blog/2026/10/28/frontend-component-updates-2026.11/) — background migration, component removals and typography.
+- [Frontend component updates in 2026.12](https://contributors.home-assistant.io/blog/2026/11/25/frontend-component-updates-2026.12/) — further component migrations; targeted comparison still pending.
+- [Dialog design](https://contributors.home-assistant.io/design/components/dialog/) — geometry, scrolling, responsive, focus, draft and motion semantics.
+- [Accessibility foundations](https://contributors.home-assistant.io/design/foundations/accessibility/) — WCAG 2.2, focus/keyboard, names, targets, contrast and motion.
+- [Typography](https://contributors.home-assistant.io/design/foundations/typography/) and [Spacing](https://contributors.home-assistant.io/design/foundations/spacing/) — tokenised scales.
+- [Routing and panels](https://contributors.home-assistant.io/frontend/architecture/routing-and-panels/) — built-in routes and contrast with documented custom-panel API; internal navigation helpers must not be presumed public.
+- [Frontend 20261125.4 tagged source](https://github.com/home-assistant/frontend/tree/20261125.4) — exact frontend version recorded as pinned by Core 2026.12.0 in project docs. Confirm any future version changes from Core dependency metadata.
+
+## DOC-001 preservation requirements
+
+This audit belongs in the **permanent documentation** and is not superseded by temporary `.agent` records. The planned reorganisation should introduce a human-usable `docs/README.md`, a single frontend architecture entry, and thematic document navigation; move architecture/ADR files only after checking inbound relative links from README, AGENTS, `.agent`, scripts/workflows, docs and external references. The existing documentation-first cold start and status/traceability navigation must keep working. No actual file moves have been made.
+
+## Pending gates and handoff
+
+1. Finish reading all applicable official design, custom-panel, accessibility and component pages; distinguish rules from examples or internal conventions.
+2. Record code-level findings, severity, applicability and evidence for each HAUI row; verify token availability in the exact supported frontend and user-theme compatibility.
+3. Integrate approved requirements into permanent `AGENTS.md` / architecture / traceability / DOC-001 with all references checked, as a separate documentation-only increment and an expressly authorised publication.
+4. Scope fixes for Codex in one cohesive code increment. Protect backend, persistence, EN/ES, RTL, focus behaviour and 65,000-byte cap.
+5. **Only then** request owner full validation and isolated-lab visual/functional acceptance, without conflating prior SHA results with the new candidate.
+
+**Evidence boundary:** GitHub remote tip/15-file delta verified; static code/docs inspected; Codex reports synthetic success (not independently rerun). No production action, full test, real HA, E2E, screenshot, release, branch mutation or CI action by the auditor. The currently published candidate awaits owner full and lab acceptance.
+
+
+## Revision 2 — recovered approved requirements and independent static checks
+
+The owner recovered the prior conversation's approved policy and ordering. The following requirements are distinct from the original audit rows (renamed HAUI-AUD-001–010 in this draft). The namespace is provisional pending repository integration. Repository documentation remains authoritative; this file is an unpublished candidate, not an authorization to push.
+
+| Requirement | Approved intent | Existing authority / gap |
+| --- | --- | --- |
+| HAUI-REQ-001 | Audit all applicable official custom-panel guidance | AGENTS.md requires official docs and tagged source; exhaustive inventory open |
+| HAUI-REQ-002 | Follow applicable guidance; justify exceptions | QUALITY.md and Native Home Assistant UX; explicit exception register needed |
+| HAUI-REQ-003 | Prefer supported public components | AGENTS.md Native Home Assistant UX already requires public contract and supported-series availability |
+| HAUI-REQ-004 | Inherit design tokens and theme variables | Existing theme conventions; modern token gap AUD-004 |
+| HAUI-REQ-005 | Centralize owned styles and compatibility fallbacks | DRY/KISS already required; concrete frontend policy pending |
+| HAUI-REQ-006 | Avoid private components and internal Shadow DOM | Existing public-contract rule; explicit boundary and evidence needed |
+| HAUI-REQ-007 | Review stable and beta frontend changes | COMP-001 and COMPATIBILITY.md are existing entry points; frontend-specific review pending |
+| HAUI-REQ-008 | Test visual adaptation, themes, accessibility and RTL | QUALITY.md already requires WCAG 2.2 AA and manual/automated evidence; extend existing fixtures |
+| HAUI-REQ-009 | Trace guidance to implementation and evidence | TRACEABILITY.md maps UX-001/002/050/053/055, but no HAUI rows |
+| HAUI-REQ-010 | Make criteria mandatory for humans and agents | Extend existing Native Home Assistant UX section; canonical policy in permanent docs |
+
+## Static evidence rechecked at the exact baseline
+
+Source: [panel.ts](https://github.com/jpg-homeassistant/ha-battery-manager/blob/2c7429565c808183fa99c1bd5c78db92425a783e/frontend/src/panel.ts), [AGENTS.md](https://github.com/jpg-homeassistant/ha-battery-manager/blob/2c7429565c808183fa99c1bd5c78db92425a783e/AGENTS.md), [TRACEABILITY.md](https://github.com/jpg-homeassistant/ha-battery-manager/blob/2c7429565c808183fa99c1bd5c78db92425a783e/docs/TRACEABILITY.md), [QUALITY.md](https://github.com/jpg-homeassistant/ha-battery-manager/blob/2c7429565c808183fa99c1bd5c78db92425a783e/docs/QUALITY.md), [.agent/HANDOVER.md](https://github.com/jpg-homeassistant/ha-battery-manager/blob/2c7429565c808183fa99c1bd5c78db92425a783e/.agent/HANDOVER.md).
+
+| Audit row | Exact evidence | Disposition / acceptance target |
+| --- | --- | --- |
+| AUD-003 | panel.ts:144,162,234 | Remove opaque host background; evaluate toolbar and table tokens; test image/gradient themes and sticky surfaces |
+| AUD-005 | panel.ts:146,160 | Verify HA theme versus OS preference; visible unobscured focus and contrast |
+| AUD-006 | panel.ts:274–285,660,1129,1211 | Review all three dialog variants, focus, draft safety, sizing and scroll behavior |
+| AUD-007 | panel.ts:169,1424 | Verify multiple group disclosures, pagination and sort announcements; no reproduced defect yet |
+| AUD-001 | panel.ts:344–350 | Lifecycle hooks exist; inspect cleanup, reconnect and narrow sidebar contract before marking compliant |
+| AUD-010 | TRACEABILITY.md; AGENTS.md; QUALITY.md | Reuse existing authority; handover incorrectly describes published candidate as local; correct only in authorized documentation increment |
+
+## Expanded official-source inventory and review queue
+
+The official [component index](https://contributors.home-assistant.io/design/components/), [foundations index](https://contributors.home-assistant.io/design/foundations/), [custom panel contract](https://contributors.home-assistant.io/frontend/custom-ui/panel/) and [theming architecture](https://contributors.home-assistant.io/frontend/architecture/theming/) were reopened on 2026-12-07. Index discovery is not individual specification review. The rows below are pending applicability and code-level checks, not confirmed defects.
+
+| Audit ID | Official area (navigate from the indexes above) | Panel target / evidence to collect |
+| --- | --- | --- |
+| HAUI-AUD-011 | Color, typography, spacing, layout, motion | Token mapping at exact frontend tag, semantic battery colors, responsive and reduced motion |
+| HAUI-AUD-012 | Button, dropdown, progress button | Toolbar, view popover, actions, busy/disabled states, keyboard |
+| HAUI-AUD-013 | Select box, switch, text input, textarea, slider, color picker | Inventory filters, preferences, search and edit controls; justify unused controls as N/A after inventory |
+| HAUI-AUD-014 | Area/device/entity pickers, form, selector | Existing selection workflows, permissions, labels and validation; no new feature scope |
+| HAUI-AUD-015 | Adaptive dialog, dialog, alert, spinner, tooltip, tip | Detail/filter/presentation dialogs, status feedback, focus and touch |
+| HAUI-AUD-016 | Badge, label badge, state icon, bar, gauge, select menu, controls, control scrubber | Battery indicators and filter counts; distinguish binary, unknown and percentage; justify irrelevant controls |
+| HAUI-AUD-017 | Expansion panel, faded, list, marquee text | Group disclosure, long names, table/list semantics and overflow |
+| HAUI-AUD-018 | Forms and validation, loading, empty states, errors/messages, confirmations/undo | Drafts, failures, retry, empty inventory versus no matches; preserve current semantics |
+| HAUI-AUD-019 | UI text: buttons/labels, messages, remove/delete/add/create | EN/ES terminology, action clarity and accessible names |
+| HAUI-AUD-020 | Dashboard cards, More Info | Compare relevant entity/area/tile cards and detail patterns; dashboard-only contracts not presumed applicable |
+| HAUI-AUD-021 | Frontend architecture: components/Lit, hass, data layer, translations, routing | Lifecycle, update cost, user language, navigation, public/private boundary |
+| HAUI-AUD-022 | Frontend development and migration guidance | Supported-series/browser matrix, dependency and bundle budget, existing compatibility infrastructure |
+
+## Next safe action and publication boundary
+
+1. Read STATUS, ROADMAP, PLAN, specification, compatibility, architecture and relevant ADRs/tests using AGENTS.md progressive reading. Verify current remote tip again before any publication.
+2. Finish individual official-page and tagged-source review for AUD-001–022, recording applicability, source revision, exact code evidence and justified exceptions. Do not equate an index review with exhaustive compliance.
+3. Prepare documentation-only changes: canonical approved requirements, traceability links, frontend policy, corrected handover and DOC-001 link inventory. Preserve existing UX and quality requirements. Proposed file locations and namespaces are not yet final.
+4. Obtain exact-candidate publication authorization; no remote write has occurred in this revision. Code fixes go to Codex only after audit and documentation scope are agreed. Owner full WSL2 and real HA acceptance remain deferred.
+
+Revision 2 evidence boundary: selected repository files and official indexes rechecked; no independent execution, no complete tagged-token inventory, no exhaustive component review, no link-move validation, no local Git state claim. Original audit retained above; no repository changes or tests performed.
+
+## Revision 3 — individual contract and dialog review (2026-12-07)
+
+Status: targeted static review, not exhaustive. Previous revisions retained for provenance. Source baseline unchanged; live branch tip not rechecked in this revision.
+
+| Source (page revision) | Audit rows | Additional evidence and disposition |
+| --- | --- | --- |
+| [Custom panels](https://contributors.home-assistant.io/frontend/custom-ui/panel/) (2026-12-04) | AUD-001, 008, 021 | panel.py serves local assets via async_register_static_paths and registers the panel with async_register_panel, stable route, local module and translated server-language title. Static registration aligns with documented integration approach. Verify removal in __init__.py, narrow sidebar access, safe-area handling and browser navigation. Route/panel inputs need not be consumed if no subroutes/config are needed; verify applicability. |
+| [Theming](https://contributors.home-assistant.io/frontend/architecture/theming/) (2026-11-03) | AUD-003–005, 011 | Modern semantic tokens coexist with user-overridable legacy variables. Preserve legacy theme behavior; use semantic rather than palette colors. Verify actual availability in supported tagged frontend and inheritance before implementation. Do not import internal theme application helpers merely because documentation describes them. |
+| [Dialog](https://contributors.home-assistant.io/design/components/dialog/) (2026-10-12) | AUD-006, 015, 018 | Standard dialog geometry differs from current panel. Published design guidance and implementation default width differ (560 vs 580px); use the tagged implementation and documented tokens as reference, not an arbitrary new size. Native modal semantics are appropriate. Guarded dismissal, focus, scroll, reduced motion and responsive variants need individual verification. Documented ha-dialog attributes do not alone establish third-party API stability. |
+
+### Lifecycle evidence (panel.ts:344–389)
+
+Connection hook subscribes when hass exists; disconnection stops subscription, clears debounce and saved timers, hides name tip and clears connection. stop increments generation and requests unsubscribe. shouldUpdate suppresses hass-only updates except connection, language, admin or user changes; updated reloads messages and resets user-specific state on identity change. Favorable static evidence for lifecycle and resource use. Review async subscription races and reconnect, and verify that theme changes propagate through inherited CSS without needing a Lit render. No leak or theme failure established.
+
+### Dialog behavior evidence
+
+- panel.ts:570–585: translated icon labels, heading and close action; close blocked while saving.
+- panel.ts:660–696: filter dialog uses a form, numeric bounds, draft reset and explicit Cancel/Apply. Reset is a draft operation, not a third completion action; retain semantics while reviewing placement. No cancel guard visible on this dialog; dirty Escape dismissal is a static risk relative to upstream guidance. Verify draft loss and decide whether explicit cancellation semantics justify an exception. Do not change applied filters on dismissal.
+- panel.ts:700: native showModal provides modal semantics; actual focus entry/return and background scrolling remain unverified.
+- panel.ts:1129–1144: detail dialog intercepts cancel while saving or configuring and delegates to existing editing/confirmation logic. Inspect leaveSettings and confirmation paths before concluding guarded dismissal is complete. Do not regress save gating or partial-failure recovery.
+- panel.ts:1211–1229: presentation dialog requires separate review; do not assume it has the same draft semantics as filters or editor.
+
+### Next review targets
+
+Complete tagged token inventory, inspect narrow sidebar and safe areas, inspect subscription completion and dialog helper paths, then individual component/pattern pages AUD-012–020. No tests, local repository commands, CI, lab or GitHub writes performed. No new requirements approved; existing provisional namespaces unchanged.
+
+
+## Revision 4 — user theme compatibility (2026-12-07)
+
+Owner direction: maximise automatic adaptation to officially supported custom HA themes and designs. This elaborates REQ-004 and AUD-003–005, 009 and 011; no new namespace or independent feature scope is necessary. Dashboard templates, Jinja and third-party CSS injection are distinct mechanisms; support is not assumed for a custom panel.
+
+### Official source review
+
+- [Frontend theme configuration](https://www.home-assistant.io/integrations/frontend/#defining-themes): documented primary/accent colors, per-user selection, mode-specific overrides and optional panel/toolbar/table backgrounds. Other theme variables may change between releases.
+- [Publish a theme](https://contributors.home-assistant.io/marketplace/guides/themes/): classic and semantic token layers coexist; custom palettes may require explicit overrides; test against betas.
+- [Theme variables](https://contributors.home-assistant.io/marketplace/reference/theme-variables/): generated reference from dev revision afcf7d4e08, not proof of availability in supported stable tags.
+- [Theming and design tokens](https://contributors.home-assistant.io/frontend/architecture/theming/): inherited CSS properties and mode-specific themes; internal theme application helper is not established as public API.
+- [Coding guidelines](https://contributors.home-assistant.io/frontend/development/guidelines/): scoped styles, tokens, logical layout, interaction states and reduced-motion-aware durations.
+
+### Implementation and acceptance mapping
+
+| Area | Baseline evidence (panel.ts) | Required outcome / pending verification |
+| --- | --- | --- |
+| Panel background | 144: primary-background-color host fill | Remove obscuring host fill; verify inherited image, gradient and solid background. |
+| Toolbar/table | 162, 234: traditional background variables | Use supported optional toolbar/table tokens with appropriate existing fallbacks; verify sticky content contrast and scrolling. |
+| Native controls | 146: color-scheme light dark | Verify HA mode differing from OS mode; prefer inherited scheme if supported by exact tag. |
+| Focus | 160: currentColor outline | Verify theme-aware focus and contrast, including forced colors. |
+| Buttons/cards/dialogs | 153, 158, 168, 188, 265, 270: classic theme colors | Preserve classic theme overrides; assess semantic tokens by purpose and exact tag; verify disabled, hover, active and focus states. |
+| Typography/geometry/motion | AUD-004, 006, 011 | Inherit supported tokens; do not promise arbitrary third-party styling. |
+| Dynamic theme changes | 358–365: hass-only update suppression | CSS inheritance should not require rerender; verify actual live change and no stale JS-derived styles. |
+
+### Proposed acceptance scenarios (not executed)
+
+1. Default light and dark; HA-selected mode opposite OS mode.
+2. Legacy custom theme overriding primary/accent/text/card colors without modern palette overrides.
+3. Modern custom theme with semantic tokens and mode-specific values; optional toolbar/table backgrounds absent and present.
+4. Panel image or gradient, transparent and translucent surfaces; verify sticky header, grouped table, dialog and control legibility.
+5. Live theme and mode switch without panel reload; two users with distinct theme preferences; no additional persisted integration theme settings.
+6. RTL, keyboard, 320 CSS px reflow, reduced motion and forced colors with representative custom themes. Reuse existing fixtures and owner lab; no new schedule or dependencies authorized.
+
+Do not require every arbitrary theme to meet contrast if its own supplied values violate accessibility; distinguish integration regressions from theme defects. Do not copy upstream palettes or invoke private DOM/theme helpers. Preserve 65,000 B raw cap. Exact stable token availability and full component audit remain open. No repository reads beyond previously recorded evidence in this revision; remote HEAD not rechecked. No tests, installation, lab access or repository writes. Source review date 2026-12-07; exact stable-tag verification pending.
+
+## Revision 5 — action and input controls (2026-12-07)
+
+Remote branch feature/initial-integration rechecked via GitHub: HEAD remains 2c7429565c808183fa99c1bd5c78db92425a783e. Source panel.ts reread at that SHA. Static review only. The following official design pages were read on 2026-12-07; each reports an October 12, 2026 update. Their component attributes and styling hooks are candidates, not proof of supported custom-panel runtime contracts.
+
+| Source / audit row | Baseline evidence | Disposition and proposed acceptance |
+| --- | --- | --- |
+| [Button](https://contributors.home-assistant.io/design/components/button/) / AUD-012 | panel.ts:152–160, 167–168, 253–255, 265: shared rectangular controls, primary class, generic disabled and focus styles | Confirmed geometry and style architecture divergence. Separate action hierarchy from input styles; evaluate component-specific height/radius hooks, semantic state colors and focus token against tagged releases. Secondary dismissal must remain visually subordinate; preserve accessible names, disabled and busy behavior, keyboard activation, and project touch-target requirements. |
+| [Switch](https://contributors.home-assistant.io/design/components/switch/) / AUD-013 | 1082–1083, 1213–1218: native checkbox with switch role; presentation changes applied through setPreferences; 644, 932: ordinary selection checkboxes | Favorable semantic distinction. Verify inheritance draft is visibly subject to save; assess switch geometry hooks and logical RTL movement. Preserve label association, advanced help, keyboard and disabled semantics. Do not replace multi-selection checkboxes with switches. |
+| [Select box](https://contributors.home-assistant.io/design/components/select-box/) / AUD-013 | 1028, 1158, 1377, 1382: native select for mode, assignment, grouping and sorting | The documented card-based choice component is not a generic dropdown replacement. Retain compact selects for straightforward choices; review whether mode options need explanation, without expanding scope. Verify labels, keyboard, long localized values and disabled options. |
+| [Text input](https://contributors.home-assistant.io/design/components/input/) / AUD-013, 018 | 152–155 shared geometry; 247–252 search styling; 635, 668, 964, 1040, 1076, 1095, 1166, 1369 input sites | Confirmed lack of distinct form/search styling in shared base. Evaluate outlined search versus form fields; retain native labels, bounds, maxlength, clear action and focus. Review localized validation feedback, required indicators and units outside numeric values. Preserve draft and submission semantics. |
+
+### Theme adaptation candidates
+
+Button: --ha-button-height, --ha-button-border-radius; switch: --ha-switch-size, --ha-switch-width, --ha-switch-thumb-size; input: --ha-color-form-background and associated state tokens. These names are documented, but their availability, inheritance and fallback order across supported tagged releases remain unverified. Prefer central reusable CSS and existing native semantics if supported runtime components cannot be established. Do not add a component library or copy upstream implementation. Preserve classic theme overrides and 65,000 B raw cap. Measure actual bundle impact before acceptance.
+
+### Remaining gates
+
+AUD-012 dropdown and progress button; AUD-013 remaining controls/applicability; AUD-014–020 detailed review; exact tagged token and component availability; navigation and lifecycle; DOC-001 link inventory and consolidation. No new requirement identifiers or approved scope changes. No tests, installation, lab access, repository writes or local Git state checks. This revision appends evidence to v4 without changing prior text; not a completed audit.
+
+## Revision 6 — inventory, grouping and battery status (2026-12-07)
+
+Static review of panel.ts at baseline 2c7429565c808183fa99c1bd5c78db92425a783e. Remote HEAD was not independently rechecked in this revision.
+
+| Official reference | Baseline evidence | Disposition / acceptance |
+| --- | --- | --- |
+| [List](https://contributors.home-assistant.io/design/components/list/) | 1232–1241, 1416–1436: native table, row header buttons, sortable column headers | Favorable native semantics. The official page describes migration from legacy Material lists to the new list/item family. Do not introduce legacy MDC dependencies or assume the new components are public custom-panel APIs. Evaluate row geometry and focus hooks against supported tags. Retain table semantics rather than converting to listbox. |
+| [To-do list card](https://contributors.home-assistant.io/design/dashboards/todo-list-card/) | 169, 1411–1435: card sections and independent tbody groups with details/summary | Native grouping reference, not a required component. CSS :has selector is scoped to each tbody; no cross-group defect established statically. Verify multiple groups, disclosure state on updates and pagination, keyboard and screen-reader group context. Preserve existing server-authorized totals and pagination. |
+| [Badge](https://contributors.home-assistant.io/design/components/badge/) | 654–657, 1396–1409, 1414, 1432: count badges and removable filter buttons | Keep counts informational and filter removal interactive. Do not treat all pills as dashboard badges. Verify localized names, focus restoration, contrast and theme-aware surfaces. |
+| [State icon](https://contributors.home-assistant.io/design/components/state-icon/) | 256–258, 542–567, 1263–1286: status colors, localized percentages, battery glyphs and text | HA battery sensors have special level-based coloring. Inspect tagged state-color implementation and supported theme hooks before adoption. Do not equate aggregate maintenance status with a single HA entity state. Preserve zero, binary low, unknown, unavailable and partial availability; no invented percentage or threshold change. |
+| [Color](https://contributors.home-assistant.io/design/foundations/color/) | 256–258: warning/error/success classic theme variables | Prefer purpose-specific semantic tokens where supported, retain legacy theme customization. Do not use raw palette steps. Verify color plus text/icon and contrast in custom themes. |
+
+### Candidate hooks and remaining checks
+
+New list family documents --ha-row-item-min-height, --ha-row-item-padding-block, --ha-row-item-padding-inline, --ha-row-item-gap, --ha-list-item-focus-background and --ha-list-item-active-background. Badge documentation describes card background, border and shadow hooks. These are candidates only; availability and inheritance in exact supported tags remain unverified. Preserve dense presentation preference and touch targets. Dashboard badge geometry is not automatically applicable to compact group counts.
+
+Table header aria-sort is emitted on every column (1424–1425); review whether only the currently sorted column should carry the attribute. Group disclosure controls are in a header row and hide sibling rows through CSS, not DOM descendants; verify accessible group association and hidden-row focus. Row click delegation (1416–1421) excludes interactive descendants and selected text; verify keyboard equivalence through the device button. Card preview is noninteractive while inventory card is a button (1284–1286); preserve this distinction.
+
+Summary uses role=status (1392–1395) for loading, failure, offline and empty states. Review live announcement frequency and alert applicability separately. No new UI features or thresholds approved. No tests, installation, lab access, repository writes or local Git state checks. Remaining gates: tagged token/API inventory, remaining feedback and interaction patterns, navigation and lifecycle, DOC-001. This revision appends to v5 and does not establish completed compliance.
+
+
+## Revision 7 — navigation, feedback and durable source register (2026-12-07)
+
+Static review at the existing baseline; panel.ts lines 1289–1395 reread through GitHub. Remote tip not rechecked in this revision.
+
+| Reference | Evidence | Disposition |
+| --- | --- | --- |
+| [Custom panels](https://contributors.home-assistant.io/frontend/custom-ui/panel/) — What a panel gets | panel.ts:1353–1355 narrow header links to / | Confirmed divergence from documented narrow-screen sidebar access responsibility. A home link is not a sidebar toggle. Determine supported host mechanism at exact tags; if none, document limitation and seek owner decision. Do not assume internal events are public. Default host safe-area handling remains preferable unless evidence requires otherwise. |
+| [Routing and panels](https://contributors.home-assistant.io/frontend/architecture/routing-and-panels/) — Navigate | narrow home link; existing dialog draft protection | Internal navigate helper is not established as public. Verify browser back/forward and unsaved draft behavior without adding private imports. |
+| [Tooltip](https://contributors.home-assistant.io/design/components/tooltip/) — Behavior, Specs, Accessibility | panel.ts:1289–1320, 1350–1352, 1442: immediate show, 140ms delayed hide, keyboard focus, Escape, manual popover aria-hidden | Geometry and hover timing divergence (official 350ms show / 150ms hide). Verify outside dismissal, viewport changes, focus and touch alternatives; essential device disambiguation must not depend on hover. Candidate hooks: --ha-tooltip-background-color, --ha-tooltip-text-color, --ha-tooltip-border-radius. Preserve accessible device name. |
+| [Dropdown](https://contributors.home-assistant.io/design/components/dropdown/) | panel.ts:1357–1362 native popover with pressed view buttons | Reference identified; detailed behavior review pending. Verify focus return, Escape, selected state, keyboard navigation and RTL placement; no unsupported menu role or private component import. |
+| [Alert](https://contributors.home-assistant.io/design/components/alert/) | panel.ts:1324–1328 translation error and retry; 1392–1395 status summary | Reference identified; detailed comparison pending. Distinguish actionable errors from routine status announcements; preserve localized retry and existing recovery. |
+| [Spinner](https://contributors.home-assistant.io/design/components/spinner/) | panel.ts:1328 native progress; 1392–1395 loading text | Reference identified; detailed comparison pending. Verify accessible loading feedback and reduced motion. |
+| [Progress button](https://contributors.home-assistant.io/design/components/progress-button/) | existing saving state and guarded details dialog | Reference identified; detailed comparison pending. Preserve duplicate-submit protection, partial failure recovery and draft semantics. |
+
+### Durable source register policy (owner requested)
+
+Maintain a single canonical reference index in the permanent frontend documentation during DOC-001. Each source record should contain URL, relevant section, consultation date, upstream revision/date when available, applicable requirement/audit IDs, exact supported Core/frontend tag and source permalink when verified, and impact/disposition. Unknown metadata stays explicitly pending. Living documentation is not a version pin. On each supported stable/beta review, compare relevant release notes and tagged implementation, record changed guidance, affected requirements, migration and evidence; reuse existing compatibility process. Do not create a new scheduled workflow. Preserve historical URLs and replacement links if documentation moves. The following index deduplicates all upstream URLs recorded so far; earlier sections retain their original evidence and dates. Entries carried forward were not independently revalidated in revision 7. Exact tag verification remains pending.
+
+| Reference ID | URL | Review status |
+| --- | --- | --- |
+| HAUI-SRC-001 | https://contributors.home-assistant.io/blog/2026/10/28/frontend-component-updates-2026.11/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-002 | https://contributors.home-assistant.io/frontend/custom-ui/panel/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-003 | https://contributors.home-assistant.io/frontend/architecture/theming/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-004 | https://contributors.home-assistant.io/blog/2026/11/25/frontend-component-updates-2026.12/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-005 | https://contributors.home-assistant.io/design/components/dialog/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-006 | https://contributors.home-assistant.io/design/foundations/accessibility/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-007 | https://contributors.home-assistant.io/design/foundations/typography/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-008 | https://contributors.home-assistant.io/design/foundations/spacing/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-009 | https://contributors.home-assistant.io/frontend/architecture/routing-and-panels/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-010 | https://github.com/home-assistant/frontend/tree/20261125.4 | Carried forward; see earlier audit sections |
+| HAUI-SRC-011 | https://contributors.home-assistant.io/design/components/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-012 | https://contributors.home-assistant.io/design/foundations/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-013 | https://www.home-assistant.io/integrations/frontend/#defining-themes | Carried forward; see earlier audit sections |
+| HAUI-SRC-014 | https://contributors.home-assistant.io/marketplace/guides/themes/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-015 | https://contributors.home-assistant.io/marketplace/reference/theme-variables/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-016 | https://contributors.home-assistant.io/frontend/development/guidelines/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-017 | https://contributors.home-assistant.io/design/components/button/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-018 | https://contributors.home-assistant.io/design/components/switch/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-019 | https://contributors.home-assistant.io/design/components/select-box/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-020 | https://contributors.home-assistant.io/design/components/input/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-021 | https://contributors.home-assistant.io/design/components/list/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-022 | https://contributors.home-assistant.io/design/dashboards/todo-list-card/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-023 | https://contributors.home-assistant.io/design/components/badge/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-024 | https://contributors.home-assistant.io/design/components/state-icon/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-025 | https://contributors.home-assistant.io/design/foundations/color/ | Carried forward; see earlier audit sections |
+| HAUI-SRC-026 | https://contributors.home-assistant.io/design/components/tooltip/ | Reviewed in revision 7 |
+| HAUI-SRC-027 | https://contributors.home-assistant.io/design/components/dropdown/ | Identified in revision 7; detailed review pending |
+| HAUI-SRC-028 | https://contributors.home-assistant.io/design/components/alert/ | Identified in revision 7; detailed review pending |
+| HAUI-SRC-029 | https://contributors.home-assistant.io/design/components/spinner/ | Identified in revision 7; detailed review pending |
+| HAUI-SRC-030 | https://contributors.home-assistant.io/design/components/progress-button/ | Identified in revision 7; detailed review pending |
+
+Source IDs are provisional navigation aids, not new requirements. No repository changes, tests, installation or lab access. Remaining gates: detailed feedback/pattern review, exact tagged API/token availability, full applicability inventory and DOC-001 link verification.
+
+## Revision 8 — feedback and dropdown behavior (2026-12-07)
+
+HAUI-SRC-027–030 reopened on 2026-12-07; Behavior, Specs, Guidelines and Accessibility reviewed. Spinner page reports last update 2026-10-12; other revision dates not checked. Baseline evidence carried forward from earlier inspected excerpts, not a fresh repository read.
+
+| Source | Baseline evidence | Disposition and acceptance criteria |
+| --- | --- | --- |
+| [Dropdown](https://contributors.home-assistant.io/design/components/dropdown/#behavior) (027) | panel.ts:165–166, 1357–1362: fixed inset popover and pressed view buttons | Static positioning/style divergence; runtime behavior unverified. Check anchor placement, viewport collision, RTL, selected state, Escape/outside dismissal, focus return and arrow navigation. Keep native button semantics unless full menu keyboard contract implemented. Candidate hooks: --ha-dropdown-font-size, --ha-color-focus, --ha-box-shadow-m. |
+| [Alert](https://contributors.home-assistant.io/design/components/alert/#guidelines) (028) | panel.ts:1324–1328 translation error and retry; 1392–1395 shared summary | Distinguish actionable errors from routine status. Preserve retry, localized recovery guidance, semantic color plus text and appropriate announcements. Avoid assertive alerts for routine inventory updates. Candidate hooks: --ha-alert-padding, --ha-alert-icon-size, --ha-border-radius-sm; classic semantic colors remain relevant. |
+| [Spinner](https://contributors.home-assistant.io/design/components/spinner/#accessibility) (029) | panel.ts:1328 named indeterminate progress; 1392–1395 loading text | Visual equivalence unverified. Place feedback near pending content and replace it on failure. Candidate hooks: --ha-spinner-size, --ha-spinner-indicator-color, --ha-spinner-divider-color. Upstream explicitly notes no reduced-motion override; preserve project reduced-motion requirement. |
+| [Progress button](https://contributors.home-assistant.io/design/components/progress-button/#behavior) (030) | panel.ts:584–585, 1129–1144 saving guard, aria-busy, inert body | Partial static evidence. Preserve duplicate-submit protection for pointer and keyboard, accessible action name, local busy feedback, readable failure and draft recovery. Do not require transient result animation if dialog closes on success. Inspect full save path before classifying divergence. Semantic success/danger fill tokens require tagged verification. |
+
+Next source inventory: official design navigation includes Patterns (Forms and validation, Loading, Empty states, Errors and messages, Confirmations and undo), Foundations (Layout, Motion) and UI text (Buttons and labels, Messages, Remove/delete/add/create). Identified, not individually audited; follow links from https://contributors.home-assistant.io/design/ and register exact URLs after opening.
+
+No new requirements, dependencies, tests, repository writes or lab access. Remote HEAD and local workspace not rechecked. Tagged API/token availability remains pending. Preserve 65,000-byte cap and stronger project accessibility requirements even where upstream examples use smaller targets or continuous animation.
+
+
+## Revision 9 — accessibility and form patterns (2026-12-07)
+
+Reopened the exact revision 8 artifact and official design index. Existing baseline code evidence is carried forward, not freshly fetched. The following additions are acceptance criteria, not runtime verification.
+
+| Source ID | URL | Consultation and disposition |
+| --- | --- | --- |
+| HAUI-SRC-031 | https://contributors.home-assistant.io/design/ | 2026-12-07: index reviewed; use for future inventory changes. |
+| HAUI-SRC-032 | https://contributors.home-assistant.io/design/patterns/forms/ | 2026-12-07: detailed review; upstream updated 2026-10-12. |
+| HAUI-SRC-033 | https://contributors.home-assistant.io/design/patterns/empty-states/ | 2026-12-07: URL resolved; detailed review pending. |
+| HAUI-SRC-034 | https://contributors.home-assistant.io/design/patterns/confirmations/ | 2026-12-07: URL resolved; detailed review pending. |
+| HAUI-SRC-035 | https://contributors.home-assistant.io/design/foundations/layout/ | 2026-12-07: URL resolved; detailed review pending. |
+| HAUI-SRC-036 | https://contributors.home-assistant.io/design/foundations/motion/ | 2026-12-07: URL resolved; detailed review pending. |
+
+HAUI-SRC-006 reopened 2026-12-07: accessibility guidance distinguishes WCAG requirements from current frontend implementation. Preserve project WCAG 2.2 AA requirements, 4.5:1 normal text, 3:1 large text and essential control graphics, non-color status cues, keyboard access, visible unobscured focus, accessible names and status announcements. Test representative custom themes, including backgrounds and contrast; arbitrary user theme values cannot be guaranteed accessible. No compliance claim without runtime and manual evidence.
+
+HAUI-AUD-018 / HAUI-REQ-008: Forms guidance (SRC-032, Labels and helper text, Required and optional, Validation, Forms in dialogs) calls for persistent labels, explicit required markers, contextual errors and first-invalid-field focus. Baseline panel.ts:668–674, 1040, 1076–1083, 1166: native labeled fields and some required attributes; required marker and localized error behavior need full inspection. Preserve native constraint validation where appropriate, verify accessible error association and keyboard focus. Do not infer public support for ha-form from design guidance. Password-specific guidance is not applicable to currently inspected battery fields.
+
+Dirty filter drafts: panel.ts:660–696 has no explicit cancel-event guard, unlike details dialog at 1129–1136. Upstream form guidance recommends protecting changed dialog input against Escape/outside dismissal. Classify as static pattern divergence, not confirmed data-loss defect; determine whether intentional discard of unapplied filters is an acceptable documented exception. Preserve Apply/Cancel semantics and avoid introducing persistence changes or unnecessary confirmations.
+
+Remaining: detailed pattern/layout/motion/UI text review, exact supported-version contract and token inventory, canonical findings and DOC-001. No repository writes, tests, local workspace access or remote HEAD recheck. Progress percentages in conversation are qualitative estimates, not measured coverage.
+
+
+## Revision 10 — layout, motion, empty states and confirmations (2026-12-07)
+
+Reopened SRC-033–036 and inspected substantive guidance. Source metadata supersedes the pending-review entries in revision 9; historical entries retained.
+
+| Source | Upstream last update | Review and disposition |
+| --- | --- | --- |
+| HAUI-SRC-033 [Empty states](https://contributors.home-assistant.io/design/patterns/empty-states/) | 2026-10-12 | Distinguish initial empty inventory from filtered/search no results, and from loading or failure. Existing panel.ts:1392–1395 distinguishes these conditions in a status paragraph. Preserve distinctions; consider centered heading, explanatory text and relevant recovery action. Candidate --ha-empty-state-icon-size; ha-empty-state public contract unverified. |
+| HAUI-SRC-034 [Confirmations and undo](https://contributors.home-assistant.io/design/patterns/confirmations/) | 2026-10-12 | Confirm irreversible actions and protect dirty drafts; use explicit action labels and safe initial focus for destructive operations. Undo is applicable only where reliable reversal exists; do not introduce backend undo or change persistence in visual increment. Existing panel.ts:1129–1144 and 1188–1191 provide partial dirty-state evidence; filters 660–696 need disposition as in revision 9. Internal dialog helpers and dirty-state mixins are references, not public contracts. |
+| HAUI-SRC-035 [Layout](https://contributors.home-assistant.io/design/foundations/layout/) | 2026-11-03; upstream source verification 2026-11-02 | Candidate --ha-content-width-narrow (720px), --ha-content-width-wide (1280px), --ha-content-gutter (16px). Propose wide card grid and full-width inventory table; not a universal mandate for custom panels. Guide excludes breakpoints, dialogs and dashboards. Verify safe areas independently because custom panel does not necessarily inherit hass-subpage behavior. Test 320px reflow, RTL, zoom, long names and wide inventory. |
+| HAUI-SRC-036 [Motion](https://contributors.home-assistant.io/design/foundations/motion/) | 2026-10-12 | Candidate --ha-animation-duration-{instant,fast,normal,slow,none}: 75/150/250/350/1ms. Upstream globals reduce durations to 1ms for reduced motion; looping animations need explicit handling. Do not import internal Lit context or view-transition helper without public contract. No new animation required solely for imitation. |
+
+Evidence boundary: exact revision 9 reopened, official pages reviewed; baseline code evidence carried forward from prior excerpts, no new repository read or remote HEAD check. Layout and motion recommendations remain proposed until tagged availability and current CSS are checked. No runtime tests, repository changes or Codex work. Remaining gates: loading/errors/UI text pages, exact supported-version contracts and token inventory, applicability closure, canonical findings and DOC-001.
+
+
+## Revision 11 — view preservation and feedback/text patterns (2026-12-07)
+
+Owner explicitly reaffirmed that both list/table and card views must remain selectable. This is a non-regression acceptance constraint, not a new feature. Baseline evidence carried forward: panel.ts:1357–1362 view popover and setPreferences; 1411–1436 card/table branches; 1377–1389 grouping and sorting controls. Preserve persisted view choice, existing shared grouping and filters, per-view sorting, configurable fields/columns, pagination and detail access. Do not change preference schema or defaults solely for visual alignment. Proposed content widths in revision 10 are not mandatory or approved; both views must remain usable at supported viewport sizes. Test switching both ways, reload, user isolation, theme change, RTL and keyboard focus; no runtime claim.
+
+| Source ID | Official URL | Review / applicability |
+| --- | --- | --- |
+| HAUI-SRC-037 | https://contributors.home-assistant.io/design/patterns/loading/ | Consulted 2026-12-07. Select feedback according to pending region or action; use local busy button for in-place operations. Existing progress and summary evidence in revision 8; preserve duplicate-submit guard and reduced motion. |
+| HAUI-SRC-038 | https://contributors.home-assistant.io/design/patterns/errors/ | Consulted 2026-12-07. Distinguish persistent contextual errors, transient feedback and repair issues by scope and persistence. No new repair subsystem or private toast API authorized. Detailed sub-sections still to verify. |
+| HAUI-SRC-039 | https://contributors.home-assistant.io/design/ui-text/ | Consulted 2026-12-07. Use consistent product terminology, sentence case, concise active wording, American English source strings and complete translatable sentences with placeholders. Review EN/ES catalogs and accessible labels; avoid concatenated translated fragments. Individual UI text guides remain pending. |
+
+Evidence boundary: exact revision 10 reopened and preserved; official pattern pages and UI text overview retrieved, not all subsections or source revision dates verified. Baseline code references carried forward. No fresh HEAD check, repository writes, tests or Codex execution. Remaining: detailed UI text and feedback subsections, applicability closure, exact supported-version token/API inventory, canonical findings and DOC-001.
+
+
+## Revision 12 — exact frontend source verification (2026-12-07)
+
+Read baseline docs/COMPATIBILITY.md, docs/STATUS.md and integration manifest at 2c7429565c808183fa99c1bd5c78db92425a783e. Declared Marketplace minimum is Core 2026.12.0; latest three monthly stable series form the intended validation window, not a declaration of install support. Technical floor remains unestablished; exact 2026.10.4 fixture pending. No change to policy authorized.
+
+- Core pin: https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/frontend/manifest.json — retrieved via GitHub, requirement home-assistant-frontend==20261125.4.
+- Frontend tag tree resolved via GitHub API to 088640642c8c27ea762641867c4ce07c1d01d5bd. Exact source references below; source presence is not runtime inheritance or public API certification.
+
+| Exact source (consulted 2026-12-07) | Verified declarations / behavior | Disposition |
+| --- | --- | --- |
+| [core.globals.ts](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/resources/theme/core.globals.ts) | --ha-space-1 through -20 (4px increments); --ha-border-radius-sm/md/lg/xl/2xl/3xl (4/8/12/16/20/24px), pill and circle; content widths 720/1280px, gutter space-4; animation durations none/instant/fast/normal/slow 1/75/150/250/350ms, reduced-motion declarations 1ms | Verified source presence at minimum; check inheritance and earlier series. Use actual suffixes, not invented radius-l. |
+| [typography.globals.ts](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/resources/theme/typography.globals.ts) | --ha-font-size-scale; --ha-font-size-xs/s/m/l/xl/2xl/3xl/4xl/5xl; body/heading/code/longform families and body/heading/action weights | Prefer inheritance and scalable typography; verify legacy theme overrides. |
+| [semantic.globals.ts](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/resources/theme/color/semantic.globals.ts) | --ha-color-focus resolves to --ha-color-neutral-60 | Candidate for focus; contrast and theme overrides unverified. |
+| [ha-menu-button.ts](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/components/ha-menu-button.ts) | Native control consumes narrow viewport context, considers always_hidden sidebar preference and fires hass-toggle-menu | Internal implementation evidence only; public custom-panel contract still needs confirmation. Do not import internal contexts or assume event stability. |
+| [ha-panel-custom.ts](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/panels/custom/ha-panel-custom.ts) | narrow property and forwarding; safe-inset handling comments | Inspect full wrapper and public docs before selecting implementation. |
+
+Next: verify exact earlier Core patch pins and frontend sources, panel/toolbar/table backgrounds, component-specific hooks and public sidebar contract. The first guessed upstream ha-style.ts path returned 404; resolved actual paths using tag tree. No tests, installs, repository writes, local workspace access or fresh remote HEAD check. Both selectable views and existing preferences remain protected.
+
+
+## Revision 13 — cross-version token sampling (2026-12-07)
+
+Read exact Core manifests via GitHub: [2026.10.4](https://github.com/home-assistant/core/blob/2026.10.4/homeassistant/components/frontend/manifest.json) pins 20260930.5; [2026.11.0](https://github.com/home-assistant/core/blob/2026.11.0/homeassistant/components/frontend/manifest.json) pins 20261028.4; [2026.12.0](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/frontend/manifest.json) pins 20261125.4. These are sampled exact releases, not necessarily latest patches or verified install support.
+
+| Sampled declaration | 20260930.5 | 20261028.4 | 20261125.4 |
+| --- | --- | --- | --- |
+| --ha-space-4 | 16px | 16px | 16px |
+| --ha-border-radius-pill | 9999px | 9999px | 9999px |
+| --ha-animation-duration-fast | 150ms / reduced 1ms | same | same |
+| --ha-font-size-m | calc(14px * var(--ha-font-size-scale)) | same | same |
+| --ha-color-focus | var(--ha-color-neutral-60) | same | same |
+| --ha-content-width-wide | not found in core.globals.ts | not found in core.globals.ts | 1280px |
+
+Source paths retrieved for each tag (2026-12-07):
+- https://github.com/home-assistant/frontend/blob/20260930.5/src/resources/theme/core.globals.ts
+- https://github.com/home-assistant/frontend/blob/20260930.5/src/resources/theme/typography.globals.ts
+- https://github.com/home-assistant/frontend/blob/20260930.5/src/resources/theme/color/semantic.globals.ts
+- https://github.com/home-assistant/frontend/blob/20260930.5/src/resources/css-variables.ts
+- https://github.com/home-assistant/frontend/blob/20261028.4/src/resources/theme/core.globals.ts
+- https://github.com/home-assistant/frontend/blob/20261028.4/src/resources/theme/typography.globals.ts
+- https://github.com/home-assistant/frontend/blob/20261028.4/src/resources/theme/color/semantic.globals.ts
+- https://github.com/home-assistant/frontend/blob/20261028.4/src/resources/css-variables.ts
+- https://github.com/home-assistant/frontend/blob/20261125.4/src/resources/theme/core.globals.ts
+- https://github.com/home-assistant/frontend/blob/20261125.4/src/resources/theme/typography.globals.ts
+- https://github.com/home-assistant/frontend/blob/20261125.4/src/resources/theme/color/semantic.globals.ts
+- https://github.com/home-assistant/frontend/blob/20261125.4/src/resources/css-variables.ts
+
+Panel, toolbar and table background declarations were not found by the exact declaration search in these four files. This is not evidence of absence across the frontend; inspect component styles and other theme sources next. Layout width token needs a centralized fallback if earlier series are evaluated. Do not introduce a new compatibility floor or override user theme values. Source presence is not runtime inheritance or public API certification. No fresh branch HEAD check, runtime tests, repository writes or Codex execution. Both views remain selectable.
+
+
+## Revision 14 — component hooks and safe-area evidence (2026-12-07)
+
+Static inspection via GitHub of frontend tag 20261125.4, previously resolved to 088640642c8c27ea762641867c4ce07c1d01d5bd. The following are component-level CSS hooks, not necessarily global declarations or stable public custom-panel APIs.
+
+| Source (exact revision) | Evidence | Candidate application |
+| --- | --- | --- |
+| [ha-button.ts](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/components/ha-button.ts#L27-L109) | --ha-button-height, --ha-button-border-radius; pill radius fallback | Native button styling, preserve action hierarchy and touch targets. |
+| [ha-switch.ts](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/components/ha-switch.ts#L16-L89) | --ha-switch-size 24px, --ha-switch-thumb-size 18px, --ha-switch-width 48px | Switch presentation only, preserve preference semantics. |
+| [ha-dialog.ts](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/components/ha-dialog.ts#L377-L518) | --ha-dialog-width-md 580px, --ha-dialog-width-sm 320px, --ha-dialog-width-lg 1024px; --ha-dialog-surface-background, --ha-dialog-border-radius, --ha-dialog-surface-backdrop-filter, --ha-dialog-scrim-backdrop-filter; safe-area offsets and insets | Candidate native dialog hooks; preserve focus, draft protection, reduced motion and responsive behavior. |
+| [ha-data-table.ts](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/components/data-table/ha-data-table.ts#L1657) | --ha-data-table-background consumed at lines 1657 and 2181 | Candidate table surface and sticky header; inspect fallback chain before implementation. |
+| [ha-list-item-base.ts](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/components/item/ha-list-item-base.ts#L101-L139) | focus radius, width, offset, --ha-list-item-focus-background and --ha-list-item-active-background | Candidate focus and selection styles; local defaults are not necessarily inherited by our panel. |
+| [ha-panel-custom.ts](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/panels/custom/ha-panel-custom.ts#L168-L187) | wrapper applies safe-area padding; horizontal content inset accounts for sidebar | Avoid duplicating host padding. Inspect actual runtime layout on mobile before adding insets. |
+
+Additional inspected files: [semantic.globals.ts](https://github.com/home-assistant/frontend/blob/20261125.4/src/resources/theme/semantic.globals.ts) and [ha-list-base.ts](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/list/ha-list-base.ts); selected search did not locate relevant hooks there. Panel and toolbar background locations remain open. Earlier frontend tags have not yet been checked for these component-specific hooks. No new public JS API has been established. Both selectable inventory views and existing preferences remain protected. No fresh project HEAD check, runtime tests, repository writes or Codex execution. Next: locate panel/toolbar background consumption, inspect fallback chains and public sidebar contract, then consolidate actionable findings and documentation plan.
+
+
+## Revision 15 — upgrade resilience and background contracts (2026-12-07)
+
+Owner explicitly reinforced upgrade resilience for the entire integration, not only the panel. Preserve the existing COMP-001 rolling stable/beta strategy and HAUI requirements; do not introduce a parallel scheduler or change the declared minimum. Prefer supported public contracts, inherited documented CSS hooks and standards-based controls. Never equate upstream implementation visibility with a stable public API. Keep compatibility fallbacks centralized, minimal and testable. For backend changes apply the same principle to lifecycle, registry, permissions, storage, WebSocket and actions; this is a cross-cutting acceptance criterion, not a completed backend audit or authorization to change backend scope. No guarantee of compatibility with arbitrary future releases is possible.
+
+### Exact frontend evidence
+
+- [home-assistant-main.ts lines 217–220](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/layouts/home-assistant-main.ts#L217-L220): host background uses `background: var(--ha-panel-background, var(--primary-background-color))`. Our opaque host background obscures this surface (AUD-003). Candidate correction: transparent panel host; do not duplicate the host image or gradient.
+- [ha-data-table.ts lines 1655–1660](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/components/data-table/ha-data-table.ts#L1655-L1660): table surface uses `var(--ha-data-table-background, var(--data-table-background-color))`.
+- [ha-data-table.ts lines 2179–2183](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/components/data-table/ha-data-table.ts#L2179-L2183): grouped row uses the same hook with primary-background-color fallback. Assess sticky header legibility independently; do not blindly copy fallback chains.
+- [home-assistant-main.ts lines 18–25](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/layouts/home-assistant-main.ts#L18-L25) and [listener at line 113](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/layouts/home-assistant-main.ts#L113): typed hass-toggle-menu event and host listener exist. This is implementation evidence only, not public-contract confirmation. Do not adopt it solely on this basis.
+- Inspected [ha-top-app-bar-fixed.ts](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-top-app-bar-fixed.ts) and [ha-panel-todo.ts](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/todo/ha-panel-todo.ts); exact toolbar-background hook not located in these files. Remains open.
+
+### Upgrade acceptance and triage
+
+For each candidate dependency record contract authority, exact upstream version, fallback behavior, removal risk and regression evidence. A missing optional CSS hook must not break functionality. A missing required public API must be triaged, not silently bypassed (especially authorization). Review release notes and tagged source through existing compatibility process; test declared minimum and selected stable/beta versions as defined in COMP-001. Real frontend validation is distinct from Core fixtures and synthetic browser checks. Preserve both selectable views, persisted preferences, EN/ES and RTL, security and raw JS cap. No repository writes, tests, fresh project HEAD check or Codex execution in this revision. Earlier component hook comparisons and toolbar/public sidebar contract remain open.
+
+## Revision 16 — implementation priorities and documented contracts (2026-12-07)
+
+Reopened official [custom panels](https://contributors.home-assistant.io/frontend/custom-ui/panel/) (updated 2026-12-04, sections Configuration options, What a panel gets, Share a panel) and [2026.11 component updates](https://contributors.home-assistant.io/blog/2026/10/28/frontend-component-updates-2026.11/) (published 2026-10-28, Theme backgrounds for every panel). The latter explicitly documents toolbar background with primary-background-color fallback, table background with data-table-background-color fallback, and transparent custom panel host. All three accept CSS background values, not just colors. Toolbar source consumption remains unlocated; documented contract is sufficient to propose a CSS hook, subject to runtime validation. Custom panel documentation specifies hass, narrow, route, panel, handle_safe_area (default false), registration and removal APIs and narrow-screen sidebar responsibility, but does not specify a public sidebar toggle mechanism. Existing hass-toggle-menu implementation evidence is not public-contract proof. Keep this as an explicit unresolved limitation; no private dependency authorized.
+
+### Proposed correction matrix for consolidation (not implementation authorization)
+
+| Priority | Audit references | Candidate change | Acceptance evidence |
+| --- | --- | --- | --- |
+| P1 | AUD-003 | Transparent host, documented toolbar/table background hooks with minimal fallback | Real HA light/dark, image/gradient theme, sticky header scrolling and contrast |
+| P1 | AUD-004/005/011 | Inherit verified typography, spacing, radius and semantic focus tokens; preserve legacy theme behavior | Dynamic theme change, zoom, focus visibility, fallback when token missing |
+| P1 | AUD-006/015 | Align native dialog sizing, responsive behavior and theme hooks | Keyboard, Escape, focus return, draft protection, mobile safe areas, reduced motion |
+| P1 | AUD-001/008/021 | Preserve documented panel lifecycle and inputs; resolve sidebar public contract or document exception | Real navigation, disconnect/reconnect, narrow and wide layouts; no private API assumption |
+| P2 | AUD-012/013/016/017 | Align controls, chips, inventory rows/cards and selection states using verified hooks | Both selectable views, grouping, sorting, filters, preferences, EN/ES and RTL |
+| P2 | AUD-018/019 | Align loading, empty, validation and error feedback without changing backend semantics | Existing operations, failure recovery, accessible status, localized labels |
+| P1 gate | AUD-007/009/010 | Accessibility, upgrade resilience, traceability and size budget | Existing COMP-001 process, exact SHA evidence, raw JS <=65000 bytes, no new private dependencies |
+
+Priorities are proposed sequencing, not newly verified defects. Reuse earlier static code evidence; no new project source reads or HEAD verification in this revision. Preserve backend behavior, security, persisted settings and both views. Do not introduce a new theme engine or compatibility workflow. Existing documentation remains historical until an authorized docs-only increment reconciles STATUS/HANDOVER, requirements and traceability. Next: review remaining canonical project docs and prepare concrete DOC-001 change set, then finalize scoped Codex handoff. No tests, installs, repository writes or Codex execution.
+
+## Revision 17 — DOC-001 consolidation plan (2026-12-07)
+
+Remote branch feature/initial-integration rechecked via GitHub: HEAD remains 2c7429565c808183fa99c1bd5c78db92425a783e. Read selected sections of ROADMAP.md, ARCHITECTURE.md, SPECIFICATION.md and .agent/PLAN.md at that exact SHA. docs/README.md returned 404. Architecture already specifies native markup, supported panel inputs, theme variables, both layouts, logical styles, no private APIs or DOM manipulation, preservation of Store data, native lifecycle helpers and bounded subscriptions. Extend these policies rather than replace them. PLAN still prioritizes owner acceptance; reconcile with the recovered owner-approved HAUI-first ordering before another functional increment.
+
+### Proposed documentation-only change set
+
+| Path | Proposed change |
+| --- | --- |
+| docs/README.md | Create human-readable index, canonical authority map and progressive reading path. Include all existing documents after inventory. |
+| docs/FRONTEND.md | Single canonical frontend architecture entry: public contracts, inherited documented CSS hooks, semantic native controls, centralized fallbacks, custom themes, both selectable views, accessibility, localization, size budget and upgrade resilience. Extract existing frontend guidance without losing implemented behavior or rationale. |
+| docs/HA_UI_COMPLIANCE.md | Consolidate cumulative audit into current requirements, findings, source register, exact version evidence, exceptions and open verification gates. Retain historical audit provenance and provisional ID mapping. Do not mark untested behavior verified. |
+| docs/ARCHITECTURE.md | Keep general architecture and link frontend policy; avoid duplicated normative guidance. Preserve security, persistence and backend contracts. |
+| AGENTS.md | Require frontend policy and audit consultation for visual changes; exact upstream contract verification and release review. Preserve authorization and progressive reading rules. |
+| docs/TRACEABILITY.md | Register HAUI-REQ-001–010 after checking collisions, link audit findings, tests and acceptance status. |
+| docs/QUALITY.md | Link frontend acceptance matrix; retain stronger WCAG requirements and 65000-byte cap. |
+| docs/COMPATIBILITY.md | Link frontend source register and release triage to existing COMP-001; distinguish Core tests, synthetic frontend and real HA evidence. No new scheduler or floor change. |
+| docs/STATUS.md, docs/ROADMAP.md, .agent/PLAN.md, .agent/HANDOVER.md | Reconcile published SHA, pending acceptance, owner-approved HAUI-first sequence, next safe action and authorization boundaries. Preserve historical evidence. |
+| docs/adr/ | Assess need for a durable decision record and available ID; do not invent approval references or publish private conversation. |
+
+Prefer retaining existing paths initially; this is a proposed conservative organization, not an approved relocation decision. Before preparing an exact candidate, inventory the complete tree and inbound links (README, AGENTS, docs, .agent, scripts, workflows and known external references). Validate relative links, anchors, canonical authority and cold-start usability. No link checker executed yet. Keep repository documentation in English. Separate documentation publication authorization from subsequent Codex code work. No repository writes, tests, installs or Codex execution. Static audit gaps from revision 16 remain open; the proposed change set is not a completed DOC-001 increment.

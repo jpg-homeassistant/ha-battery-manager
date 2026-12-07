@@ -26,7 +26,7 @@ Stable identifiers below are navigation aids for approved requirements, not new 
 
 Canonical requirements: [Specification](SPECIFICATION.md), [Quality](QUALITY.md), [Testing](TESTING.md), [Compatibility](COMPATIBILITY.md). Deferred scope is not a failed implementation requirement. Update affected rows when implementation or evidence changes; avoid duplicating detailed test results.
 
-| QUAL-001 | Applicable HA quality scale evidence and quality_scale.yaml | QUALITY.md; deliverable absent at audited checkpoint | Pending; no certification claimed |
+| QUAL-001 | Applicable HA quality scale evidence and quality_scale.yaml | QUALITY.md; custom_components/device_battery_manager/quality_scale.yaml exists at baseline; self-assessment incomplete | Pending; no certification claimed |
 
 P0 audit-specific findings and dispositions: [Validation](VALIDATION.md#p0-continuity-audit-of-4b4d405--2026-12-06).
 
@@ -61,3 +61,37 @@ remaining gates.
 
 These rows consolidate the header, listing and filter decisions for the
 approved native-style increment. Earlier UX corrections remain applicable.
+
+## Native UI requirements
+
+See [Frontend](FRONTEND.md) and [audit evidence](HA_UI_COMPLIANCE.md).
+
+| ID | Requirement | State | Audit IDs (HAUI-AUD-) | Remaining evidence |
+| --- | --- | --- | --- | --- |
+| HAUI-REQ-001 | Audit applicable official guidance | Static partial | 001–022 | Complete applicability review and exact-version evidence |
+| HAUI-REQ-002 | Follow applicable guidance; justify exceptions | Open | 003–007, 011–022 | Resolve deviations or justify exceptions |
+| HAUI-REQ-003 | Prefer supported public components | Sidebar contract open | 001, 008 | Verify supported contracts; sidebar mechanism unresolved |
+| HAUI-REQ-004 | Inherit themes and design tokens | Runtime pending | 003–005, 011 | Verify inherited tokens and stock/custom themes |
+| HAUI-REQ-005 | Centralize owned styles and fallbacks | Implementation pending | 004, 006, 012–017 | Centralize fallbacks; measure packaged bundle |
+| HAUI-REQ-006 | Avoid private components and internal DOM | Static favorable; runtime pending | 001, 008 | Review imports, DOM access and navigation contracts |
+| HAUI-REQ-007 | Review stable and beta changes | COMP-001 activation unchanged | 009, 021–022 | Use COMP-001 and exact release pairing |
+| HAUI-REQ-008 | Validate themes, accessibility and RTL | Acceptance pending | 005–007, 011–019 | Owner WSL2 and real HA acceptance; both views |
+| HAUI-REQ-009 | Trace guidance to evidence | Audit maintained; review pending | 001–022 | Maintain source register and evidence mapping |
+| HAUI-REQ-010 | Mandatory contributor policy | Publication pending | 010 | Review AGENTS and cold recovery; publication pending |
+
+## HAUI provenance and acceptance ownership
+
+All ten requirements were expressly ratified on 2026-12-07 ([ADR-0014](adr/0014-common-toolbar-and-haui-priority.md)); prior approval provenance is retrospective. The following distinguishes earlier authority from formalization. Static evidence is not runtime acceptance.
+
+| ID | Earlier authority / change | Source and implementation | Closure owner and evidence |
+| --- | --- | --- | --- |
+| HAUI-REQ-001 | Formalized audit obligation | Official panel/design guidance; audit matrix | Reviewer: individual applicability and tagged evidence |
+| HAUI-REQ-002 | Clarification of native UX | AGENTS; audit exceptions | Reviewer: justified disposition per recommendation |
+| HAUI-REQ-003 | Preexisting public-contract principle | ADR-0001/0006; panel.py, panel.ts | Reviewer: supported API evidence |
+| HAUI-REQ-004 | Expanded theme inheritance | Theming and 2026.11 guidance; panel.ts | Owner: stock/custom dynamic themes |
+| HAUI-REQ-005 | Formalized centralized fallbacks | Design foundations; panel.ts | Reviewer: code review and packaged size |
+| HAUI-REQ-006 | Preexisting private API restriction | ADR-0006; panel.ts | Reviewer: imports, DOM and navigation review |
+| HAUI-REQ-007 | Clarified COMP-001 | ADR-0009; COMPATIBILITY | Owner: exact version evidence and activation approval |
+| HAUI-REQ-008 | Expanded existing quality gates | QUALITY; panel.ts and browser fixtures | Owner: WSL2 and real HA accessibility/themes/RTL |
+| HAUI-REQ-009 | Formalized traceability | ADR-0011; audit source register | Reviewer: individual evidence and exceptions |
+| HAUI-REQ-010 | Formalized contributor policy | AGENTS; FRONTEND | Owner: independent recovery and publication approval |

@@ -13,3 +13,7 @@ The first functional validation covers English and Spanish. Both catalogs must c
 See [Home Assistant compatibility and maintenance](COMPATIBILITY.md) for the rolling support window, Core checks and controlled production hotfix process.
 
 The official Silver [coverage rule](https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/test-coverage/) requires over 95% of every module. The project keeps that per-module objective, measures aggregate integration and branch coverage separately and targets complete ConfigFlow coverage. Baseline measurement is pending before an enforcement decision. The integration-local quality_scale.yaml uses the [tagged Core schema](https://github.com/home-assistant/core/blob/2026.12.0/script/hassfest/quality_scale.py). A todo without measured evidence remains unverified. Local reporting, frontend budget and language scope are project requirements, not official tier claims.
+
+## Native UI acceptance
+
+For affected changes verify both views, stock light/dark, representative supported custom themes, dynamic switching, image/gradient backgrounds, narrow viewport, RTL, keyboard/focus, dialog drafts, reduced motion and accessible feedback. Retain WCAG requirements and the 65,000-byte raw packaged JavaScript cap. Record exact version/SHA and distinguish synthetic from real HA evidence. See [Frontend](FRONTEND.md).

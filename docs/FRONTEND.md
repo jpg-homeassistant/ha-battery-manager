@@ -1,0 +1,28 @@
+# Frontend architecture and upgrade resilience
+
+Owner-ratified requirements (2026-12-07; [ADR-0014](adr/0014-common-toolbar-and-haui-priority.md)); this document defines the frontend policy in the documentation candidate. Publication and implementation authorization remain separate. Concrete implementation choices remain subject to evidence and authorization. Baseline: `2c7429565c808183fa99c1bd5c78db92425a783e`.
+
+## Design authority
+
+Follow [official custom panel guidance](https://contributors.home-assistant.io/frontend/custom-ui/panel/), [design foundations](https://contributors.home-assistant.io/design/foundations/), [components](https://contributors.home-assistant.io/design/components/) and [theming](https://contributors.home-assistant.io/frontend/architecture/theming/). Consult [the compliance audit](HA_UI_COMPLIANCE.md) for exact versions, source references, applicability and exceptions. Documentation and tagged implementation evidence do not automatically establish a supported public JavaScript API.
+
+## Required implementation principles
+
+- Prefer supported public contracts; otherwise use semantic native HTML and documented inherited theme hooks. No private frontend imports, Shadow DOM traversal or undocumented event dependencies solely to imitate HA.
+- Let HA own the panel background. Use documented toolbar and table background hooks, preserving legacy theme fallbacks. Support images, gradients, light/dark and dynamic theme changes without a separate theme engine.
+- Inherit typography, spacing, radius, semantic color and motion tokens where applicable. Keep fallback styles minimal and centralized. Component-local hooks require scope and availability checks.
+- Preserve selectable table/list and card views, grouping, ordering, filters, field customization and persisted preferences. Preserve existing backend semantics and authorization boundaries.
+- Preserve native dialog semantics, draft protection, focus return, keyboard navigation, accessible labels, status feedback, RTL and localization. Apply the stronger requirements in [QUALITY](QUALITY.md). Avoid duplicate safe-area padding.
+- Preserve the 65,000-byte raw JavaScript limit; measure the actual packaged asset. No new dependency or budget change without approval.
+
+## Compatibility and maintenance
+
+Use [COMPATIBILITY](COMPATIBILITY.md) and COMP-001, not a parallel scheduler. Check official release notes, exact Core/frontend pairing, contract availability and migration requirements. The declared minimum remains Core 2026.12.0. Older validation targets are not declared installation support. Missing optional visual hooks must degrade safely; missing required APIs must be investigated without bypassing security. Record exact SHA and version evidence, distinguishing static review, synthetic browser checks and real HA acceptance. No claim of guaranteed future compatibility.
+
+## Open gates
+
+Public sidebar toggle mechanism remains unconfirmed. Do not treat hass-toggle-menu implementation as a supported external API. Runtime inheritance, themes, mobile layout, accessibility and navigation remain unverified. Consult the audit before implementing corrections. Both views and all existing behavior are acceptance gates.
+
+## Requirement ownership
+
+HAUI-REQ-001–006 define the audit, applicability, public-contract, theme inheritance, centralized fallback and private-API boundaries above. HAUI-REQ-007 is governed by COMPATIBILITY; HAUI-REQ-008 by QUALITY; HAUI-REQ-009 by TRACEABILITY; HAUI-REQ-010 by AGENTS. See the audit for the provisional identifier mapping and evidence. Existing ADR-0001, 0006, 0007, 0009 and 0011 remain applicable.

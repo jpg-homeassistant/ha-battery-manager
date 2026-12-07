@@ -1,0 +1,13 @@
+# ADR-0014: Common toolbar ordering and HAUI priority
+
+Status: Accepted by owner on 2026-12-07; external documentation candidate, publication pending.
+
+## Context and decision
+
+[ADR-0012](0012-presentation-and-monitoring.md) remains historical authority except for its placement of ordering in the filter draft. The owner expressly ratified ordering in the common toolbar on 2026-12-07, matching the published baseline `2c7429565c808183fa99c1bd5c78db92425a783e`. This supersedes only that placement decision; filtering draft semantics and presentation/monitoring separation remain unchanged.
+
+The owner also expressly ratified HAUI-REQ-001–010 and the sequence: DOC-001 and applicable HAUI audit, separately authorized frontend correction, then full owner WSL2 and real HA acceptance. No acceptance gate is waived.
+
+## Authorization record
+
+Source: explicit owner ratification dated 2026-12-07, recorded here retrospectively from the direct instruction; no independent signed approval artifact is available. The owner authorized external preparation of candidate v3 addressing H-01–H-10 only. Application, commits, push and functional changes were expressly excluded. No private conversation is reproduced. See [Frontend](../FRONTEND.md) and [traceability](../TRACEABILITY.md).

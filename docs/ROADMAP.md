@@ -3,7 +3,7 @@
 The authoritative current implementation/evidence is [Status](STATUS.md); the branch checkpoint is [HANDOVER](../.agent/HANDOVER.md) only while temporary records exist. A roadmap step is **not** authorization for implementation. Consult [Specification](SPECIFICATION.md) for first-stable scope, [AUTOMATIONS](AUTOMATIONS.md) for the unattended security blocker and [Testing](TESTING.md) for gates.
 
 1. **P0: repository continuity and cold-resume confidence.** Keep published branch checkpoints and current-first handover updated during work; reconcile permanent docs with code/CI. Independently test that repo URL plus branch is enough for safe context recovery without any previous chat. Final `.agent/` transfer/removal remains a separate, owner-approved pre-merge gate.
-2. **Latest candidate: owner acceptance in the isolated lab.** Test UX-001 switch alignment, EN/ES user locale/fallback, joint and legacy-partial battery editing, orphan reassociation and duplicate aliases, contextual information/state labels, ACLs, persistence and restart/reload, accessibility, mobile/dark/light and CPU/memory. Prior grouping and whole-row activation already have partial owner evidence. No lab test has been authorized for an agent to run automatically.
+2. **HAUI and DOC-001, then corrective implementation and owner acceptance.** Complete the applicable static audit and documentation review; obtain exact publication authorization. Separately authorize the corrective frontend increment. Only then run owner full WSL2 validation and isolated HA visual/functional acceptance. Preserve all earlier acceptance checks: switch alignment, EN/ES locale/fallback, joint and legacy-partial editing, orphan reassociation, duplicate aliases, contextual information, ACLs, persistence, restart/reload, accessibility, mobile, themes and CPU/memory. Prior grouping and whole-row activation have partial owner evidence. No automatic agent lab execution is authorized.
 3. **Unattended automation decision.** The authenticated native `device_battery_manager.get_batteries` query exists. Do not implement global attention triggers or the three optional Blueprints without an explicit user-approved trust principal, read scope and revocation mechanism that can safely serve unattended executions. Avoid private information leaks, false recovery and polling. No own attention sensor is planned.
 4. **Complete localization before the functional-development pause.** EN/ES on-demand architecture exists (ADR-0013). Inventory official Home Assistant supported locales from the exact frontend release, translate variants, test keys/plurals/RTL/fallback and distinguish machine coverage from native-speaker review. This is approved as a future objective, **not an authorization to start another increment now**.
 5. **Long-running isolated lab observation and project continuity gate.** After the authorized functional scope is complete enough for the planned pause, observe event churn/reconnect/storage failure, accessibility, resource use and real compatibility. Perform independent cold start/resume/feature/hotfix/review checks.
@@ -11,12 +11,10 @@ The authoritative current implementation/evidence is [Status](STATUS.md); the br
 7. **Promotion/release/experimental production are distinct owner decisions.** Initial merge requires real HA evidence, branch rules/CI, knowledge transfer and no `.agent/` in final tree. Do not activate compatibility schedules, change minimum versions or release automatically. Production requires exact HA/SHA, backup/rollback and separate express authorization.
 
 The owner completed consolidated automated validation and a repository-only
-documentation cold start at `a7628da`. Resume with isolated laboratory
-acceptance. Actual interrupted-execution recovery and permanent continuity
+documentation cold start at `a7628da`. Resume with HAUI/DOC-001 consolidation; isolated laboratory acceptance follows corrective implementation. Actual interrupted-execution recovery and permanent continuity
 transfer remain open. See [Status](STATUS.md) for the evidence boundaries.
 
 
-**Separate documentation increment.** Propose a `docs/README.md` index,
-thematic navigation and a coherent architecture/ADR structure. Preserve
-cold-start and progressive reading, traceability and all internal links.
-File moves and the cross-document reorganization await separate authorization.
+**DOC-001 documentation increment.** The [documentation index](README.md) and [frontend policy](FRONTEND.md) provide thematic navigation without moving existing documents. Preserve cold-start and progressive reading, traceability and internal links. Independent recovery review and publication authorization remain required. File moves remain outside scope.
+
+Owner ratification of current ordering: [ADR-0014](adr/0014-common-toolbar-and-haui-priority.md).

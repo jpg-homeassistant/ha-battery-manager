@@ -107,3 +107,11 @@ Future Store format changes must preserve existing data and include migration, r
 The offline catalog is loaded in an executor and resolves registry metadata through a bounded cache. The WebSocket response projects effective candidates and manual fields for visible physical sets only, with the full source membership checked before exposing a set override. Version-1 parts storage remains separate from assignments and informational links. A complete new customization pins both values. Legacy partial records remain readable. The reserved source-prefixed key stores orphan parts without asserting physical identity. A former orphan's values stay dormant while it belongs to a device, without being copied to a potentially unrelated set. Shared labels use a separate Store keyed by device or orphan identity. See [ADR-0008](adr/0008-offline-catalog.md).
 
 Panel localization is documented in [ADR-0013](adr/0013-panel-localization.md). The response-only query uses the same authorized projection without panel filters or pagination. See [automation authorization](AUTOMATIONS.md) for user-context requirements and the deferred trigger.
+
+## Frontend policy
+
+See [Frontend architecture](FRONTEND.md) for the permanent design and upgrade-resilience requirements and [HA UI compliance](HA_UI_COMPLIANCE.md) for static findings and open verification gates. Existing implementation descriptions do not establish compliance.
+
+## Decision evolution
+
+[ADR-0014](adr/0014-common-toolbar-and-haui-priority.md) supersedes only the ordering placement in ADR-0012; common toolbar ordering is retained.

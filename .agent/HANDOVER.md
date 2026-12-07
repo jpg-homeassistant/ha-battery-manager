@@ -1,13 +1,17 @@
-# Active handover — native panel alignment
+# Active handover — HAUI and DOC-001
 
-Base e8619f14 is the last verified remote SHA. Owner full evidence
-for that SHA is recorded in [Validation](../docs/VALIDATION.md#owner-full-run-at-e8619f14).
-The native-alignment changes are local. Use Git below to determine whether
-they are uncommitted or present in a single child commit.
-Strict types, production build, package verification, translations and
-focused Chromium passed. The [candidate record](../docs/VALIDATION.md#native-panel-alignment-candidate)
-lists exact evidence and remaining owner checks. CI was not run for
-the candidate. No operation is in flight. Authorization is local only.
+Published baseline: `2c7429565c808183fa99c1bd5c78db92425a783e` (feature/initial-integration). Owner full evidence at e8619f14 is historical; focused native-alignment checks were reported passed, candidate CI and owner acceptance pending. Current objective: documentation-only HAUI consolidation. No repository write or test authority is implied. Local state unknown to remote reviewer. No operation in flight in this preparation.
+
+## Current checkpoint
+
+- Objective: external DOC-001 v3.2 final candidate; publication authorization pending.
+- Authority: owner ratification 2026-12-07, [ADR-0014](../docs/adr/0014-common-toolbar-and-haui-priority.md); no application, commit, push or functional work.
+- Remote baseline: `2c7429565c808183fa99c1bd5c78db92425a783e`; last independently verified historical CI `667d289` run 47677276383; no candidate CI evidence.
+- Local state: owner reported clean detached documentation checkout at baseline and clean validation checkout at e8619f14 during materialization; current state unknown until inspected.
+- Last completed step: v2 independent audit APTO CON CORRECCIONES and owner ratification; v3.1 independent reauditing: fit with minor corrections; C-01 and C-02 corrected in v3.2; C-03 static projected-tree link review completed, three STATUS anchors corrected; not applied.
+- Operation in flight: none in repository; external review pending.
+- Passed: v2 integrity and reported focused baseline checks; failed: no new execution failures reported; pending: exact publication authorization, HAUI technical review and owner acceptance; not run: new integration tests, CI or lab.
+- Blockers: sidebar public contract, applicable audit closure, 28-byte bundle margin, exact publication approval. Next: obtain exact publication approval before application.
 
 ## Recover current state
 
@@ -34,8 +38,4 @@ does not extend to later documentation or code commits.
 
 ## Next safe action
 
-Review the exact candidate against e8619f14 and obtain authorization
-for one fast-forward push. The owner then runs full and visual and
-functional acceptance in their existing isolated lab. Real HA/E2E
-and visual acceptance remain open. No reorganization of docs,
-installations, promotion or publication is authorized by this handover.
+Inspect actual HEAD and candidate diff, confirm the reviewed candidate hashes and obtain exact publication authorization. Then separately authorize Codex corrective implementation; owner full WSL2 and isolated HA acceptance follow. See [Frontend](../docs/FRONTEND.md) and [audit](../docs/HA_UI_COMPLIANCE.md). No installs, promotion or publication implied.

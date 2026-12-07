@@ -10,19 +10,14 @@
 | Frontend presentation and accessibility | Owner previously confirmed grouping retention and full-row detail activation in an isolated lab. UX-001 switch alignment has synthetic LTR/RTL/long-label checks, **owner acceptance pending**; themes, keyboard/screen reader and real navigation remain lab gates |
 | Offline Battery Notes catalog, joint automatic/custom type/quantity, orphan overrides, shared custom battery names and contextual information | Implemented and covered by Core/synthetic checks; physical device matches, orphan reassociation, legacy partial persistence and real storage need lab evidence |
 | Panel translations | EN/ES JSON loaded on demand, localized per individual user; native flow/action translations remain. Sidebar title uses server language. Full official HA locales, linguistic review and actual language-change lab evidence pending; see [ADR-0013](adr/0013-panel-localization.md) |
-| JavaScript budget | Final reported CI artifact **61,798 B raw / 19,720 B gzip**, cap **65,000 B raw**, margin **3,202 B**; local locale JSON resources outside JS |
+| JavaScript budget | Current baseline 2c742956: reported **64,972 B raw / 20,600 B gzip**, cap **65,000 B raw**, margin **28 B**; historical CI artifact at 667d289: 61,798 B raw / 19,720 B gzip, margin 3,202 B; local locale JSON resources outside JS |
 | Native `device_battery_manager.get_batteries` | Authenticated response action with read-permission projection, confirmed sets and pending readings separate; in-memory Core tests. Unattended calls with no user fail closed |
 | Native unattended attention trigger, global event and three Blueprints | **Blocked, not implemented**, pending owner-approved secure principal/scope/revocation model; see [AUTOMATIONS](AUTOMATIONS.md) |
 | Inclusion of manual devices, attribute/source mappings, notification policy | Planned separately; not implemented |
 | Compatibility | Matrix/workflows prepared but not activated; exact Core 2026.10.4 fixture still pending; declared minimum 2026.12.0 unchanged; technical floor not independently established |
 | Initial merge, Marketplace, release, production | Not authorized; real HA and owner gates remain |
 
-**Current priority:** resume owner-led functional acceptance in the isolated
-Home Assistant laboratory. The owner completed automated Ubuntu/WSL2
-validation and a repository-only documentation cold start at `a7628da`;
-see the evidence below. Real E2E, interrupted-execution recovery and final
-continuity transfer remain open. No promotion or lab execution by an agent
-is authorized by this status. See [Roadmap](ROADMAP.md) and [Validation](VALIDATION.md).
+**Current priority:** consolidate the HA UI requirements and audit before separately authorized corrective implementation. Full owner WSL2 and real HA acceptance follow that implementation; they are deferred, not waived. See [Frontend](FRONTEND.md), [HA UI compliance](HA_UI_COMPLIANCE.md) and [Roadmap](ROADMAP.md). The native alignment commit `2c7429565c808183fa99c1bd5c78db92425a783e` was published; reported focused checks passed, candidate CI and owner acceptance remain pending. Reported raw bundle 64,972 B, margin 28 B. Historical evidence below remains SHA-specific. Local checkout state is unknown to the remote reviewer. No new execution or publication authority is granted.
 
 **Evidence and limitations:** Codex reported 40 quality tests per platform, 12 Core in-memory tests, strict frontend compilation and synthetic Chromium scenarios. The seven GitHub jobs were checked separately, but the latest functionality was **not** independently exercised in real Home Assistant. The previous [focused documentation audit](VALIDATION.md#independent-documentation-audit--2026-12-06) found the former document set suitable; it does not certify the newer code or this continuity correction. Permanent knowledge transfer, actual interrupted-execution recovery and the final post-`.agent/` tree review remain pending. No new dependencies, protected-branch changes, maintenance schedules or production changes are authorized by this status page.
 
@@ -76,7 +71,7 @@ Input fingerprint for all three runs:
   64 passing functional cases. The package matched the shipped 61,798-byte
   JS with 3,202 bytes of margin. The measured gzip size was 19,826 bytes;
   no cause has been established for the difference from 19,720 historically.
-  See [coverage baseline](TESTING.md#first-ubuntu-wsl2-coverage-baseline).
+  See [coverage baseline](TESTING.md#first-ubuntuwsl2-coverage-baseline).
 
 This section records historical evidence. See the later Ubuntu/WSL2 runs below.
 
@@ -102,7 +97,7 @@ demonstrates idempotence in that existing environment.
 
 Common input fingerprint:
 `a734747e34fb49e13bae6a334f6907660d708427c7ba819d98bad7e0a696cc23`.
-See [measured coverage](TESTING.md#ubuntu-wsl2-coverage-at-d780447).
+See [measured coverage](TESTING.md#ubuntuwsl2-coverage-at-d780447).
 These results apply to the historical SHA. See the later successful full
 run and documentation cold-start evidence below.
 
@@ -129,7 +124,7 @@ npm 11.19.1, and Home Assistant Core and fixture 2026.12.0.
 
 Both reports share input fingerprint
 `a4663ba44e09160dd75c47901c283bc6436544cae5a5d5850a5f98189b43eaa8`.
-See [coverage](TESTING.md#ubuntu-wsl2-coverage-at-a7628da).
+See [coverage](TESTING.md#ubuntuwsl2-coverage-at-a7628da).
 This closes the consolidated automated validation phase for the tested
 SHA. It does not establish real laboratory E2E or functional acceptance.
 
@@ -151,3 +146,7 @@ Real Home Assistant acceptance remains partial. The [native panel alignment
 candidate](VALIDATION.md#native-panel-alignment-candidate) has separate
 build, package and synthetic Chromium evidence. Owner review, full and
 functional acceptance of that candidate remain pending.
+
+## DOC-001 independent review
+
+The v2 external candidate received APTO CON CORRECCIONES. Owner ratification on 2026-12-07 is recorded in [ADR-0014](adr/0014-common-toolbar-and-haui-priority.md). V3 is external and unapproved for application. No new integration evidence.
