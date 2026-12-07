@@ -80,6 +80,14 @@ try {
   await until(() => root().querySelector("#battery-parts select"), "Orphan editor missing");
   let save = root().querySelector("#details button.primary");
   check(save.disabled, "Settings with no changes should not save");
+  const preview = root().querySelector("#details div.card");
+  const previewStyle = getComputedStyle(preview);
+  const cardStyle = getComputedStyle(root().querySelector("button.card"));
+  if (preview.tabIndex !== -1 || previewStyle.display !== "flex" ||
+      parseFloat(previewStyle.borderTopWidth) <= 0 || parseFloat(previewStyle.paddingInlineStart) <= 0 ||
+      previewStyle.backgroundColor !== cardStyle.backgroundColor) {
+    throw new Error("Non-interactive preview lost its card surface or layout");
+  }
   const mode = root().querySelector("#battery-parts select");
   check(mode.value === "automatic", "Initial mode should be automatic");
   change(mode, "custom", "change");

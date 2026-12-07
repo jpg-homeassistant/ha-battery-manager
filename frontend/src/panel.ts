@@ -140,102 +140,104 @@ class DeviceBatteryPanel extends LitElement {
   static override styles = css`
     :host {
       display: block;
-      color: var(--primary-text-color, #202124);
-      background: var(--primary-background-color, #fff);
+      --surface: var(--card-background-color, Canvas);
+      --line: 1px solid var(--divider-color, GrayText);
+      --space: var(--ha-space-2, .5rem);
+      --accent: var(--primary-color, Highlight);
+      --hover: var(--secondary-background-color, var(--surface));
+      color: var(--primary-text-color, CanvasText);
       min-block-size: 100%;
-      color-scheme: light dark;
     }
-    main { padding: clamp(1rem, 3vw, 2rem); max-inline-size: 90rem; margin-inline: auto; }
-    a { color: inherit; display: inline-flex; min-block-size: 2.75rem; align-items: center; }
-    h1 { margin: 0; margin-inline: 0 auto; font-size: 1.35rem; }
-    h2 { font-size: 1.1rem; }
-    button, input, select {
-      font: inherit; color: inherit; background: var(--card-background-color, Canvas);
-      border: 1px solid var(--divider-color, GrayText); border-radius: .5rem;
-      padding: .5rem .75rem; min-height: 2.75rem; box-sizing: border-box;
+    main { padding: var(--ha-space-4, 1rem); max-inline-size: var(--ha-content-width-wide, 90rem); margin: auto; }
+    a { color: inherit; }
+    h1 { margin: 0; margin-inline: 0 auto; font-size: var(--ha-font-size-xl, 1.35rem); }
+    h2 { font-size: var(--ha-font-size-l, 1.1rem); }
+    button, input, select, .card {
+      font: inherit; color: inherit; background: var(--surface);
+      border: var(--line); border-radius: var(--ha-border-radius-md, .5rem);
+      padding: var(--space); min-height: 2.75rem; box-sizing: border-box;
     }
-    button { cursor: pointer; }
-    button:disabled { color: var(--disabled-text-color, GrayText); background: var(--secondary-background-color, Canvas); cursor: default; }
-    button[aria-pressed="true"] { border-color: currentColor; font-weight: 700; }
-    :focus-visible { outline: 2px solid currentColor; }
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
-    .inventory-header { position: sticky; inset-block-start: 0; z-index: 2; background: var(--primary-background-color, Canvas); }
-    .heading { min-block-size: 3.5rem; border-block-end: 1px solid var(--divider-color, GrayText); }
+    button { min-height: max(2.75rem, var(--ha-button-height, 0px)); }
+    button:disabled { color: var(--disabled-text-color, GrayText);  }
+    button[aria-pressed=true] { border-color: currentColor; font-weight: 700; }
+    :focus-visible { outline: 2px solid var(--ha-color-focus, currentColor); outline-offset: -2px; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space); }
+    .inventory-header { position: sticky; inset-block-start: 0; z-index: 2; background: var(--ha-panel-toolbar-background, var(--surface)); }
+    .heading { min-block-size: 3.5rem; border-block-end: var(--line); }
     .top { padding-block: .5rem; }
     #views { inset: 3.5rem 1rem auto; margin: 0; margin-inline-start: auto; }
+    @supports (position-area: block-end) {
+      #views { inset: auto; margin: 0; position-area: block-end span-inline-start; position-try-fallbacks: flip-block, flip-inline; }
+    }
     #views button { display: block; inline-size: 100%; text-align: start; }
     button.icon { border-radius: 50%; }
-    button.icon:hover:not(:disabled) { background: var(--secondary-background-color, ButtonFace); }
+    button.icon:hover:enabled, tbody tr:is(:focus-within,:hover) { background: var(--hover); }
     tbody:has(details:not([open])) tr + tr { display: none; }
-    tbody summary span { display: inline-flex; align-items: center; gap: .5rem; inline-size: calc(100% - 1.5rem); }
-    @media (min-width: 760px) {
+    tbody summary span { display: inline-flex; align-items: center; gap: var(--space); inline-size: calc(100% - 1.5rem); }
+    @media (min-width: 760px) and (min-height: 501px) {
       #filters { margin-inline: 1rem auto; margin-block: 4rem auto; inline-size: min(23rem, 90vw); }
     }
     .summary, .meta, small { color: var(--secondary-text-color, GrayText); }
     .grid, .areas { display: grid; gap: .65rem; }
     .grid { grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); }
     .areas { grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); align-items: start; }
-    .area { min-inline-size: 0; border: 1px solid var(--divider-color, GrayText); border-radius: .75rem; padding: .55rem; background: var(--secondary-background-color, Canvas); }
+    .area { min-inline-size: 0; border: var(--line); border-radius: .75rem; padding: .55rem; }
     .area h2 { margin: .25rem; }
     .count { margin-inline-start: auto; flex: none; display: grid; place-items: center;
       min-inline-size: 1.65rem; block-size: 1.65rem; box-sizing: border-box; padding-inline: .35rem;
       border-radius: 2rem; background: var(--divider-color, ButtonFace); font-size: .8rem; color: inherit; }
     .area h2, .information-row, .information-picker button { display: flex; align-items: center;
-      gap: .5rem; justify-content: space-between; overflow-wrap: anywhere; }
+      gap: var(--space); justify-content: space-between; }
     fieldset { min-inline-size: 0; }
     .area .grid { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
-    .card { text-align: start; padding: .55rem; min-width: 0; display: flex; align-items: start; gap: .45rem; overflow-wrap: anywhere;
-      background: var(--card-background-color, Canvas); border: 1px solid var(--divider-color, GrayText); border-radius: .5rem; }
+    .card { text-align: start; min-width: 0; align-items: start; }
     .card > svg { width: 2rem; height: 2rem; }
     .card-body { min-inline-size: 0; flex: 1; }
-    .name { display: block; min-inline-size: 0; overflow-wrap: anywhere; }
-    .range { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
+    .name { display: block; min-inline-size: 0; }
+    .range { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space); }
 
     label.checkbox.preference-switch {
-      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; overflow-wrap: anywhere;
-      padding-block: .25rem; box-sizing: border-box; cursor: pointer;
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem;
+      padding-block: .25rem; box-sizing: border-box;
     }
     .preference-switch input { margin-inline: 0; }
     .field-row { display: flex; align-items: center; gap: .25rem; }
-    .field-row label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-    :is(select,input) { max-width: 100%; }
+    .field-row label { flex: 1; min-width: 0; }
+    select, input, .chips button { max-width: 100%; }
     footer p { width: 100%; margin: 0; }
     [dir=rtl] .back svg { transform: scaleX(-1); }
 
     .detail-level { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; padding-block: .6rem; }
     .dialog-body > .meta { margin-block-start: 0; }
-    .battery-parts { padding-block: .6rem; border-block-end: 1px solid var(--divider-color, GrayText); }
+    .battery-parts { padding-block: .6rem; border-block-end: var(--line); }
     .battery-parts h3 { margin: 0 0 .35rem; }
-    .information-row, .information-picker { padding: .5rem; border-block-end: 1px solid var(--divider-color, GrayText); }
+    .information-row, .information-picker { padding: .5rem; border-block-end: var(--line); }
     .information-actions { display: flex; flex: none; }
     .information-picker button { inline-size: 100%; text-align: start; }
     .dialog-header button, .heading button, .information-actions button, .field-row button, .top .search button { background: none; border-color: transparent; }
     button.delete { color: var(--error-color, currentColor); }
     .detail-level svg { width: 1.3rem; height: 1.3rem; }
     .detail-level .level { font-size: 1.5rem; }
-    .dialog-header { border-block-end: 1px solid var(--divider-color, GrayText); }
+    .dialog-header { border-block-end: var(--line); }
     .saved { position: absolute; inset-block-end: 3.75rem; inset-inline: .75rem; pointer-events: none;
       margin: 0; padding: .6rem; border-radius: .5rem; background: var(--primary-text-color, CanvasText);
-      color: var(--card-background-color, Canvas); }
+      color: var(--surface); }
     @media (max-width: 430px) { #battery-parts .range { grid-template-columns: 1fr; } }
-    #name-tip { position: fixed; inset: auto; margin: 0; max-width: min(24rem, 95vw); overflow-wrap: anywhere; }
+    #name-tip { position: fixed; inset: auto; margin: 0; max-width: min(24rem, 95vw); }
     .range :is(input,select) { width: 100%; }
     .chips { margin-block: .5rem 1rem; }
-    .chips button { border-radius: 2rem; overflow-wrap: anywhere; max-width: 100%; }
-    input[role=switch] { appearance: none; inline-size: 2.4rem; border-radius: 2rem;
-      background: radial-gradient(circle at 25%, currentColor 22%, transparent 24%); }
-    input[role=switch]:checked { color: var(--primary-color, Highlight); border-color: currentColor;
-      background-position: .95rem 0; background-repeat: no-repeat; }
+    .chips button { border-radius: 2rem; }
+    input[role=switch] { --thumb: 25%; appearance: none; padding: 0; inline-size: var(--ha-switch-width, 48px);
+      block-size: var(--ha-switch-size, 24px); min-height: 0; border-radius: 2rem;
+      background: radial-gradient(circle at var(--thumb), currentColor calc(var(--ha-switch-thumb-size, 18px) / 2), transparent 0); }
+    input[role=switch]:checked { --thumb: 75%; color: var(--accent); }
     input[role=switch]:dir(rtl) { transform: scaleX(-1); }
     @media (min-width: 601px) and (hover: hover) {
       .compact .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     }
-    .table { overflow: auto; max-height: 72vh; }
-    thead th { position: sticky; inset-block-start: 0; z-index: 1; background: var(--secondary-background-color, Canvas); }
+    .table { --table: var(--ha-data-table-background, var(--surface)); overflow: auto; max-height: 72vh; background: var(--table); }
+    thead th { position: sticky; inset-block-start: 0; z-index: 1; background: var(--table); }
     th { max-inline-size: 22rem; }
-    th .link { max-inline-size: 100%; }
-    tbody tr { cursor: pointer; }
-    tbody tr:is(:focus-within,:hover) { background: var(--secondary-background-color, Canvas); }
     th[aria-sort] svg { rotate: 90deg; }
     th[aria-sort=descending] svg { rotate: -90deg; }
     .dense :is(th,td) { padding-block: .15rem; }
@@ -257,37 +259,45 @@ class DeviceBatteryPanel extends LitElement {
     [data-status=critical] svg { color: var(--error-color, currentColor); }
     [data-status=normal] svg { color: var(--success-color, currentColor); }
     .level { font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .dialog-title { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+    .dialog-title { flex: 1; min-inline-size: 0; }
     .dialog-title h2 { margin: 0; }
     .facets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .4rem; }
     .sources { padding: 0; list-style: none; }
     .sources li { padding-block: .4rem; }
-    .primary { color: var(--text-primary-color, HighlightText); background: var(--primary-color, Highlight); }
+    .primary { border-radius: var(--ha-button-border-radius, 2rem); }
+    .primary:not(:disabled) { color: var(--text-primary-color, HighlightText); background: var(--accent); }
     small { display: block; }
     table { border-spacing: 0; width: 100%; }
-    th, td { padding: .55rem; text-align: start; border-block-end: 1px solid var(--divider-color, GrayText); }
+    th, td { padding: .55rem; text-align: start; border-block-end: var(--line); }
     nav { margin-top: 1rem; }
+    .area, #views { background: var(--surface); }
     dialog, #views {
-      color: inherit; background: var(--card-background-color, Canvas);
-      border: 1px solid var(--divider-color, GrayText); border-radius: 1rem;
+      color: inherit;
+      border: var(--line); border-radius: var(--ha-dialog-border-radius, 24px);
     }
     dialog {
-      padding: 0; inline-size: min(32rem, calc(100% - 2rem)); max-block-size: 85dvh;
+      padding: 0; background: var(--ha-dialog-surface-background, var(--surface));
+      inline-size: min(var(--ha-dialog-width-md, 580px), 95vw); max-block-size: 95dvh;
     }
     dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
     dialog form { display: contents; }
-    .dialog-header, .dialog-body, dialog footer { padding: .75rem; }
+    .dialog-header, .dialog-body, footer { padding: var(--ha-space-4, 16px) var(--ha-space-6, 24px); }
+    .dialog-header .close { min-width: 48px; min-height: 48px; }
+    @media (max-width: 450px), (max-height: 500px) {
+      dialog { inline-size: 100%; block-size: 100%; max-width: none; max-height: none; border: 0; border-radius: 0; }
+    }
     .dialog-body { overflow: auto; min-block-size: 0; }
-    dialog footer { border-block-start: 1px solid var(--divider-color, GrayText); justify-content: end; }
-    details summary { cursor: pointer; padding-block: .6rem; }
+    dialog footer { border-block-start: var(--line); justify-content: end; }
+    summary { padding-block: .6rem; }
+    button:enabled, summary, tbody tr, .preference-switch { cursor: pointer; }
     .area-options { max-block-size: 10rem; overflow: auto; }
     label[hidden] { display: none; }
     dialog::backdrop { background: rgb(0 0 0 / .55); }
     label { display: grid; gap: .35rem; margin-block: .65rem; }
     label.checkbox { display: flex; align-items: center; min-block-size: 2.75rem; margin-block: 0; }
-    input[type="checkbox"] { accent-color: var(--primary-color, Highlight); min-block-size: 1.25rem; min-inline-size: 1.25rem; }
-    fieldset { margin-block: .8rem; border: 1px solid var(--divider-color, GrayText); border-radius: .55rem; }
-    legend { overflow-wrap: anywhere; }
+    input[type=checkbox]:not([role=switch]) { accent-color: var(--accent); min-block-size: 1.25rem; min-inline-size: 1.25rem; }
+    fieldset { margin-block: .8rem; border: var(--line); border-radius: .55rem; }
+    :host { overflow-wrap: anywhere; }
   `;
 
   declare hass?: Hass;
@@ -1389,7 +1399,7 @@ class DeviceBatteryPanel extends LitElement {
             </option>`))}</select>
         </header>
         </div>
-        <p class="summary" role="status">${this.failed ? this.t("loadError") : !this.snapshot
+        <p class="summary" role="status" aria-busy=${!this.snapshot && !this.failed}>${this.failed ? this.t("loadError") : !this.snapshot
             ? this.t("loading") : !this.snapshot.available ? this.t("offline")
             : !inventory ? this.t("noInventory") : !total ? this.t(active ? "empty" : "emptySearch")
             : total === inventory ? count : `${count} ${this.t("ofTotal").replace("{total}", number.format(inventory))}`}</p>
@@ -1422,7 +1432,7 @@ class DeviceBatteryPanel extends LitElement {
           }}><table>
             <thead><tr>${this.preferences.columns.map((column) => html`
               <th scope="col" aria-sort=${this.orderBy === column
-                ? this.descending ? "descending" : "ascending" : "none"}>
+                ? this.descending ? "descending" : "ascending" : nothing}>
                 <button class="link" @click=${() => this.setOrder(column)}>
                   ${this.t(column)}${this.orderBy === column ? icon("back") : nothing}
                 </button></th>`)}</tr></thead>

@@ -12,7 +12,7 @@ This candidate retains the dated evidence below for provenance. All historical n
 
 | Area | Current disposition | Evidence location |
 | --- | --- | --- |
-| Requirements | HAUI-REQ-001–010; owner-ratified requirements (ADR-0014), publication pending | Revision 2; FRONTEND.md |
+| Requirements | HAUI-REQ-001–010; owner-ratified requirements (ADR-0014), published at a0db48c | Revision 2; FRONTEND.md |
 | Panel background | Confirmed static deviation | Initial matrix; revisions 15–16 |
 | Typography and spacing | Alignment opportunity; sampled tokens verified | Revisions 12–13 |
 | Dialog design | Confirmed design divergence; behavior pending | Revisions 3 and 14 |
@@ -22,7 +22,7 @@ This candidate retains the dated evidence below for provenance. All historical n
 | Upgrade resilience | Existing COMP-001; no new workflow | Revisions 13, 15 |
 | Source register | Dated URLs and tagged evidence | Revision 7 and later additions |
 | Implementation priorities | Priority ratified; implementation not authorized | Revision 16 |
-| Documentation | Materialized candidate; review and publication pending | Revision 17 (historical preparation plan) |
+| Documentation | DOC-001 published at a0db48c | Revision 17 (historical preparation plan) |
 
 Do not treat unreviewed guidance, component-local hooks or internal events as verified public contracts. Keep unresolved applicability and runtime checks open. No implementation or publication authority follows from this audit.
 
@@ -126,7 +126,7 @@ This audit belongs in the **permanent documentation** and is not superseded by t
 
 ## Revision 2 — recovered approved requirements and independent static checks
 
-The owner recovered the prior conversation's approved policy and ordering. The following requirements are distinct from the original audit rows (renamed HAUI-AUD-001–010 in this draft). The namespace is provisional pending repository integration. Repository documentation remains authoritative; this file is an unpublished candidate, not an authorization to push.
+The owner recovered the prior conversation's approved policy and ordering. The following requirements are distinct from the original audit rows (renamed HAUI-AUD-001–010 in this draft). These identifiers were integrated at a0db48c. The historical review below describes pre-publication evidence and grants no operational authority.
 
 | Requirement | Approved intent | Existing authority / gap |
 | --- | --- | --- |
@@ -520,3 +520,87 @@ Remote branch feature/initial-integration rechecked via GitHub: HEAD remains 2c7
 | docs/adr/ | Assess need for a durable decision record and available ID; do not invent approval references or publish private conversation. |
 
 Prefer retaining existing paths initially; this is a proposed conservative organization, not an approved relocation decision. Before preparing an exact candidate, inventory the complete tree and inbound links (README, AGENTS, docs, .agent, scripts, workflows and known external references). Validate relative links, anchors, canonical authority and cold-start usability. No link checker executed yet. Keep repository documentation in English. Separate documentation publication authorization from subsequent Codex code work. No repository writes, tests, installs or Codex execution. Static audit gaps from revision 16 remain open; the proposed change set is not a completed DOC-001 increment.
+
+
+## Corrective candidate — 2026-12-07
+
+Source review dated 2026-12-07. The base is a0db48c. The code location for
+WP1–WP8 is `frontend/src/panel.ts`. Test additions are in the grouping
+fixture and its exact assertion manifest. The current distributable was regenerated from the corrective source.
+See the [final focused validation](#final-focused-validation--2026-12-07)
+for candidate-specific browser evidence and remaining real-HA gates.
+
+| Package / requirements / audit | Decision and exact source evidence | Disposition and remaining evidence |
+| --- | --- | --- |
+| WP1–WP2 / REQ-002–005 / AUD-003–005, 011 | Outer surface inherits the HA wrapper background. [Main wrapper, 20261125.4](https://github.com/home-assistant/frontend/blob/20261125.4/src/layouts/home-assistant-main.ts), [theming](https://contributors.home-assistant.io/frontend/architecture/theming/), [data table, 20261125.4](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/data-table/ha-data-table.ts). Use optional toolbar and table overrides with a card-surface fallback. Share surface, divider and spacing; adopt spacing, heading, content width and focus hooks with legacy or browser fallbacks. [Core tokens](https://github.com/home-assistant/frontend/blob/20261125.4/src/resources/theme/core.globals.ts), [Typography](https://github.com/home-assistant/frontend/blob/20261125.4/src/resources/theme/typography.globals.ts), [Semantic colors](https://github.com/home-assistant/frontend/blob/20261125.4/src/resources/theme/color/semantic.globals.ts). | The obscuring host rule is removed in source. **Unverified** in HA. The toolbar hook can be set by a theme, but host propagation and its use by all native toolbars remain unverified. Inherit native control color scheme from the host; when HA does not supply one, browser defaults apply. Stock/custom themes, gradients, transparent sticky surfaces and contrast require real-browser evidence. |
+| WP3 / REQ-003, 006, 008 / AUD-001, 007–008 | Keep current navigation and narrow fallback; rely on the documented custom-panel inputs and existing wrapper insets. [Custom panels](https://contributors.home-assistant.io/frontend/custom-ui/panel/), [wrapper, 20261125.4](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/custom/ha-panel-custom.ts). | **Blocked** for native sidebar toggling until a stable external contract is established. The internal event is implementation evidence only. Mobile host behavior remains **unverified**. |
+| WP4–WP5 / REQ-002–005, 008 / AUD-006, 012–015, 018 | Keep native dialogs and guarded flows; consume optional dialog surface, radius and width hooks, fullscreen geometry and a 48 px close target. Use button and switch hooks with native controls. View popover uses browser anchor placement when supported with a logical-end fallback. [Dialog](https://contributors.home-assistant.io/design/components/dialog/), [dialog source](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-dialog.ts), [button](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-button.ts), [switch](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-switch.ts). No new motion or tooltip timing dependency. | **Unverified** runtime. Grouping fixture checks fullscreen width and close target. Confirm anchor collision, legacy browser fallback, dropdown focus, screen readers, tooltip timing and guarded editing. Existing fixed borders are retained as scroll dividers. |
+| WP6 / REQ-002, 004–005, 008 / AUD-016–017, 020 | Adopt shared table and card surfaces, retain table semantics, and expose sort direction only on the active column. Keep disclosure, whole-row activation and canonical query. [Data table](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/data-table/ha-data-table.ts), [list guidance](https://contributors.home-assistant.io/design/components/list/). | **Unverified** runtime. Fixture covers sort semantics and prior disclosure. Test live updates, pagination, zoom and AT. Dashboard-only additions are **not applicable** to this inventory. |
+| WP7–WP8 / REQ-002, 008 / AUD-005, 007, 011–019 | Preserve localized messages and edit recovery. Mark the live inventory status busy until loading settles, and use the focus token with a current-color fallback. [Accessibility guidance](https://contributors.home-assistant.io/design/foundations/accessibility/). | **Unverified** runtime. Fixture adds dynamic theme assertions and retains RTL and focus restoration. Check announcement timing, 320 px reflow, 200% zoom, manual keyboard/touch and contrast in the owner lab. |
+| WP9 / REQ-001, 003, 006–007 / AUD-001, 008–009, 021–022 | Retain COMP-001. Source pair 2026.12.0 / 20261125.4 as above. Radius and spacing definitions checked at the historical 20260930.5 and 20261028.4 tags as well. See the versioned token register above and [compatibility policy](COMPATIBILITY.md). | **Unverified** for the exact stable/beta window. Sampled source checks give no installation evidence. No scheduling or supported minimum change. |
+| WP10 / REQ-005, 009–010 / AUD-010, 022 | Share surface, divider, padding and switch thumb styling. Retain the package gate and exact fixture counts. | Raw size gate passed in the final focused validation. Official Python CLI execution and real-HA acceptance remain pending. |
+
+Component-source hooks are optional inputs to the local CSS. Their use
+does not make the host components public runtime APIs.
+
+
+### Focused size gate — 2026-12-07
+
+Local HEAD and remote were both a0db48c before validation. The authorized
+`python scripts/dev.py build` failed to parse at line 284 under Python
+3.12.14: `SyntaxError: multiple exception types must be parenthesized`.
+Python 3.14 was unavailable. The same underlying npm type-check and Vite
+production build steps passed using the existing pinned dependencies.
+Build output notices matched the shipped notices. Raw output is 65,420 B,
+up 448 B (0.69%) from the 64,972 B shipped baseline and 420 B over the
+65,000 B cap. The oversized build was left in ignored frontend/dist.
+The shipped asset was not replaced. Package, translations, all fixtures,
+real HA and frontend-ci were not run.
+
+Review the new CSS for redundant fallbacks, shared geometry and duplication
+in the visible toolbar/dialog/table styles. Preserve tokens, focus, RTL
+and all workflows. Rebuild and remeasure only after a scoped correction
+is authorized. Keep the existing size and package gates.
+
+
+### Final focused validation — 2026-12-07
+
+One authorized reduction round consolidated CSS colors, hover and overflow
+rules, reused button declarations and removed redundant CSS terminators
+in the existing template compactor. No dependency or gate changed.
+
+Node 24.22.3 ran the pinned TypeScript 6.0.3 and Vite 8.3.8 steps
+successfully. Regenerated the checked-in panel asset. The unchanged notices
+matched the build. Raw output is **64,952 B**, 468 B below the oversized
+build and 20 B (0.03%) below the 64,972 B shipped base. The 65,000 B
+cap leaves 48 B. Gzip is 20,808 B using the repository package method.
+
+Python 3.14 remains unavailable. The package function from
+`scripts/dev.py` ran directly with its standard-library dependencies
+on Python 3.12.14. Asset parity, archive integrity and required members
+passed. The existing translation unit check passed. The existing
+synthetic browser runner used installed Playwright 1.62.1 and system
+Chromium 156.0.8078.79 instead of the lockfile Playwright and bundled
+Chromium. It exercised the same assertions and JUnit output:
+grouping 81, lab-corrections 30, localization 7, preference-switches 51.
+All four fixtures passed without recorded errors. The alternate path
+does not exercise the Python CLI wrapper, its integrated report stages,
+or the pinned browser/runtime pair. Neither the official frontend-ci
+command nor CI, full, backend validation or real HA ran in this round.
+
+Keep real theme inheritance, visual/functional HA acceptance, manual
+accessibility, exact pinned frontend validation and independent review
+open. Commit and push require owner authorization.
+
+
+### Publication checkpoint after independent review
+
+The non-interactive preview shares the same theme surface, border and
+padding rule as the inventory card. The lab-corrections fixture verifies
+the preview surface, layout and non-interactive state without changing the
+169 counted assertions. Repeated strict typing, production build,
+package verification, translations and all four fixtures passed using
+the same alternate environment. The final asset is 64,958 B raw
+(42 B of headroom) and 20,810 B gzip. Verify publication from the live
+branch tip. Official Python 3.14 frontend validation, candidate CI,
+full WSL2 and real Home Assistant acceptance remain pending.

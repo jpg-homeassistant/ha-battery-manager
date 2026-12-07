@@ -38,4 +38,14 @@ Use the transfer inventory in Development for all four known temporary files and
 - Recheck publication state using [HANDOVER](HANDOVER.md). Obtain explicit
   approval for each future commit and destination before any push.
 
-Owner ratification: [ADR-0014](../docs/adr/0014-common-toolbar-and-haui-priority.md). Review v3 before application; no functional authorization.
+Owner ratification: [ADR-0014](../docs/adr/0014-common-toolbar-and-haui-priority.md). Historical DOC-001 approval; current HAUI state follows below.
+
+
+## Active HAUI corrective increment
+
+DOC-001 was published at a0db48c. HAUI implementation, independent review
+with minor corrections, and alternate focused validation are complete.
+This commit is the publication checkpoint; confirm the remote tip using
+[HANDOVER](HANDOVER.md). The official Python 3.14 frontend run, candidate
+CI evidence, owner full WSL2 and isolated Home Assistant acceptance remain
+open. No subsequent increment is authorized by this record.

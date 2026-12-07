@@ -108,6 +108,19 @@ try {
   check(document.documentElement.scrollWidth <= innerWidth, "Toolbar overflows a narrow viewport");
   const main = root.querySelector("main");
   const header = root.querySelector(".inventory-header");
+  check(getComputedStyle(panel).backgroundColor === "rgba(0, 0, 0, 0)",
+    "The panel must leave Home Assistant's background visible");
+  panel.style.setProperty("--ha-panel-toolbar-background", "rgb(11, 22, 33)");
+  panel.style.setProperty("--ha-data-table-background", "rgb(44, 55, 66)");
+  check(getComputedStyle(header).backgroundColor === "rgb(11, 22, 33)" &&
+    getComputedStyle(root.querySelector("thead th")).backgroundColor === "rgb(44, 55, 66)",
+    "Sticky surfaces did not inherit theme overrides");
+  panel.style.setProperty("--ha-panel-toolbar-background", "rgb(77, 88, 99)");
+  check(getComputedStyle(header).backgroundColor === "rgb(77, 88, 99)",
+    "A dynamic theme change must update the toolbar without reload");
+  check(root.querySelectorAll("th[aria-sort]").length === 1 &&
+    root.querySelector("th[aria-sort]").getAttribute("aria-sort") === "descending",
+    "Only the sorted column should expose sort direction");
   main.style.minHeight = "200vh";
   window.scrollTo(0, 200);
   check(header.getBoundingClientRect().top === 0, "Inventory controls scroll out of reach");
@@ -116,11 +129,16 @@ try {
   opener.focus();
   opener.click();
   const filters = root.querySelector("#filters");
+  const fullscreen = innerWidth <= 450 || innerHeight <= 500;
+  check(!fullscreen || Math.abs(filters.getBoundingClientRect().width - innerWidth) < 2,
+    "The narrow dialog must use the viewport width");
+  check(filters.querySelector("header .close").getBoundingClientRect().height >= 48,
+    "The dialog close target is smaller than 48 pixels");
   for (const dir of ["ltr", "rtl"]) {
     main.dir = dir;
     const rect = filters.getBoundingClientRect();
     const start = dir === "ltr" ? rect.left : innerWidth - rect.right;
-    check(innerWidth >= 760 ? start < 32 : Math.abs(rect.left + rect.right - innerWidth) < 2,
+    check(innerWidth >= 760 && !fullscreen ? start < 32 : Math.abs(rect.left + rect.right - innerWidth) < 2,
       "Filter dialog is misplaced in " + dir);
   }
   const body = filters.querySelector(".dialog-body");

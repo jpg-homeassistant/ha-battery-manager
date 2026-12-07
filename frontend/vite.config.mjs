@@ -23,7 +23,7 @@ function compactPanelTemplates() {
               const start = part.getStart(file);
               const original = source.slice(start, part.end);
               const compact = tag === "css"
-                ? original.replace(/\s+/g, " ").replace(/\s*([{}:;,])\s*/g, "$1")
+                ? original.replace(/\s+/g, " ").replace(/\s*([{}:;,])\s*/g, "$1").replace(/;}/g, "}")
                 : original.replace(/\n[ \t]*/g, " ").replace(/> +</g, "><");
               edits.push({ start, end: part.end, compact });
             }

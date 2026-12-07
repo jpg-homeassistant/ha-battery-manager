@@ -17,7 +17,13 @@
 | Compatibility | Matrix/workflows prepared but not activated; exact Core 2026.10.4 fixture still pending; declared minimum 2026.12.0 unchanged; technical floor not independently established |
 | Initial merge, Marketplace, release, production | Not authorized; real HA and owner gates remain |
 
-**Current priority:** consolidate the HA UI requirements and audit before separately authorized corrective implementation. Full owner WSL2 and real HA acceptance follow that implementation; they are deferred, not waived. See [Frontend](FRONTEND.md), [HA UI compliance](HA_UI_COMPLIANCE.md) and [Roadmap](ROADMAP.md). The native alignment commit `2c7429565c808183fa99c1bd5c78db92425a783e` was published; reported focused checks passed, candidate CI and owner acceptance remain pending. Reported raw bundle 64,972 B, margin 28 B. Historical evidence below remains SHA-specific. Local checkout state is unknown to the remote reviewer. No new execution or publication authority is granted.
+**Current priority.** HAUI and DOC-001 were published at
+`a0db48c06149b0dcc9ac0bd7866efee044015330`. The authorized source
+correction passed independent review with minor corrections and alternate
+focused checks. This commit is the HAUI publication checkpoint. Official
+Python 3.14 frontend validation and candidate CI evidence remain pending.
+Owner full and real HA acceptance follow. See [HA UI compliance](HA_UI_COMPLIANCE.md#corrective-candidate--2026-12-07).
+Historical validation and size evidence below remain SHA-specific.
 
 **Evidence and limitations:** Codex reported 40 quality tests per platform, 12 Core in-memory tests, strict frontend compilation and synthetic Chromium scenarios. The seven GitHub jobs were checked separately, but the latest functionality was **not** independently exercised in real Home Assistant. The previous [focused documentation audit](VALIDATION.md#independent-documentation-audit--2026-12-06) found the former document set suitable; it does not certify the newer code or this continuity correction. Permanent knowledge transfer, actual interrupted-execution recovery and the final post-`.agent/` tree review remain pending. No new dependencies, protected-branch changes, maintenance schedules or production changes are authorized by this status page.
 

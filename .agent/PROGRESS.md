@@ -271,3 +271,29 @@ Published native alignment baseline `2c7429565c808183fa99c1bd5c78db92425a783e`; 
 ## DOC-001 v3 preparation
 
 Independent v2 review found H-01–H-10. Owner ratified HAUI, ordering and priority on 2026-12-07. External v3 preparation only; no Git writes or tests.
+
+
+### HAUI corrective source, 2026-12-07
+
+Updated the clean detached worktree from 2c74295 to the confirmed remote
+a0db48c without updating other checkouts. Preliminary findings and plan
+reported before edits. Source correction and six grouping assertions
+prepared. No validation, build, install or lab operation performed.
+The baseline artifact is untouched. The audit records fallback decisions,
+static evidence and outstanding acceptance, including the sidebar contract
+and size measurement. No commit or push authority.
+
+- Focused validation: official runner failed to parse on Python 3.12.14.
+  Pinned npm type check and production build passed. Output 65,420 B
+  (+448 B), 420 B above cap. Stopped before publication into www,
+  frontend-ci, package, translation and fixture checks.
+
+- Final authorized round: compacted shared styles and static CSS.
+  Regenerated panel.js at 64,952 B. Package helper, translation check
+  and all four fixtures passed in the alternate installed environment.
+  Official runtime coverage and real HA acceptance remain pending.
+
+- Independent review corrections: restored shared styles for non-interactive
+  card previews and the explicit Git recovery procedure. Rebuilt and
+  checked 64,958 B raw and reran all 169 synthetic assertions. The official
+  runtime, candidate CI, full WSL2 and real HA gates remain pending.

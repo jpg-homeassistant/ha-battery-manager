@@ -77,7 +77,7 @@ See [Frontend](FRONTEND.md) and [audit evidence](HA_UI_COMPLIANCE.md).
 | HAUI-REQ-007 | Review stable and beta changes | COMP-001 activation unchanged | 009, 021–022 | Use COMP-001 and exact release pairing |
 | HAUI-REQ-008 | Validate themes, accessibility and RTL | Acceptance pending | 005–007, 011–019 | Owner WSL2 and real HA acceptance; both views |
 | HAUI-REQ-009 | Trace guidance to evidence | Audit maintained; review pending | 001–022 | Maintain source register and evidence mapping |
-| HAUI-REQ-010 | Mandatory contributor policy | Publication pending | 010 | Review AGENTS and cold recovery; publication pending |
+| HAUI-REQ-010 | Mandatory contributor policy | Policy published at a0db48c | 010 | Review AGENTS and cold recovery after the correction |
 
 ## HAUI provenance and acceptance ownership
 
@@ -95,3 +95,8 @@ All ten requirements were expressly ratified on 2026-12-07 ([ADR-0014](adr/0014-
 | HAUI-REQ-008 | Expanded existing quality gates | QUALITY; panel.ts and browser fixtures | Owner: WSL2 and real HA accessibility/themes/RTL |
 | HAUI-REQ-009 | Formalized traceability | ADR-0011; audit source register | Reviewer: individual evidence and exceptions |
 | HAUI-REQ-010 | Formalized contributor policy | AGENTS; FRONTEND | Owner: independent recovery and publication approval |
+
+
+The [2026-12-07 corrective review](HA_UI_COMPLIANCE.md#corrective-candidate--2026-12-07)
+maps the work packages, exact source references and outstanding runtime
+evidence. The final candidate has separate [focused build and synthetic evidence](HA_UI_COMPLIANCE.md#final-focused-validation--2026-12-07). Real HA evidence remains pending.

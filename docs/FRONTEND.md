@@ -1,6 +1,6 @@
 # Frontend architecture and upgrade resilience
 
-Owner-ratified requirements (2026-12-07; [ADR-0014](adr/0014-common-toolbar-and-haui-priority.md)); this document defines the frontend policy in the documentation candidate. Publication and implementation authorization remain separate. Concrete implementation choices remain subject to evidence and authorization. Baseline: `2c7429565c808183fa99c1bd5c78db92425a783e`.
+Owner-ratified requirements (2026-12-07; [ADR-0014](adr/0014-common-toolbar-and-haui-priority.md)); policy published at `a0db48c06149b0dcc9ac0bd7866efee044015330`. The corrective source increment is under review. Validation execution and publication require separate authorization.
 
 ## Design authority
 
@@ -25,4 +25,4 @@ Public sidebar toggle mechanism remains unconfirmed. Do not treat hass-toggle-me
 
 ## Requirement ownership
 
-HAUI-REQ-001–006 define the audit, applicability, public-contract, theme inheritance, centralized fallback and private-API boundaries above. HAUI-REQ-007 is governed by COMPATIBILITY; HAUI-REQ-008 by QUALITY; HAUI-REQ-009 by TRACEABILITY; HAUI-REQ-010 by AGENTS. See the audit for the provisional identifier mapping and evidence. Existing ADR-0001, 0006, 0007, 0009 and 0011 remain applicable.
+HAUI-REQ-001–006 define the audit, applicability, public-contract, theme inheritance, centralized fallback and private-API boundaries above. HAUI-REQ-007 is governed by COMPATIBILITY; HAUI-REQ-008 by QUALITY; HAUI-REQ-009 by TRACEABILITY; HAUI-REQ-010 by AGENTS. See the audit for the identifier mapping and evidence. Existing ADR-0001, 0006, 0007, 0009 and 0011 remain applicable.

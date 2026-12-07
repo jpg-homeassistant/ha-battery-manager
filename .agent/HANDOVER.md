@@ -1,17 +1,22 @@
-# Active handover — HAUI and DOC-001
+# Active handover — HAUI corrective implementation
 
-Published baseline: `2c7429565c808183fa99c1bd5c78db92425a783e` (feature/initial-integration). Owner full evidence at e8619f14 is historical; focused native-alignment checks were reported passed, candidate CI and owner acceptance pending. Current objective: documentation-only HAUI consolidation. No repository write or test authority is implied. Local state unknown to remote reviewer. No operation in flight in this preparation.
+Remote and local base verified at a0db48c06149b0dcc9ac0bd7866efee044015330
+on feature/initial-integration. The exact local checkout was updated from
+2c74295, with a clean tree. Latest branch CI visible in GitHub was successful
+run 47678757844 at a21f68a3b4d6d7096076c46682556e2097ae8da3.
+No CI evidence for this base or candidate.
 
-## Current checkpoint
+The HAUI publication checkpoint is the commit containing this record.
+Use the live branch comparison below to confirm that it is published.
+The owner authorized one commit and one fast-forward push for this increment.
+No further publication, installation or real HA operation is authorized.
 
-- Objective: external DOC-001 v3.2 final candidate; publication authorization pending.
-- Authority: owner ratification 2026-12-07, [ADR-0014](../docs/adr/0014-common-toolbar-and-haui-priority.md); no application, commit, push or functional work.
-- Remote baseline: `2c7429565c808183fa99c1bd5c78db92425a783e`; last independently verified historical CI `667d289` run 47677276383; no candidate CI evidence.
-- Local state: owner reported clean detached documentation checkout at baseline and clean validation checkout at e8619f14 during materialization; current state unknown until inspected.
-- Last completed step: v2 independent audit APTO CON CORRECCIONES and owner ratification; v3.1 independent reauditing: fit with minor corrections; C-01 and C-02 corrected in v3.2; C-03 static projected-tree link review completed, three STATUS anchors corrected; not applied.
-- Operation in flight: none in repository; external review pending.
-- Passed: v2 integrity and reported focused baseline checks; failed: no new execution failures reported; pending: exact publication authorization, HAUI technical review and owner acceptance; not run: new integration tests, CI or lab.
-- Blockers: sidebar public contract, applicable audit closure, 28-byte bundle margin, exact publication approval. Next: obtain exact publication approval before application.
+The bundle is 64,958 B raw, 20,810 B gzip and 42 B below the cap.
+Strict types, build, package helper, translation check and four synthetic
+fixtures passed in the alternate installed environment, including preview
+card styling. Official Python 3.14 frontend validation, candidate CI
+evidence, full WSL2 validation and acceptance in real HA remain pending.
+See the [final focused evidence](../docs/HA_UI_COMPLIANCE.md#final-focused-validation--2026-12-07).
 
 ## Recover current state
 
@@ -23,19 +28,16 @@ git rev-parse HEAD
 git ls-remote --exit-code origin refs/heads/feature/initial-integration
 ```
 
-Equal SHAs confirm the local HEAD is at the published branch tip. A dirty
-tree can contain additional local changes even when the SHAs match. If the
-SHAs differ, inspect ancestry before describing the state. The local HEAD
-may be ahead, behind or diverged. If a necessary commit object or the
-remote is unavailable, record the comparison as unverified. These checks
-also apply to detached validation copies. Do not equate any historical SHA
-below or in PROGRESS with the live branch tip.
-
-Every future publication requires explicit authorization for the exact
-candidate and branch. Verify the clean tree, expected remote tip and
-fast-forward relationship before publishing. A past push authorization
-does not extend to later documentation or code commits.
+Equal SHAs confirm that local HEAD is the published tip. Inspect local
+changes separately. If SHAs differ, inspect ancestry before describing
+the checkout as ahead, behind or diverged. Record an unavailable remote
+or commit object as unverified. These checks also apply to detached
+validation copies. A prior push approval does not cover subsequent work.
 
 ## Next safe action
 
-Inspect actual HEAD and candidate diff, confirm the reviewed candidate hashes and obtain exact publication authorization. Then separately authorize Codex corrective implementation; owner full WSL2 and isolated HA acceptance follow. See [Frontend](../docs/FRONTEND.md) and [audit](../docs/HA_UI_COMPLIANCE.md). No installs, promotion or publication implied.
+Recover the exact publication SHA from the branch and verify a clean
+detached checkout in the independent validation copy. Use the existing
+Python 3.14 and pinned browser environment to run the official frontend
+checks, then record candidate CI evidence, full WSL2 and real HA
+acceptance under the owner's separate authorization.
