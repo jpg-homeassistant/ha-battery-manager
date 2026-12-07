@@ -1133,10 +1133,39 @@ class DeviceBatteryPanel extends LitElement {
     else this.#clearFacet(facet);
   }
 
+  #positionToolbarMenu(event: ToggleEvent): void {
+    const menu = event.currentTarget as HTMLElement;
+    if (event.newState !== "open" || menu.id === "views" ||
+        getComputedStyle(menu).getPropertyValue("--toolbar-anchor").trim()) return;
+
+    // Measure the closed menu without painting it. The native popover
+    // still owns activation, top-layer placement, focus and dismissal.
+    const trigger = menu.previousElementSibling!.getBoundingClientRect();
+    menu.style.visibility = "hidden";
+    menu.style.display = "block";
+    const height = menu.scrollHeight + menu.offsetHeight - menu.clientHeight;
+    const width = menu.getBoundingClientRect().width;
+    const rtl = getComputedStyle(menu).direction === "rtl";
+    menu.style.removeProperty("display");
+    menu.style.removeProperty("visibility");
+
+    const below = Math.max(0, innerHeight - trigger.bottom);
+    const above = Math.max(0, trigger.top);
+    const flip = height > below && above > below;
+    menu.style.setProperty("--menu-top", flip ? "auto" : `${trigger.bottom}px`);
+    menu.style.setProperty("--menu-bottom", flip ? `${innerHeight - trigger.top}px` : "auto");
+    menu.setAttribute("data-fallback", "");
+    menu.style.setProperty("--menu-width", `${width}px`);
+    menu.style.setProperty("--menu-left", `${rtl ? trigger.right - width : trigger.left}px`);
+    const available = flip ? above : below;
+    const inset = flip ? "safe-area-inset-top" : "safe-area-inset-bottom";
+    menu.style.setProperty("--menu-height", `max(0px, calc(${available}px - env(${inset})))`);
+  }
+
   #menu(id: string, label: string, options: TemplateResult[], glyph?: keyof typeof GLYPHS) {
     return html`<button type="button" class="icon" popovertarget=${id} aria-label=${label}>
       ${glyph ? icon(glyph) : html`${label} ${icon("chevron")}`}</button>
-      <div id=${id} class="menu" popover>${options}</div>`;
+      <div id=${id} class="menu" popover @beforetoggle=${this.#positionToolbarMenu}>${options}</div>`;
   }
 
   #menuOption(id: string, label: string, active: boolean, action: () => void, disabled = false, glyph?: keyof typeof GLYPHS, descending?: boolean) {

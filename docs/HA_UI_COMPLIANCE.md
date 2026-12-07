@@ -1139,3 +1139,58 @@ frontend validation, pinned-browser validation, matching CI, full
 WSL2, H-03 and real-HA acceptance remain pending. The owner lab should
 verify direct entry, a stale tab after an upgrade, CSS MIME type and
 proxy/CSP behavior, refresh recovery, and dynamic HA themes.
+
+### HAUI-02d owner lab corrections
+
+The owner accepted the leading Filters position and Cards separation at
+`64b886e`. Toolbar control heights, dropdown typography, selection and
+group action icons were visually close to Devices. Toolbar button text
+still appeared larger. At 375 × 667 CSS px the owner rejected the
+vertical position of Grouping and Sorting. Both opened far below their
+triggers, and Sorting was partially visible.
+
+A Chromium probe of the published bundle reproduced bottom alignment at
+375 × 667. With a trigger bottom of 174 px, Grouping started at 408 px
+and Sorting at 497 px. Both menus ended at 667 px. The computed block
+margins were 0 px, `align-self` was `start`, the bottom inset was 0 px,
+`position-area` was `none`, and `position-anchor` was `normal`. Turning
+the bottom inset to auto moved the menus to the top of the viewport.
+Changing only `position-anchor` to `auto` resolved the top anchor and
+placed both menus at 174 px. Thus the intended anchor was unresolved
+with this explicit-inset configuration, and the remaining bottom
+constraint explained the observed placement.
+
+Mobile toolbar menus now explicitly use the implicit popover anchor,
+keep the inline axis within the safe viewport, and try the opposite
+block side only when placement below does not fit. Bounded height
+fallbacks permit menu scrolling. Without CSS anchors, a shared
+`beforetoggle` handler measures the trigger and menu, clamps the inline
+position, and chooses the adjacent side with space. The native popover
+still handles activation, focus and dismissal.
+
+Pinned Devices uses assist chips for grouping and sorting and wraps the
+Filters action in a filter pane chip. Its
+[chip label rule](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/components/chips/ha-chip-base.ts#L407-L414)
+uses `--ha-chip-label-size` with a literal `0.875rem` fallback, the
+chip weight token with normal-weight fallback, and a `1.25rem` line
+height fallback. A toolbar action no longer falls back to the general
+`--ha-font-size-m` token. Search retains its own typography.
+[Devices controls](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/layouts/hass-tabs-subpage-data-table.ts#L343-L443)
+
+Alternate validation passed strict TypeScript, Vite, bundle/license
+parity, package verification and the translation unittest. Four
+synthetic fixtures passed at 1280, 320, 375 and 393 CSS px, with 276
+assertions per viewport. The geometry checks require adjacency with a
+one-pixel tolerance, cover fully and partially visible triggers, LTR/RTL,
+mocked anchor fallback and forced mobile flipping. Trusted toolbar
+checks retained touch scrolling, keyboard reveal and Escape/focus
+return. JavaScript is 57,381 B raw / 19,390 B gzip, with 7,619 B raw
+headroom. The only packaged stylesheet is the referenced hash,
+13,288 B raw / 3,799 B gzip.
+
+In real HA, repeat the 375 × 667 placement comparison in the owner's
+browser, check chip typography against rendered Devices controls and
+repeat touch and keyboard use after installing both new assets. Keep
+the versioned asset upgrade and refresh checks, official Python 3.14
+frontend validation, pinned browser, matching CI, full WSL2, H-03 and
+owner visual acceptance pending.

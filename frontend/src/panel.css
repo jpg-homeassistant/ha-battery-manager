@@ -49,8 +49,9 @@ button[aria-pressed=true], button[aria-expanded=true], [data-active] { border-co
   border-color: var(--outline-color, var(--divider-color));
 }
 .toolbar-actions > .icon {
-  font-size: var(--ha-chip-label-size, var(--ha-font-size-m, .875rem));
+  font-size: var(--ha-chip-label-size, .875rem);
   line-height: var(--ha-chip-label-line-height, 1.25rem);
+  font-weight: var(--ha-chip-label-weight, var(--ha-font-weight-normal, 400));
 }
 .toolbar-actions svg { width: 18px; height: 18px; }
 #open-filters[data-active] {
@@ -104,7 +105,22 @@ button[aria-pressed=true], button[aria-expanded=true], [data-active] { border-co
 .menu [data-descending] svg { rotate: -90deg; }
 .menu hr ~ button svg { width: 24px; height: 24px; color: var(--ha-color-on-neutral-normal, inherit); }
 .menu hr { border: 0; border-block-start: var(--line); margin-block: var(--ha-space-1, 4px); }
-@supports (position-area: block-end) {
+.toolbar-actions .menu {
+  inset-block-start: var(--menu-top, 3.5rem);
+  inset-block-end: var(--menu-bottom, auto);
+  max-block-size: var(--menu-height, 70dvh);
+}
+.toolbar-actions .menu[data-fallback] {
+  left: clamp(var(--start), var(--menu-left), calc(100vw - var(--end) - var(--menu-width)));
+  right: auto; margin-inline: 0;
+}
+@supports (position-area: block-end) and (position-anchor: auto) {
+  .toolbar-actions .menu {
+    --toolbar-anchor: 1;
+    inset-block: auto;
+    max-block-size: min(70dvh, 100%);
+  }
+
   .menu {
     inset: auto; margin: env(safe-area-inset-top) var(--end) env(safe-area-inset-bottom) var(--start);
     position-area: block-end span-all; justify-self: anchor-center;
@@ -112,10 +128,17 @@ button[aria-pressed=true], button[aria-expanded=true], [data-active] { border-co
   }
   @media (max-width: 759px) {
     .toolbar-actions .menu {
-      position-area: none; inset: anchor(bottom) var(--end) env(safe-area-inset-bottom) var(--start);
-      margin-inline: auto; align-self: start; max-height: stretch; position-try-fallbacks: none;
+      position-area: none; position-anchor: auto;
+      inset: anchor(bottom) var(--end) auto var(--start);
+      margin-inline: auto; align-self: start; justify-self: center;
+      max-block-size: 70dvh; position-try-fallbacks: flip-block, --fit-toolbar, --fit-toolbar flip-block;
     }
   }
+}
+@position-try --fit-toolbar {
+  inset-block-end: 0;
+  max-block-size: stretch;
+  min-block-size: var(--ha-space-10, 40px);
 }
 @supports not (position-area: block-end) {
   #views { inset-block-start: var(--header-height, 56px); }

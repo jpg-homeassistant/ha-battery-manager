@@ -1,26 +1,13 @@
-# Active handover — HAUI-02c toolbar and dropdown candidate
+# Active handover — HAUI-02d candidate
 
-HAUI-02b was published at `a158f17b186446e0bf5c52145503c6f5b41cb9a7`
-and partially accepted in the owner lab. HAUI-02c is the local toolbar
-and dropdown containment candidate. See the [audit](../docs/HA_UI_COMPLIANCE.md#haui-02c-toolbar-and-dropdown-viewport-containment)
-for owner observations, source evidence and validation.
-
-The owner approved separate non-executable CSS. This candidate keeps
-template rewriting and property mangling removed. Vite emits a
-content-hashed stylesheet beside the stable JS entry. Missing or
-unusable CSS shows a reload diagnostic without opening inventory
-subscriptions. The alternate four-width checks passed. JavaScript is
-56,434 B raw, with 8,566 B headroom. See the
-[permanent asset contract](../docs/FRONTEND.md#packaged-panel-assets).
-The official owner lab must verify direct entry and warm-cache upgrade
-behavior, including reload recovery.
-
-The sequence is HAUI-02c review and owner visual validation, urgent
-HAUI-01b native sidebar navigation, HAUI-03 integrated desktop filters
-and mobile sheet, then HAUI-04 responsive list and group styling.
-The sidebar contract, context availability and direct entry remain
-unverified. A larger lab dataset for vertical scrolling, grouping,
-filtering and pagination is deferred.
+Published baseline `64b886e75c2a9cf47f219595998db511a43a5d50` received
+partial owner acceptance. Leading Filters and Cards spacing were
+accepted. Mobile vertical menu placement was rejected. The local
+candidate corrects anchor resolution, adds a geometry fallback and
+uses the pinned Devices chip label fallback. The versioned asset
+contract holds and the alternate four-width checks passed. See the
+[HAUI-02d evidence](../docs/HA_UI_COMPLIANCE.md#haui-02d-owner-lab-corrections)
+for the computed baseline and acceptance checklist.
 
 ## Recover current state
 
@@ -40,8 +27,8 @@ validation copies. A prior push approval does not cover subsequent work.
 
 ## Next safe action
 
-Review the local diff and reproduce the owner lab checklist. Commit,
-publication and later implementation require separate authorization.
-Official Python 3.14 frontend validation with the pinned browser,
-matching CI, full WSL2 validation, H-03 and real-HA acceptance remain
-open.
+Review the local diff and repeat the owner's 375 × 667 HA comparison
+after installing both assets. Commit and publication require separate
+authorization. Official frontend, CI, full WSL2, H-03 and real-HA
+acceptance remain pending. HAUI-01b remains the urgent follow-up ahead
+of HAUI-03. HAUI-04 remains pending.

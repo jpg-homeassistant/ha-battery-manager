@@ -154,12 +154,19 @@ try {
     groupActions.nextElementSibling.querySelector('svg[aria-hidden="true"]') &&
     groupActions.nextElementSibling.nextElementSibling.querySelector('svg[aria-hidden="true"]'),
     "Grouping actions require a separator and decorative icons");
-  panel.style.setProperty("--ha-font-size-m", "15px");
-  check([opener, searchField(), groups(), sorting()].every((control) =>
-    getComputedStyle(control).fontSize === "15px") && getComputedStyle(opener).borderRadius !== "50%",
-    "Toolbar controls must inherit typography and use a defined button shape");
+  const chipButtons = [opener, groups(), sorting()];
+  const defaultChipSize = parseFloat(getComputedStyle(document.documentElement).fontSize) * .875;
+  panel.style.setProperty("--ha-font-size-m", "19px");
+  check(chipButtons.every((button) => parseFloat(getComputedStyle(button).fontSize) === defaultChipSize) &&
+    getComputedStyle(searchField()).fontSize === "19px", "A general font token must not scale chip labels");
+  panel.style.setProperty("--ha-chip-label-size", "13px");
+  panel.style.setProperty("--ha-chip-label-weight", "500");
+  check(chipButtons.every((button) => {
+    const style = getComputedStyle(button);
+    return style.fontSize === "13px" && style.fontWeight === "500";
+  }) && getComputedStyle(opener).borderRadius !== "50%", "Toolbar buttons must follow native chip label tokens");
   check(toolbar().scrollWidth <= toolbar().clientWidth, "Toolbar controls must fit within the panel");
-  panel.style.removeProperty("--ha-font-size-m");
+  for (const token of ["--ha-font-size-m", "--ha-chip-label-size", "--ha-chip-label-weight"]) panel.style.removeProperty(token);
   const firstCell = root.querySelector("tbody td");
   const regularPadding = getComputedStyle(firstCell).paddingBlockStart;
   root.querySelector('[aria-label="Display preferences"]').click();
@@ -301,34 +308,61 @@ try {
     if (fallback) {
       const replacement = new CSSStyleSheet();
       replacement.replaceSync(sheets.flatMap((sheet) => [...sheet.cssRules]).filter((rule) =>
-        rule.conditionText !== "(position-area: block-end)").map((rule) => rule.cssText).join("\n"));
+        !rule.conditionText?.startsWith("(position-area: block-end)")).map((rule) => rule.cssText).join("\n"));
       root.adoptedStyleSheets = [replacement];
     }
     for (const dir of ["ltr", "rtl"]) {
       main.dir = dir;
       for (const trigger of [groups(), sorting()]) {
-        let partial = true;
-        if (innerWidth < 760) {
-          groups().style.minWidth = "220px";
-          sorting().style.minWidth = "220px";
-          actionRow.scrollLeft = 0;
-          const row = geometry(actionRow);
-          const target = geometry(trigger);
-          const alignLeft = (trigger === groups()) === (dir === "ltr");
-          const edge = alignLeft ? row.left : row.right;
-          actionRow.scrollLeft += target.left + target.width / 2 - edge;
-          const clipped = geometry(trigger);
-          partial = clipped.left < edge && clipped.right > edge;
+        for (const clipTrigger of [false, true]) {
+          let expectedVisibility = true;
+          if (innerWidth < 760 && clipTrigger) {
+            groups().style.minWidth = "220px";
+            sorting().style.minWidth = "220px";
+            actionRow.scrollLeft = 0;
+            const row = geometry(actionRow);
+            const target = geometry(trigger);
+            const alignLeft = (trigger === groups()) === (dir === "ltr");
+            const edge = alignLeft ? row.left : row.right;
+            actionRow.scrollLeft += target.left + target.width / 2 - edge;
+            const clipped = geometry(trigger);
+            expectedVisibility = clipped.left < edge && clipped.right > edge;
+          } else {
+            groups().style.minWidth = sorting().style.minWidth = "";
+            trigger.scrollIntoView({block: "nearest", inline: "nearest"});
+            const row = geometry(actionRow);
+            const target = geometry(trigger);
+            expectedVisibility = target.left >= row.left - 1 && target.right <= row.right + 1;
+          }
+          trigger.click();
+          const dropdown = trigger.popoverTargetElement;
+          const box = geometry(dropdown);
+          const anchor = geometry(trigger);
+          check(expectedVisibility && dropdown.matches(":popover-open") && box.width > 0 &&
+            box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight,
+            `${dropdown.id} must fit (${dir}, fallback=${fallback}, clipped=${clipTrigger}): ${JSON.stringify(box)}`);
+          check(Math.abs(box.top - anchor.bottom) <= 1,
+            `${dropdown.id} must open immediately below its trigger when space allows (gap ${box.top - anchor.bottom}px)`);
+          dropdown.hidePopover();
         }
-        trigger.click();
-        const dropdown = root.getElementById(trigger.popoverTargetElement.id);
-        const box = geometry(dropdown);
-        check(partial && dropdown.matches(":popover-open") && box.width > 0 && box.left >= 0 &&
-          box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight,
-          `${dropdown.id} must fit (${dir}, fallback=${fallback}): ${JSON.stringify(box)}`);
-        dropdown.hidePopover();
       }
     }
+    const shortSpace = innerWidth < 760;
+    const toolbarElement = toolbar();
+    if (shortSpace) toolbarElement.style.cssText = "position:fixed; inset:auto 0 0";
+    const trigger = groups();
+    trigger.scrollIntoView({block: "nearest", inline: "nearest"});
+    trigger.click();
+    const dropdown = trigger.popoverTargetElement;
+    const triggerBounds = geometry(trigger);
+    const menuBounds = geometry(dropdown);
+    check(menuBounds.height > 100 && (shortSpace
+      ? Math.abs(menuBounds.bottom - triggerBounds.top) <= 1
+      : Math.abs(menuBounds.top - triggerBounds.bottom) <= 1),
+      `Open next to the trigger and flip only when needed: trigger ${triggerBounds.top}–${triggerBounds.bottom}, menu ${menuBounds.top}–${menuBounds.bottom}`);
+    dropdown.hidePopover();
+    toolbarElement.style.removeProperty("position");
+    toolbarElement.style.removeProperty("inset");
   }
   root.adoptedStyleSheets = sheets;
   main.dir = "";

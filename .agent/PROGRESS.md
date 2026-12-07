@@ -432,3 +432,14 @@ action and no inventory subscription. The alternate four-width
 frontend checks passed. See the [permanent contract](../docs/FRONTEND.md#packaged-panel-assets)
 and audit for the deployment procedure and pending real-HA gates.
 No commit or push.
+
+### HAUI-02d candidate
+
+Owner partially accepted published `64b886e` and rejected mobile
+menu vertical placement. The 375 px probe showed that setting only
+`position-anchor: auto` restored the trigger's 174 px bottom edge
+from the baseline 408/497 px menu tops. The local correction adds
+adjacency, flip and fallback coverage and follows the exact chip
+label token fallback. Alternate four-width frontend checks passed.
+See [HAUI-02d evidence](../docs/HA_UI_COMPLIANCE.md#haui-02d-owner-lab-corrections).
+No commit or publication.
