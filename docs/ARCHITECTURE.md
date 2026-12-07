@@ -34,6 +34,16 @@ Query order is permission projection, global filters, global ordering, then page
 
 The panel uses Lit and native buttons, form controls and dialogs, with Home Assistant theme variables. Per-user preferences are scoped to the current Home Assistant origin and user ID using browser localStorage. They are browser-local and contain only presentation settings, separate from shared assignments. Confirmed set selection reuses the existing persisted key and label, so stored names survive and do not need to be typed again. The empty string is reserved to keep a source pending, which was invalid in the previous contract. Null still restores automatic discovery. No change to identifier format or storage schema is needed for existing names. Unattached battery readings can be viewed and have manual type/quantity metadata and shared display names edited through their stable source registry identity, without turning them into a confirmed physical set. Assigning their source to a device remains future manual inclusion work.
 
+The panel runtime has two same-origin assets: a stable JavaScript entry
+and the versioned static stylesheet referenced by that build. The
+process-wide HTTP setup registers the entry and the dedicated styles
+directory before config-entry panel registration. Style loading
+completes before the panel element is registered, and Lit adopts the
+styles inside its shadow root. Home Assistant theme variables continue
+to inherit into the panel. No unstyled inventory is displayed on asset
+failure. See [packaged panel assets](FRONTEND.md#packaged-panel-assets)
+for upgrade and failure behavior.
+
 ## First-panel reading and summary semantics
 
 The display level keeps the reported percentage, including zero. Severity is a separate aggregate and can be affected by a binary reading. Available, partial and missing data are independent of severity. The visible results follow the active search and filters. Attention indicators cover the user's whole authorized inventory. Attention totals count readable rows with matching signals, including pending readings.

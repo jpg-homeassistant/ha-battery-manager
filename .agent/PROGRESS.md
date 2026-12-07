@@ -397,3 +397,38 @@ and 393 CSS px passed. Final bundle has 45 B raw headroom. See
 [HAUI-02b evidence](../docs/HA_UI_COMPLIANCE.md#haui-02b-native-toolbar-and-dropdown-fidelity)
 for exact coverage and pending gates. HAUI-01b has priority over HAUI-03.
 The HAUI-04 visual findings are in the roadmap. No commit or publication.
+
+### HAUI-02c candidate
+
+Verified the published HAUI-02b baseline at `a158f17` and recorded partial
+owner acceptance. Corrected toolbar order, control geometry and Cards
+spacing. The 375 px partial-anchor regression and a touch-scroll race at
+320 px drove separate vertical anchoring and viewport-fixed inline
+placement for mobile toolbar menus. Alternate focused validation passed
+at four widths. The production bundle has 170 B raw headroom. See
+[HAUI-02c evidence](../docs/HA_UI_COMPLIANCE.md#haui-02c-toolbar-and-dropdown-viewport-containment)
+for pending official and owner gates. No commit, push or subsequent
+increment.
+
+### HAUI-02c build correctness follow-up
+
+Measured the inherited template transform against an otherwise identical
+build without it. Removed the transform and the state-property allowlist.
+Vite emits a local static stylesheet, which is served and verified with
+the JavaScript. The new synthetic assertions verify computed descendant
+styles and translated label spacing. The alternate final 375 px suite
+passed after the localization harness identified the stylesheet as a
+non-dictionary request. See the canonical audit for size, four-width
+runtime evidence and pending official gates. No commit or publication.
+
+### HAUI-02c two-asset contract
+
+The owner approved separate CSS under the existing JS limit. The
+stable module references the Vite content-hashed stylesheet in a
+dedicated static directory. The build gate rejects an extra stale
+stylesheet and verifies the module reference and archive. Missing or
+unusable CSS produces a localized diagnostic with a full-page reload
+action and no inventory subscription. The alternate four-width
+frontend checks passed. See the [permanent contract](../docs/FRONTEND.md#packaged-panel-assets)
+and audit for the deployment procedure and pending real-HA gates.
+No commit or push.

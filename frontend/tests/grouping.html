@@ -160,6 +160,19 @@ try {
     "Toolbar controls must inherit typography and use a defined button shape");
   check(toolbar().scrollWidth <= toolbar().clientWidth, "Toolbar controls must fit within the panel");
   panel.style.removeProperty("--ha-font-size-m");
+  const firstCell = root.querySelector("tbody td");
+  const regularPadding = getComputedStyle(firstCell).paddingBlockStart;
+  root.querySelector('[aria-label="Display preferences"]').click();
+  const presentation = root.querySelector("#presentation");
+  presentation.querySelectorAll('[role="switch"]')[1].click();
+  await settle();
+  const densePadding = getComputedStyle(root.querySelector("tbody td")).paddingBlockStart;
+  check(parseFloat(densePadding) < parseFloat(regularPadding) &&
+    densePadding === getComputedStyle(root.querySelector("thead th")).paddingBlockStart,
+    "Dense mode must apply the descendant padding rule to table cells and headers");
+  presentation.querySelectorAll('[role="switch"]')[1].click();
+  presentation.querySelector("header .close").click();
+  await settle();
   const headings = [...root.querySelectorAll("tbody summary")];
   check(headings.length === 2 && headings[0].textContent.includes(longRoom), "Multiple named groups were lost");
   const badge = headings[0].querySelector(".count");
@@ -273,6 +286,59 @@ try {
     (innerWidth > 759 || getComputedStyle(actionRow).overflowX === "auto") &&
     document.documentElement.scrollWidth <= innerWidth, "Only the action row may scroll horizontally");
   check(root.querySelector(".summary").matches("[data-count]"), "Confirmed count should remain live without a visible row");
+  const actions = [opener, groups(), sorting()];
+  const geometry = (node) => node.getBoundingClientRect();
+  check(actions.every((button) => geometry(button).height === geometry(search).height) &&
+    getComputedStyle(opener).userSelect === "none" && getComputedStyle(search).userSelect !== "none",
+    "Toolbar controls must align without preventing search text selection");
+  check(innerWidth < 760
+    ? actions.every((button) => geometry(button).top === geometry(opener).top) && geometry(search).bottom <= geometry(opener).top
+    : geometry(opener).right <= geometry(search).left && geometry(search).right <= geometry(groups()).left,
+    "Desktop Filters must lead Search; on mobile Search must occupy its own row");
+
+  const sheets = root.adoptedStyleSheets;
+  for (const fallback of [false, true]) {
+    if (fallback) {
+      const replacement = new CSSStyleSheet();
+      replacement.replaceSync(sheets.flatMap((sheet) => [...sheet.cssRules]).filter((rule) =>
+        rule.conditionText !== "(position-area: block-end)").map((rule) => rule.cssText).join("\n"));
+      root.adoptedStyleSheets = [replacement];
+    }
+    for (const dir of ["ltr", "rtl"]) {
+      main.dir = dir;
+      for (const trigger of [groups(), sorting()]) {
+        let partial = true;
+        if (innerWidth < 760) {
+          groups().style.minWidth = "220px";
+          sorting().style.minWidth = "220px";
+          actionRow.scrollLeft = 0;
+          const row = geometry(actionRow);
+          const target = geometry(trigger);
+          const alignLeft = (trigger === groups()) === (dir === "ltr");
+          const edge = alignLeft ? row.left : row.right;
+          actionRow.scrollLeft += target.left + target.width / 2 - edge;
+          const clipped = geometry(trigger);
+          partial = clipped.left < edge && clipped.right > edge;
+        }
+        trigger.click();
+        const dropdown = root.getElementById(trigger.popoverTargetElement.id);
+        const box = geometry(dropdown);
+        check(partial && dropdown.matches(":popover-open") && box.width > 0 && box.left >= 0 &&
+          box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight,
+          `${dropdown.id} must fit (${dir}, fallback=${fallback}): ${JSON.stringify(box)}`);
+        dropdown.hidePopover();
+      }
+    }
+  }
+  root.adoptedStyleSheets = sheets;
+  main.dir = "";
+  groups().style.minWidth = sorting().style.minWidth = "";
+  choose(root, "views", 0);
+  await settle();
+  check(geometry(root.querySelector(".inventory > .areas")).top - geometry(toolbar()).bottom >= 8,
+    "Cards need theme spacing below the toolbar independently of the count");
+  choose(root, "views", 1);
+  await settle();
   const inventory = root.querySelector(".inventory");
   const before = inventory.getBoundingClientRect().width;
   opener.focus();
@@ -284,6 +350,8 @@ try {
   check(filters.querySelector("header .close").getBoundingClientRect().height >= 48,
     "The dialog close target is smaller than 48 pixels");
   const minimum = filters.querySelector("[name=minimum]");
+  check(minimum.computedStyleMap().get("width").toString() === "100%",
+    "Range input must inherit the descendant width rule from the packaged stylesheet");
   const previous = request;
   minimum.value = "110";
   minimum.dispatchEvent(new Event("change"));
@@ -335,7 +403,7 @@ try {
     "Superseded response must not settle the current query");
   pending[1].respond(1);
   await settle();
-  check(status.textContent.trim().startsWith("1 result") && !showResults.disabled &&
+  check(status.textContent.trim() === "1 result of 2" && !showResults.disabled &&
     showResults.textContent.trim() === "Show 1 results" && searchField().placeholder === "Search 1 battery", "Current response must confirm the new total");
 
   checkbox.click();

@@ -32,7 +32,7 @@ boundary. Follow [Roadmap](ROADMAP.md#ha-ui-work-sequence) for block approval.
 - Inherit typography, spacing, radius, semantic color and motion tokens where applicable. Keep fallback styles minimal and centralized. Component-local hooks require scope and availability checks.
 - Preserve selectable table/list and card views, grouping, ordering, filters, field customization and persisted preferences. Preserve existing backend semantics and authorization boundaries.
 - Preserve native dialog semantics, draft protection, focus return, keyboard navigation, accessible labels, status feedback, RTL and localization. Apply the stronger requirements in [QUALITY](QUALITY.md). Avoid duplicate safe-area padding.
-- Preserve the 65,000-byte raw JavaScript limit; measure the actual packaged asset. No new dependency or budget change without approval.
+- Preserve the 65,000-byte limit on raw packaged JavaScript. Separate packaged non-executable CSS is owner-approved and is measured separately. No new dependency or budget change without approval.
 
 ## Compatibility and maintenance
 
@@ -51,3 +51,27 @@ The structural candidate separates the full-width shell from inventory
 padding and uses a shared native popover pattern for view, grouping and
 order. See the [tagged component catalog](HA_UI_COMPONENTS.md)
 for applicability and follow-up checks.
+
+## Packaged panel assets
+
+Vite emits the stable `panel.js` entry and a content-hashed
+`styles/panel-<hash>.css` from the same build. The module resolves the
+stylesheet relative to its own URL, including on direct panel entry.
+Both assets are local, and Home Assistant serves the styles directory
+alongside the module. The browser fetches the stylesheet before
+registering the panel element. Lit attaches the stylesheet to the
+panel's shadow root, with theme tokens resolved by the browser.
+
+On HTTP, network, timeout, empty-body or MIME failure the panel renders
+a native localized diagnostic with the asset path and a Reload page
+action. It does not open inventory subscriptions or render the inventory
+without its styles. Reloading starts a fresh document. If an upgrade is
+still in progress or stale assets persist, finish installing the matching
+pair, restart Core as needed for the static route, and refresh the
+full Home Assistant page, using a hard refresh if necessary.
+
+A stylesheet filename is immutable once published. Old loaded tabs can
+keep the old stylesheet in memory. An old script that requests a removed
+hash receives the diagnostic and must refresh. Deploy the build as a
+pair and remove obsolete hashed files from the installed package after
+replacing the entry. File-by-file updates are not atomic.

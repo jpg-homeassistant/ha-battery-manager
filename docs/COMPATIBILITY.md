@@ -67,6 +67,16 @@ window. No matrix expansion or workflow activation is implied.
 
 Resolve the pinned frontend for each selected Core release. Review applicable [developer](https://developers.home-assistant.io/blog/) and [contributor](https://contributors.home-assistant.io/blog/) change notices, public contracts, theme hooks and migrations. Record exact evidence in [HA UI compliance](HA_UI_COMPLIANCE.md). Use COMP-001 without new schedules. Preserve the declared floor and release gates. Core and synthetic checks do not establish real frontend compatibility. Preserve backend lifecycle, persistence and authorization; never bypass security on incompatibility.
 
+For the [two-asset panel](FRONTEND.md#packaged-panel-assets), verify the
+public Core static-file and directory registration APIs, CSS MIME type,
+module-relative URL and same-origin fetch under the supported frontend
+and browser. Include direct entry after a fresh load, theme changes and
+an upgrade with an already open tab. Confirm that a deleted old CSS
+hash produces the reload diagnostic rather than loading another
+version, then confirm normal operation after a full refresh. Verify
+first installation of the CSS directory route after a Core restart.
+Check relevant proxy and CSP settings in the owner lab.
+
 
 In COMP-001, review official custom-panel and design guidance, new and
 deprecated components, registration and loading changes, and theme-hook

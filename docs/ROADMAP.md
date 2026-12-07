@@ -26,7 +26,7 @@ Proposed sequence for owner approval, informed by the [visual findings](VALIDATI
 
 1. Header and overflow with Media as reference. Published at `c281ba0` with partial owner visual acceptance. The owner reported improved alignment, typography, compact view menu and icons.
 2. Shared native-aligned dropdown styling. Address the remaining divergence in menu corners and item styling.
-3. Devices-style toolbar. Review text button shape, menu width and option borders, selected criteria and group-action separation, and search result-count placement.
+3. Devices-style toolbar (HAUI-02c). HAUI-02b was published at `a158f17` with partial owner acceptance. Review the corrected leading Filters slot, toolbar controls, card spacing and viewport-contained dropdowns before HAUI-01b.
 4. **HAUI-01b — priority mobile sidebar navigation.** The Home link leaves Batteries. Native sidebar access stays in the current panel. Establish a supported external-panel contract before implementation. This work precedes HAUI-03.
 5. Desktop and mobile filters (HAUI-03). Review category expansion, icons, checkbox alignment, spacing, clearing, range overflow, horizontal scrolling, H-03 resize, query failures and coexistence with other dialogs.
 6. List and grouping (HAUI-04). The owner observed mobile word fragmentation and identified the native responsive list, table typography, sort-arrow placement and group-header styling as review targets. Review lateral margins, row typography and grouped heading geometry without regressing the existing repair.
@@ -40,3 +40,9 @@ with no approval to relocate settings or change functionality. Retain
 shared grouping and filters, per-view sorting, views, preferences,
 pagination, authorization and H-01/H-02. Internal reuse requires separate
 approval.
+
+### Future laboratory data
+
+Prepare enough batteries, areas, states and long names to exercise vertical
+scrolling, grouping, filtering and pagination in the owner lab. The
+four-battery HAUI-02b lab could only confirm horizontal toolbar scrolling.

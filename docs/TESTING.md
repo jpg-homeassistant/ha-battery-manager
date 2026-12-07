@@ -30,7 +30,16 @@ When implementing the panel, validate independent user locale versus server side
 
 ## API and first panel
 
-CI compiles the approved TypeScript/Lit panel with Node.js 24.22.3, `npm ci`, strict independent type checking and a production Vite build. The package check compares the built JavaScript and license notices byte-for-byte with the shipped files, measures raw and compressed size, enforces the owner-approved 65,000-byte raw budget, and verifies the frontend and catalog resources with their notices in a ZIP built from tracked integration files. There is no npm installation in Home Assistant.
+CI compiles the approved TypeScript/Lit panel with Node.js 24.22.3, `npm ci`, strict independent type checking and a production Vite build. The package check compares the built JavaScript, content-hashed CSS and license notices byte-for-byte with the shipped files, verifies that the JavaScript references that single packaged stylesheet, measures JavaScript raw and compressed size, enforces the owner-approved 65,000-byte raw JavaScript budget, and verifies the frontend and catalog resources with their notices in a ZIP built from tracked integration files. There is no npm installation in Home Assistant.
+
+Publish the entry, the referenced stylesheet and notices from the same
+build; do not retain superseded CSS in the package. Synthetic fixtures
+serve the versioned CSS from a path relative to the module and check
+computed descendant styles, localized text and missing-stylesheet
+recovery. The owner lab must verify direct entry with the official
+HA route, a warm-cache upgrade, the old-tab diagnostic and full-page
+reload in addition to the existing accessibility and theme checks.
+See [packaged panel assets](FRONTEND.md#packaged-panel-assets).
 
 The lock records npm registry integrity and licenses for build and runtime transitive packages. The Vite notice file identifies the actual bundled modules (Lit and three Lit modules, all BSD-3-Clause). Vite is MIT and TypeScript is Apache-2.0. Optional build binaries and their licenses are recorded in the lock; they are outside the bundled runtime. See [stable frontend pins](https://github.com/home-assistant/frontend/blob/20261125.4/package.json).
 

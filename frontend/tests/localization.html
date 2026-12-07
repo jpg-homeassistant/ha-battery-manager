@@ -13,7 +13,9 @@ let fail = true;
 let release;
 const synthetic = await (await stub(new URL("en.json", resources))).json();
 globalThis.fetch = async (input, config) => {
-  const language = new URL(input).pathname.split("/").pop();
+  const url = new URL(input);
+  if (!url.href.startsWith(resources.href)) return stub(input, config);
+  const language = url.pathname.split("/").pop();
   requests.push(language);
   if (language === "es-mx.json" || language === "xx.json") return new Response(null, {status: 404});
   if (language === "ar.json") {
@@ -64,6 +66,10 @@ try {
   setLanguage("es-MX");
   await until(() => title() === "Baterías", "Variant did not fall back to Spanish");
   check(requests.join() === "es-mx.json,es.json", "Variant requested unnecessary dictionaries");
+  const groupTrigger = root().querySelector('[popovertarget="groups"]');
+  check(groupTrigger.getAttribute("aria-label") === "Agrupar por Área" &&
+    groupTrigger.textContent.trim() === "Agrupar por Área",
+    "The translated parameterized label must retain word spacing in text and its accessible name");
   setLanguage("es");
   await until(() => root().querySelector("main")?.lang === "es", "Spanish cache did not render");
   check(requests.length === 2, "Spanish dictionary was requested again");
@@ -86,6 +92,47 @@ try {
   await until(() => title() === synthetic.title, "Invalid language did not use English");
   check(requests.at(-1) === "ar.json", "Invalid language requested an arbitrary file");
   panel.remove();
+
+  // A separate custom-element registry models an old module whose CSS is missing.
+  const frame = document.createElement("iframe");
+  document.body.append(frame);
+  try {
+    const peer = frame.contentWindow;
+    const fetchResource = peer.fetch.bind(peer);
+    let stalePath;
+    peer.fetch = (input, config) => {
+      const url = new URL(input);
+      if (!url.pathname.endsWith(".css")) return fetchResource(input, config);
+      stalePath = url.pathname;
+      return Promise.resolve(new Response(null, {status: 404}));
+    };
+    const module = peer.document.createElement("script");
+    module.type = "module";
+    module.src = new URL(script, location.href).href;
+    await new Promise((resolve, reject) => {
+      module.onload = resolve;
+      module.onerror = reject;
+      peer.document.head.append(module);
+    });
+    let subscriptions = 0;
+    const failedPanel = peer.document.createElement("device-battery-manager-panel");
+    failedPanel.hass = {
+      locale: {language: "es"}, user: {id: "stale-panel"},
+      connection: {subscribeMessage: async () => { subscriptions++; return async () => {}; }},
+    };
+    peer.document.body.append(failedPanel);
+    await failedPanel.updateComplete;
+    const failure = failedPanel.shadowRoot;
+    check(/\/styles\/panel-[\w-]+\.css$/.test(stalePath) &&
+      failure.querySelector('[role="alert"]').textContent === "No se pudieron cargar los estilos de Baterías." &&
+      failure.querySelector("code").textContent.includes(`${stalePath}: Error: HTTP 404`) &&
+      failure.querySelector("button").textContent === "Recargar página",
+      "A missing versioned stylesheet must show the localized reload action and diagnostic");
+    check(subscriptions === 0 && !failure.querySelector(".inventory"),
+      "A stylesheet failure must not start inventory subscriptions or render unstyled inventory");
+  } finally {
+    frame.remove();
+  }
   output.dataset.assertions = String(assertions);
   output.textContent = "Passed";
 } catch (error) {

@@ -23,10 +23,15 @@ def _catalog_for(language: str) -> str:
 
 
 async def async_setup_asset(hass: HomeAssistant) -> None:
-    """Serve the bundled script using Home Assistant's HTTP integration."""
+    """Serve the packaged panel assets using Home Assistant's HTTP integration."""
     await hass.http.async_register_static_paths(
         [
             StaticPathConfig(MODULE_URL, str(_ROOT / "www" / "panel.js"), cache_headers=False),
+            StaticPathConfig(
+                "/device_battery_manager/styles",
+                str(_ROOT / "www" / "styles"),
+                cache_headers=False,
+            ),
             StaticPathConfig(
                 "/device_battery_manager/locales",
                 str(_ROOT / "www" / "locales"),

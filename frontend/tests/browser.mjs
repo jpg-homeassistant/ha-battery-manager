@@ -29,7 +29,8 @@ const records = [];
 async function listen() {
   const server = createServer(async (request, response) => {
     const path = new URL(request.url, "http://127.0.0.1").pathname;
-    const type = routes.get(path);
+    const type = routes.get(path) ??
+      (path.startsWith(panel) && /^styles\/panel-[\w-]+\.css$/.test(path.slice(panel.length)) ? "text/css" : undefined);
     if (path === "/favicon.ico") { response.writeHead(204).end(); return; }
     if (!type) { response.writeHead(404).end(); return; }
     try {

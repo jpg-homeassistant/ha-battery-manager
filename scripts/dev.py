@@ -406,10 +406,17 @@ def verify_package(report: Report) -> None:
     base = ROOT / INTEGRATION
     dist = FRONTEND / "dist"
     www = base / "www"
-    for filename in ("panel.js", "panel-licenses.md"):
+    styles = sorted(path.relative_to(dist) for path in (dist / "styles").glob("panel-*.css"))
+    packaged_styles = sorted(path.relative_to(www) for path in (www / "styles").glob("panel-*.css"))
+    if len(styles) != 1 or styles != packaged_styles:
+        raise Failed("Build and distribution must carry the same single versioned stylesheet.")
+    stylesheet = styles[0]
+    for filename in ("panel.js", stylesheet, "panel-licenses.md"):
         if (dist / filename).read_bytes() != (www / filename).read_bytes():
             raise Failed(f"Built {filename} differs from the distributed file.")
     bundle = (dist / "panel.js").read_bytes()
+    if stylesheet.as_posix().encode() not in bundle:
+        raise Failed("Built JavaScript does not reference the packaged stylesheet.")
     compressed = len(gzip.compress(bundle, mtime=0))
     print(f"Bundle raw {len(bundle)} B; gzip {compressed} B")
     if len(bundle) > BUNDLE_LIMIT:
@@ -442,6 +449,7 @@ def verify_package(report: Report) -> None:
     required = [
         ROOT / "LICENSE",
         www / "panel.js",
+        www / stylesheet,
         www / "panel-licenses.md",
         www / "mdi-license.md",
         www / "locales/en.json",

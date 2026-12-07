@@ -1,16 +1,26 @@
-# Active handover — HAUI-02b candidate
+# Active handover — HAUI-02c toolbar and dropdown candidate
 
-HAUI-02 was published at `410f120a9b856d35f9baad977822b0fd53a05670`
-and partially accepted in the owner lab. HAUI-02b is a local candidate
-for native toolbar and dropdown fidelity. See the [audit](../docs/HA_UI_COMPLIANCE.md#haui-02b-native-toolbar-and-dropdown-fidelity)
-for findings, upstream evidence and verification status.
+HAUI-02b was published at `a158f17b186446e0bf5c52145503c6f5b41cb9a7`
+and partially accepted in the owner lab. HAUI-02c is the local toolbar
+and dropdown containment candidate. See the [audit](../docs/HA_UI_COMPLIANCE.md#haui-02c-toolbar-and-dropdown-viewport-containment)
+for owner observations, source evidence and validation.
 
-HAUI-01b is an urgent functional follow-up before HAUI-03. The current
-mobile Home link leaves Batteries. Native Home Assistant opens the
-sidebar in place. The external-panel contract, context availability
-and direct-entry registration remain unverified. HAUI-02b excludes
-navigation implementation. HAUI-04 records the table and group-header
-findings.
+The owner approved separate non-executable CSS. This candidate keeps
+template rewriting and property mangling removed. Vite emits a
+content-hashed stylesheet beside the stable JS entry. Missing or
+unusable CSS shows a reload diagnostic without opening inventory
+subscriptions. The alternate four-width checks passed. JavaScript is
+56,434 B raw, with 8,566 B headroom. See the
+[permanent asset contract](../docs/FRONTEND.md#packaged-panel-assets).
+The official owner lab must verify direct entry and warm-cache upgrade
+behavior, including reload recovery.
+
+The sequence is HAUI-02c review and owner visual validation, urgent
+HAUI-01b native sidebar navigation, HAUI-03 integrated desktop filters
+and mobile sheet, then HAUI-04 responsive list and group styling.
+The sidebar contract, context availability and direct entry remain
+unverified. A larger lab dataset for vertical scrolling, grouping,
+filtering and pagination is deferred.
 
 ## Recover current state
 
@@ -30,7 +40,8 @@ validation copies. A prior push approval does not cover subsequent work.
 
 ## Next safe action
 
-Review HAUI-02b and its synthetic results. Publication requires separate
-owner authorization. Official Python 3.14 frontend validation with
-the pinned browser, matching CI, full WSL2 validation, H-03 and real-HA
-acceptance remain pending.
+Review the local diff and reproduce the owner lab checklist. Commit,
+publication and later implementation require separate authorization.
+Official Python 3.14 frontend validation with the pinned browser,
+matching CI, full WSL2 validation, H-03 and real-HA acceptance remain
+open.

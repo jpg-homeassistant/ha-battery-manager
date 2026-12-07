@@ -949,3 +949,193 @@ indicator direction and label readability, count and error announcements,
 and anchor fallback on the supported browsers. Official Python 3.14
 frontend validation with the pinned browser, matching CI, full WSL2
 validation, H-03 and real-HA acceptance remain pending.
+
+### HAUI-02c toolbar and dropdown viewport containment
+
+Owner lab observations on published `a158f17`: desktop Filters appeared
+after Search. Devices places Filters at the leading edge and divides
+its integrated filter column from the remaining controls through the
+toolbar and content. Batteries typography appeared larger, Search was
+taller, and spacing, padding and surface differed. Cards touched the
+toolbar divider. The owner observed improved selection styling and
+smaller, darker group-action icons. On mobile, the separate Search row
+and single touch-scroll row worked at 393 CSS px. At 375 × 667 CSS px,
+Sorting opened past the right edge from a partially visible trigger.
+Grouping text could be accidentally selected. Four batteries were
+insufficient to validate vertical list scrolling.
+
+Sources at frontend 20261125.4, commit
+`088640642c8c27ea762641867c4ce07c1d01d5bd`, paired with Core 2026.12.0:
+
+- [Devices subpage table](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/layouts/hass-tabs-subpage-data-table.ts#L572)
+  gives the open filter pane a leading toolbar section. Its
+  [toolbar rules](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/layouts/hass-tabs-subpage-data-table.ts#L996)
+  use 56 px total height, space-4 padding and gaps, the toolbar
+  background hook with primary-background fallback, a divider, and
+  32 px desktop Search at the native desktop breakpoint.
+- [Chip base](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/components/chips/ha-chip-base.ts#L385)
+  defines normal-weight body text, a 0.875rem label default, 1.25rem
+  line height and 18 px icons. [Filter chip](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/components/ha-filter-pane-chip.ts#L47)
+  sets a 10 px shape. [HA button](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/components/ha-button.ts#L58)
+  uses medium action weight. [Search](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/components/input/ha-input-search.ts#L35)
+  defines configurable height and radius. [Typography tokens](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/resources/theme/typography.globals.ts#L6)
+  specify Roboto, Noto, sans-serif and a scale-adjusted 14 px medium
+  size. Rendered fonts and exact effective letter spacing in real HA
+  remain unverified.
+- [Dropdown](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/components/ha-dropdown.ts#L95)
+  uses Web Awesome's popup with available-size and safe-area adjustments.
+  [Items](https://github.com/home-assistant/frontend/blob/088640642c8c27ea762641867c4ce07c1d01d5bd/src/components/ha-dropdown-item.ts#L75)
+  color slotted icons with `--ha-color-on-neutral-normal`. Keep the
+  existing Material Design unfold paths and use 24 px action slots.
+  Public external-panel contracts and direct-entry availability for the
+  internal controls remain unverified.
+
+Desktop DOM and visual order now lead with Filters, providing the
+leading control for the future pane without changing the existing filter
+dialog. The layout uses a matched 32 px Search and actions. On mobile,
+Search is sticky on its own row and the three actions scroll below it.
+Selection is suppressed only on action buttons. Cards use a theme
+spacing token independently of the confirmed-count announcer.
+
+A partially visible trigger still has its full layout rectangle, so an
+anchor placement can follow its clipped portion outside the viewport.
+A synthetic 375 px case reproduced negative inline placement even with
+anchor centering. Mobile toolbar popovers now center within the safe
+inline viewport while anchoring vertically to the trigger. Desktop
+keeps anchor centering. The shared top-layer menu can flip vertically
+and constrains height with internal scrolling. The fixed fallback uses
+viewport and safe-area insets. The build minifier uses an explicit
+allowlist of Lit state-only property names. HA inputs, persisted keys
+and WebSocket payloads retain their original names.
+
+HAUI-01b remains urgent before HAUI-03. HAUI-04 records the owner's
+full-width list and normal device-name weight requests alongside
+table typography, row heights, group backgrounds, chevrons, spacing,
+sort-arrow placement, mobile responsive presentation and words broken
+in narrow cells (Área, Temperatura, Normal). Future lab data should
+include enough batteries, areas, states and long names to test
+vertical scrolling, grouping, filtering and pagination.
+
+Focused alternate validation passed strict TypeScript 6.0.3, Vite 8.3.8,
+repository package verification under Python 3.12.14, bundle and license
+parity and 135 EN/ES keys with matching substitutions. Four fixtures
+passed at 1280 × 900, 320 × 667, 375 × 667 and 393 × 852 CSS px, with
+156 grouping, 30 lab corrections, 7 localization and 51 preference
+assertions per viewport. The checks use both inline edges and directions,
+partially visible triggers and a simulated non-anchor stylesheet.
+Trusted Chromium 156 with existing Playwright 1.57 verified touch
+scrolling, the stationary Search field, keyboard reveal, menu geometry,
+Escape and focus return. Later testing after a touch fling reproduced
+horizontal movement with anchor centering. The final mobile rule uses
+an explicit block anchor and independent fixed inline insets.
+The bundle is 64,830 B raw and 21,762 B gzip, with 170 B raw headroom.
+
+Owner acceptance checklist:
+
+- Compare Filters at the leading edge, control heights, rendered fonts,
+  spacing, surface and divider with Devices on desktop. Check card
+  spacing in grouped and ungrouped Cards.
+- At 320, 375 and 393 CSS px, swipe across the action row and open Grouping
+  and Sorting from both partially visible edges in LTR and RTL. Check
+  that Search remains stationary, the page does not scroll horizontally,
+  and long menu content remains reachable. Repeat with a short viewport,
+  safe-area insets and a browser using fixed fallback positioning.
+- Check keyboard focus, Escape and outside dismissal, custom themes,
+  group icon contrast, localized labels and authorized count feedback.
+  Retain larger-data vertical scrolling and pagination verification for
+  the planned laboratory data task.
+
+Official Python 3.14 frontend validation with the pinned browser,
+matching CI, full WSL2 validation, H-03 and real-HA acceptance remain
+pending.
+
+#### Blocking build correctness follow-up
+
+The template transform introduced in `ca67d9e` collapsed whitespace
+around CSS colons. In the distributed bundle, `.range :is(input,select)`
+and `.dense :is(th,td)` became compound selectors, so the intended
+descendant width and table padding rules did not apply. The transform
+also treated whitespace in HTML and CSS literals as formatting without
+checking its semantics.
+
+Controlled Vite 8.3.8 builds of the same HAUI-02c source and settings
+measured 64,830 B raw / 21,762 B gzip with the transform and 69,729 B
+raw / 22,445 B gzip without it. The transform saved 4,899 B raw and
+683 B gzip. Simple removal exceeded the JavaScript cap by 4,729 B.
+Gzip measurements use the repository's Python gzip procedure.
+
+The final build passes HTML literals intact to Lit and uses
+[Vite asset URL handling](https://vite.dev/guide/assets.html#importing-asset-as-url)
+for a separate packaged static stylesheet. The public Home Assistant
+HTTP registration serves it alongside the module at the same origin.
+The panel loads the stylesheet once before element registration and
+passes only this trusted package resource to
+[Lit styling](https://lit.dev/docs/components/styles/#using-expressions-in-static-styles).
+Package verification checks both artifacts byte for byte and includes
+them in the archive. This adds one local startup request. A missing
+stylesheet fails module initialization, so deployment must ship and
+serve both matching files together.
+
+The interim Rolldown property allowlist targeted plain
+[`state: true` Lit fields](https://lit.dev/docs/components/properties/#internal-reactive-state)
+declared in the static properties map. They have no decorators,
+attribute mapping or reflection. Lifecycle string lookup names only
+the public `hass` property, and the allowlist did not include HA inputs,
+storage keys or protocol fields. The final build removes the allowlist
+because supported asset handling leaves enough budget and eliminates
+coupling between Lit state names and build configuration.
+
+The packaged bundle restores both selectors, with computed-style checks
+for range input width and dense table cell/header padding. The fixture
+also checks the full confirmed-count announcement, and localization
+checks spacing in the Spanish parameterized text and accessible name.
+Strict TypeScript, Vite, asset/license parity, package verification
+using a temporary Git index for the new asset, and the translation
+catalog unittest passed. All four synthetic fixtures passed together
+at 375 × 667 CSS px (247 assertions). At 1280, 320 and 393 CSS px the
+same production assets passed grouping, lab corrections, preferences
+and trusted toolbar input. The first matrix run failed localization
+because its fetch stub counted the new stylesheet request as a language
+request. The 375 px rerun passed after limiting the stub's scope to
+dictionaries. Official Python 3.14, the pinned browser, CI, full WSL2,
+H-03 and real-HA acceptance remain pending, including verification that
+the official lab serves and loads the stylesheet on direct entry.
+
+Final production JavaScript: 55,587 B raw / 18,672 B gzip, 9,413 B raw
+headroom. The stylesheet is 12,720 B raw / 3,674 B gzip.
+
+#### Versioned two-asset contract
+
+The owner approved separate non-executable CSS under the existing raw
+JavaScript limit. The earlier unversioned stylesheet and module failure
+behavior are superseded. The supported Vite relative asset URL now
+points to a content-hashed file in the dedicated Home Assistant static
+styles directory. The package check requires one identical built and
+distributed stylesheet, verifies the module reference and includes it
+in the archive. Stable CSS URLs were rejected because they could return
+new CSS to old code. Hashing the JS entry as well would require a
+manifest or another server-visible version selector and would still not
+make file-by-file deployment atomic. Keep the stable module entry and
+require a full page refresh after deploying the pair.
+
+A stale module can only request its own stylesheet path. If that path
+is gone or the fetch fails, the panel registers a diagnostic-only view,
+including a reload button. Network failures, non-OK responses, invalid
+CSS MIME responses, empty bodies and a ten-second timeout follow that
+path. No inventory subscription is opened and no inventory renders
+without its styles. See [the permanent asset contract](FRONTEND.md#packaged-panel-assets)
+and [Vite asset handling](https://vite.dev/guide/assets.html).
+
+Alternate validation passed strict TypeScript, Vite, bundle and license
+parity, CSS/package integrity and the translation unittest. Package
+verification rejected an injected obsolete stylesheet. All four
+synthetic fixtures passed at 1280, 320, 375 and 393 CSS px with 249
+assertions per viewport, including the missing-hash diagnostic and
+no-inventory behavior. Trusted toolbar checks passed at the same widths.
+Computed descendant-selector regressions remain covered. Production
+JavaScript is 56,434 B raw and 19,020 B gzip, with 8,566 B headroom.
+The stylesheet is 12,720 B raw and 3,674 B gzip. Official Python 3.14
+frontend validation, pinned-browser validation, matching CI, full
+WSL2, H-03 and real-HA acceptance remain pending. The owner lab should
+verify direct entry, a stale tab after an upgrade, CSS MIME type and
+proxy/CSP behavior, refresh recovery, and dynamic HA themes.
