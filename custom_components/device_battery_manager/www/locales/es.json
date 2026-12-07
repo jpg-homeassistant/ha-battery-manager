@@ -1,4 +1,7 @@
 {
+  "showResults": "Mostrar {count} resultados",
+  "expandAll": "Expandir todo",
+  "collapseAll": "Contraer todo",
   "title": "Baterías",
   "cards": "Tarjetas",
   "view": "Vista",

@@ -297,3 +297,13 @@ and size measurement. No commit or push authority.
   card previews and the explicit Git recovery procedure. Rebuilt and
   checked 64,958 B raw and reran all 169 synthetic assertions. The official
   runtime, candidate CI, full WSL2 and real HA gates remain pending.
+
+
+### Structural correction on df17cee
+
+Verified clean local and remote baseline. Inspected twelve tagged
+frontend references. Replaced the inventory filter draft and toolbar
+selects, repaired the heading selector and moved panel padding to the
+appropriate surfaces. TypeScript, Vite, package helper, translation
+check and 185 synthetic assertions each at 1280 px and 320 px passed.
+Raw 64,977 B, gzip 20,925 B, headroom 23 B. Candidate remains local.

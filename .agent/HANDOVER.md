@@ -1,22 +1,16 @@
-# Active handover — HAUI corrective implementation
+# Active handover — HAUI structural correction
 
-Remote and local base verified at a0db48c06149b0dcc9ac0bd7866efee044015330
-on feature/initial-integration. The exact local checkout was updated from
-2c74295, with a clean tree. Latest branch CI visible in GitHub was successful
-run 47678757844 at a21f68a3b4d6d7096076c46682556e2097ae8da3.
-No CI evidence for this base or candidate.
+Local and remote baseline verified at df17ceefd2d11c1a9690314a472f6a27bca31524
+on feature/initial-integration. The starting detached worktree was clean.
+Owner official frontend and full WSL2 passed for that SHA, and owner visual
+acceptance failed. See [STATUS](../docs/STATUS.md#owner-validation-of-df17cee-and-structural-follow-up).
 
-The HAUI publication checkpoint is the commit containing this record.
-Use the live branch comparison below to confirm that it is published.
-The owner authorized one commit and one fast-forward push for this increment.
-No further publication, installation or real HA operation is authorized.
-
-The bundle is 64,958 B raw, 20,810 B gzip and 42 B below the cap.
-Strict types, build, package helper, translation check and four synthetic
-fixtures passed in the alternate installed environment, including preview
-card styling. Official Python 3.14 frontend validation, candidate CI
-evidence, full WSL2 validation and acceptance in real HA remain pending.
-See the [final focused evidence](../docs/HA_UI_COMPLIANCE.md#final-focused-validation--2026-12-07).
+The structural candidate is uncommitted. No publication, CI dispatch,
+dependency installation or real HA operation is authorized. No operation
+is in flight. Strict typing, build, package, translations and all four
+fixtures passed in the alternate installed environment. Bundle: 64,977 B
+raw and 20,925 B gzip; 23 B under the raw cap. Python 3.14 and the pinned
+browser pair are unavailable here. See [structural correction](../docs/HA_UI_COMPLIANCE.md#structural-correction).
 
 ## Recover current state
 
@@ -36,8 +30,7 @@ validation copies. A prior push approval does not cover subsequent work.
 
 ## Next safe action
 
-Recover the exact publication SHA from the branch and verify a clean
-detached checkout in the independent validation copy. Use the existing
-Python 3.14 and pinned browser environment to run the official frontend
-checks, then record candidate CI evidence, full WSL2 and real HA
-acceptance under the owner's separate authorization.
+Review the complete local diff against df17cee, verify the current
+remote if authorization is granted, and obtain separate owner approval
+before any commit or push. Use the existing owner lab for the Media and
+Devices comparison after publication and record the exact candidate SHA.

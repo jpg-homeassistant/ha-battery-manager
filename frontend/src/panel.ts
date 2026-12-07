@@ -89,6 +89,7 @@ const GROUPINGS: Grouping[] = ["room", "status", "level", "none"];
 const FACETS: Facet[] = ["states", "rooms", "availability", "kinds", "origins", "assignments"];
 // Material Design Icons v7.4.47. See mdi-license.md in the distributed assets.
 const GLYPHS = {
+  "more": "M10 5a2 2 0 1 0 4 0 2 2 0 0 0-4 0m0 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0m0 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0",
   "filters": "M6,13H18V11H6M3,6V8H21V6M10,18H14V16H10V18Z",
   "edit": "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25m17.71-10.04a1 1 0 0 0 0-1.42l-2.5-2.5a1 1 0 0 0-1.42 0l-1.83 1.83 3.75 3.75z",
   "delete": "M6 19C6 20.1 6.9 21 8 21H16C17.1 21 18 20.1 18 19V7H6M19 4H15.5L14.5 3H9.5L8.5 4H5V6H19Z",
@@ -148,7 +149,6 @@ class DeviceBatteryPanel extends LitElement {
       color: var(--primary-text-color, CanvasText);
       min-block-size: 100%;
     }
-    main { padding: var(--ha-space-4, 1rem); max-inline-size: var(--ha-content-width-wide, 90rem); margin: auto; }
     a { color: inherit; }
     h1 { margin: 0; margin-inline: 0 auto; font-size: var(--ha-font-size-xl, 1.35rem); }
     h2 { font-size: var(--ha-font-size-l, 1.1rem); }
@@ -163,30 +163,41 @@ class DeviceBatteryPanel extends LitElement {
     :focus-visible { outline: 2px solid var(--ha-color-focus, currentColor); outline-offset: -2px; }
     .controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space); }
     .inventory-header { position: sticky; inset-block-start: 0; z-index: 2; background: var(--ha-panel-toolbar-background, var(--surface)); }
-    .heading { min-block-size: 3.5rem; border-block-end: var(--line); }
-    .top { padding-block: .5rem; }
-    #views { inset: 3.5rem 1rem auto; margin: 0; margin-inline-start: auto; }
+    .heading, .inventory { padding-inline: var(--ha-space-4, 1rem); }
+    .heading { min-block-size: var(--header-height, 56px); border-block-end: var(--line); }
+    .top { padding: var(--space); }
+    .layout { display: flex; }
+    .inventory { flex: 1; min-inline-size: 0; }
+    .top .search { max-inline-size: none; }
+    .menu button { display: block; inline-size: 100%; text-align: start; }
+    .top [popovertarget] svg { rotate: -90deg; }
+    .inventory-header button:has(+ :popover-open) { background: var(--hover); }
+    .menu { inset: 3.5rem 1rem auto; margin: 0; margin-inline-start: auto; }
     @supports (position-area: block-end) {
-      #views { inset: auto; margin: 0; position-area: block-end span-inline-start; position-try-fallbacks: flip-block, flip-inline; }
+      .menu { inset: auto; margin: 0; position-area: block-end span-inline-start; position-try-fallbacks: flip-block, flip-inline; }
     }
-    #views button { display: block; inline-size: 100%; text-align: start; }
     button.icon { border-radius: 50%; }
     button.icon:hover:enabled, tbody tr:is(:focus-within,:hover) { background: var(--hover); }
     tbody:has(details:not([open])) tr + tr { display: none; }
-    tbody summary span { display: inline-flex; align-items: center; gap: var(--space); inline-size: calc(100% - 1.5rem); }
-    @media (min-width: 760px) and (min-height: 501px) {
-      #filters { margin-inline: 1rem auto; margin-block: 4rem auto; inline-size: min(23rem, 90vw); }
+    summary > span { display: inline-flex; align-items: center; gap: var(--space); inline-size: calc(100% - 1.5rem); }
+    #filters { position: sticky; inset-block-start: 7rem; margin: 0; inline-size: min(320px, 42%); border-radius: 0;
+      flex: none; max-block-size: calc(100dvh - 7rem); }
+    #filters footer { display: none; }
+    #filters summary { border-block-end: var(--line); }
+    @media (max-width: 759px) {
+      #filters { position: fixed; inset: auto 0 0; inline-size: 100%; block-size: 80dvh;
+        max-block-size: none; border-radius: 24px 24px 0 0; }
+      #filters footer { display: flex; padding-block-end: max(var(--ha-space-4, 16px), env(safe-area-inset-bottom)); }
     }
     .summary, .meta, small { color: var(--secondary-text-color, GrayText); }
     .grid, .areas { display: grid; gap: .65rem; }
     .grid { grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); }
     .areas { grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); align-items: start; }
     .area { min-inline-size: 0; border: var(--line); border-radius: .75rem; padding: .55rem; }
-    .area h2 { margin: .25rem; }
     .count { margin-inline-start: auto; flex: none; display: grid; place-items: center;
       min-inline-size: 1.65rem; block-size: 1.65rem; box-sizing: border-box; padding-inline: .35rem;
       border-radius: 2rem; background: var(--divider-color, ButtonFace); font-size: .8rem; color: inherit; }
-    .area h2, .information-row, .information-picker button { display: flex; align-items: center;
+    .information-row, .information-picker button { display: flex; align-items: center;
       gap: var(--space); justify-content: space-between; }
     fieldset { min-inline-size: 0; }
     .area .grid { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
@@ -203,7 +214,7 @@ class DeviceBatteryPanel extends LitElement {
     .preference-switch input { margin-inline: 0; }
     .field-row { display: flex; align-items: center; gap: .25rem; }
     .field-row label { flex: 1; min-width: 0; }
-    select, input, .chips button { max-width: 100%; }
+    select, input { max-width: 100%; }
     footer p { width: 100%; margin: 0; }
     [dir=rtl] .back svg { transform: scaleX(-1); }
 
@@ -225,8 +236,6 @@ class DeviceBatteryPanel extends LitElement {
     @media (max-width: 430px) { #battery-parts .range { grid-template-columns: 1fr; } }
     #name-tip { position: fixed; inset: auto; margin: 0; max-width: min(24rem, 95vw); }
     .range :is(input,select) { width: 100%; }
-    .chips { margin-block: .5rem 1rem; }
-    .chips button { border-radius: 2rem; }
     input[role=switch] { --thumb: 25%; appearance: none; padding: 0; inline-size: var(--ha-switch-width, 48px);
       block-size: var(--ha-switch-size, 24px); min-height: 0; border-radius: 2rem;
       background: radial-gradient(circle at var(--thumb), currentColor calc(var(--ha-switch-thumb-size, 18px) / 2), transparent 0); }
@@ -261,7 +270,6 @@ class DeviceBatteryPanel extends LitElement {
     .level { font-variant-numeric: tabular-nums; white-space: nowrap; }
     .dialog-title { flex: 1; min-inline-size: 0; }
     .dialog-title h2 { margin: 0; }
-    .facets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .4rem; }
     .sources { padding: 0; list-style: none; }
     .sources li { padding-block: .4rem; }
     .primary { border-radius: var(--ha-button-border-radius, 2rem); }
@@ -270,8 +278,8 @@ class DeviceBatteryPanel extends LitElement {
     table { border-spacing: 0; width: 100%; }
     th, td { padding: .55rem; text-align: start; border-block-end: var(--line); }
     nav { margin-top: 1rem; }
-    .area, #views { background: var(--surface); }
-    dialog, #views {
+    .area, .menu { background: var(--surface); }
+    dialog, .menu {
       color: inherit;
       border: var(--line); border-radius: var(--ha-dialog-border-radius, 24px);
     }
@@ -432,9 +440,9 @@ class DeviceBatteryPanel extends LitElement {
     this.subscribe();
   }
 
-  private refreshQuery(): void {
+  private refreshQuery(keepSnapshot = false): void {
     this.offset = 0;
-    this.snapshot = undefined;
+    if (!keepSnapshot) this.snapshot = undefined;
     this.subscribe();
   }
 
@@ -484,9 +492,9 @@ class DeviceBatteryPanel extends LitElement {
     if (order !== this.orderBy || descending !== this.descending || patch.grouping || patch.view) this.refreshQuery();
   }
 
-  private setOrder(column: Column, descending = column === this.orderBy && !this.descending): void {
+  private setOrder(column: Column): void {
     const view = this.preferences.view;
-    this.setPreferences({ [view]: column, [view === "cards" ? "cardDescending" : "tableDescending"]: descending });
+    this.setPreferences({ [view]: column, [view === "cards" ? "cardDescending" : "tableDescending"]: column === this.orderBy && !this.descending });
   }
 
   private setSearch(value: string, immediate = false): void {
@@ -502,10 +510,9 @@ class DeviceBatteryPanel extends LitElement {
     else this.debounce = setTimeout(apply, 220);
   }
 
-  private clearFilters(): void {
-    this.filters = {};
-    this.refreshQuery();
-    this.focusAfterUpdate("#open-filters");
+  private updateFilters(filters: Filters): void {
+    this.filters = filters;
+    this.refreshQuery(true);
   }
 
   private messageLanguage?: string;
@@ -601,31 +608,34 @@ class DeviceBatteryPanel extends LitElement {
     return this.t(value as Message);
   }
 
-  private applyFilters(event: SubmitEvent): void {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget as HTMLFormElement);
-    const filters: Filters = {};
-    for (const facet of FACETS) {
-      const selected = data.getAll(facet).map(String);
-      if (selected.length) filters[facet] = selected;
-    }
-    for (const key of ["minimum", "maximum"] as const) {
-      const value = data.get(key);
-      if (value) filters[key] = Number(value);
-    }
-    if ((filters.minimum ?? 0) > (filters.maximum ?? 100)) {
-      const maximum = (event.currentTarget as HTMLFormElement).elements.namedItem("maximum");
-      if (maximum instanceof HTMLInputElement) {
-        maximum.setCustomValidity(this.t("invalidRange"));
-        maximum.reportValidity();
-      }
+  private clearRange(all = false): void {
+    this.renderRoot.querySelectorAll<HTMLInputElement>("#filters input[type=number]").forEach((input) => {
+      input.value = "";
+      input.setCustomValidity("");
+    });
+    const filters = all ? {} : { ...this.filters };
+    delete filters.minimum;
+    delete filters.maximum;
+    this.updateFilters(filters);
+  }
+
+  private changeRange(event: Event): void {
+    const form = (event.currentTarget as HTMLInputElement).form!;
+    const minimum = form.elements.namedItem("minimum") as HTMLInputElement;
+    const maximum = form.elements.namedItem("maximum") as HTMLInputElement;
+    maximum.setCustomValidity("");
+    if (!minimum.validity.valid || !maximum.validity.valid) return;
+    if ((minimum.valueAsNumber || 0) > (maximum.value === "" ? 100 : maximum.valueAsNumber)) {
+      maximum.setCustomValidity(this.t("invalidRange"));
+      maximum.reportValidity();
       return;
     }
-    clearTimeout(this.debounce);
-    this.search = this.searchDraft.trim();
-    this.filters = filters;
-    this.closeDialog();
-    this.refreshQuery();
+    const filters = { ...this.filters };
+    for (const [key, input] of [["minimum", minimum], ["maximum", maximum]] as const) {
+      if (input.value === "") delete filters[key];
+      else filters[key] = input.valueAsNumber;
+    }
+    this.updateFilters(filters);
   }
 
   private searchAreas(input: HTMLInputElement) {
@@ -641,7 +651,9 @@ class DeviceBatteryPanel extends LitElement {
       ...(this.snapshot?.summary?.options[facet] ?? []), ...(this.filters[facet] ?? []),
     ])];
     if (!options.length) return nothing;
-    return html`<details open><summary>${this.t(facet)}</summary>
+    const selected = this.filters[facet] ?? [];
+    return html`<details open><summary>${this.t(facet)} ${selected.length || nothing}</summary>
+      ${selected.length ? html`<button class="link" @click=${() => this.clearFacet(facet)}>${this.t("clearFilters")}</button>` : nothing}
       ${facet === "rooms" ? html`<div class="search">${icon("search")}<input type="search"
         aria-label=${this.t("searchAreas")} placeholder=${this.t("searchAreas")}
         @keydown=${(event: KeyboardEvent) => { if (event.key === "Enter") event.preventDefault(); }}
@@ -652,7 +664,7 @@ class DeviceBatteryPanel extends LitElement {
             ? this.snapshot?.summary?.attention?.[value as Status] : undefined;
           return html`<label class="checkbox">
           <input type="checkbox" name=${facet} .value=${value}
-            .checked=${this.filters[facet]?.includes(value) ?? false}>
+            .checked=${selected.includes(value)} @change=${() => this.toggleFilter(facet, value)}>
           ${this.filterLabel(facet, value)}
           ${this.countBadge(count)}
         </label>`;
@@ -666,42 +678,29 @@ class DeviceBatteryPanel extends LitElement {
       aria-label=${this.t("resultCount").replace("{count}", count.toLocaleString(this.locale))}>${count.toLocaleString(this.locale)}</span>`;
   }
 
-  private renderFilters() {
-    return html`<dialog id="filters" aria-label=${this.t("filters")}>
-      ${this.dialogHeader(this.t("filters"))}
-      <form @submit=${this.applyFilters}>
+  private renderFilters(total: number) {
+    return html`<dialog id="filters" aria-label=${this.t("filters")}
+      @close=${() => this.focusAfterUpdate("#open-filters")}>
+      ${this.dialogHeader(this.t("filters"), Object.keys(this.filters).length
+        ? html`<button class="link" @click=${() => this.clearRange(true)}>${this.t("clearFilters")}</button>` : nothing)}
+      <form @submit=${(event: Event) => event.preventDefault()}>
         <div class="dialog-body">
         ${this.filterGroup("states")}
         ${this.filterGroup("rooms")}
-        <details open><summary>${this.t("range")}</summary><div class="range">
+        <details open><summary>${this.t("range")}</summary>
+          ${this.filters.minimum != null || this.filters.maximum != null
+            ? html`<button type="button" class="link" @click=${() => this.clearRange()}>${this.t("clearFilters")}</button>` : nothing}
+          <div class="range">
           ${(["minimum", "maximum"] as const).map((field) => html`
             <label>${this.t(field)}<input name=${field} type="number" min="0" max="100" step="any"
-              .value=${String(this.filters[field] ?? "")}
-              @input=${(event: Event) => {
-                const form = (event.currentTarget as HTMLInputElement).form;
-                const maximum = form?.elements.namedItem("maximum");
-                if (maximum instanceof HTMLInputElement) maximum.setCustomValidity("");
-              }}></label>`)}
+              .value=${String(this.filters[field] ?? "")} @change=${this.changeRange}></label>`)}
         </div></details>
         ${this.filterGroup("availability")}
-        ${this.preferences.advanced || FACETS.slice(3).some((key) => this.filters[key]?.length) ? html`<details id="more-filters"><summary>${this.t("moreFilters")}</summary>
-          <div class="facets">${FACETS.slice(3).map((facet) => this.filterGroup(facet))}</div>
+        ${this.preferences.advanced || FACETS.slice(3).some((key) => this.filters[key]?.length) ? html`<details>
+          <summary>${this.t("moreFilters")}</summary>${FACETS.slice(3).map((facet) => this.filterGroup(facet))}
         </details>` : nothing}</div>
-        <footer class="controls">
-          <button class="link" type="button" @click=${(event: Event) => {
-            const form = (event.currentTarget as HTMLButtonElement).form;
-            form?.querySelectorAll("input").forEach((input) => {
-              if (input.type === "checkbox") input.checked = false;
-              else {
-                input.value = "";
-                input.setCustomValidity("");
-                if (input.type === "search") this.searchAreas(input);
-              }
-            });
-          }}>${this.t("resetFilters")}</button>
-          <button type="button" @click=${() => this.closeDialog()}>${this.t("cancel")}</button>
-          <button class="primary" type="submit">${this.t("apply")}</button>
-        </footer>
+        <footer class="controls"><button type="button" class="primary" @click=${this.closeDialog}>
+          ${this.t("showResults").replace("{count}", total.toLocaleString(this.locale))}</button></footer>
       </form>
     </dialog>`;
   }
@@ -739,19 +738,10 @@ class DeviceBatteryPanel extends LitElement {
   }
 
   private openFilters(): void {
-    this.renderRoot.querySelectorAll<HTMLInputElement>("#filters input").forEach((input) => {
-      if (input.type === "search") {
-        input.value = "";
-        this.searchAreas(input);
-      } else if (input.type === "checkbox") {
-        input.checked = this.filters[input.name as Facet]?.includes(input.value) ?? false;
-      } else {
-        input.value = String(this.filters[input.name as "minimum" | "maximum"] ?? "");
-        input.setCustomValidity("");
-      }
-    });
-    this.renderRoot.querySelector("#more-filters")?.removeAttribute("open");
-    this.showDialog("filters");
+    const pane = this.renderRoot.querySelector<HTMLDialogElement>("#filters")!;
+    if (pane.open) pane.close();
+    else if (matchMedia("(max-width: 759px)").matches) pane.showModal();
+    else pane.show();
   }
 
   private renderSource(source: Source, item: Item, assignment: string | null) {
@@ -1251,14 +1241,32 @@ class DeviceBatteryPanel extends LitElement {
     }
   }
 
-  private removeFilter(facet: Facet, value: string): void {
+  private clearFacet(facet: Facet): void {
     const filters = { ...this.filters };
-    const next = filters[facet]?.filter((key) => key !== value);
-    if (next?.length) filters[facet] = next;
-    else delete filters[facet];
-    this.filters = filters;
-    this.refreshQuery();
-    this.focusAfterUpdate("#open-filters");
+    delete filters[facet];
+    this.updateFilters(filters);
+  }
+
+  private toggleFilter(facet: Facet, value: string): void {
+    const old = this.filters[facet] ?? [];
+    const next = old.includes(value) ? old.filter((key) => key !== value) : [...old, value];
+    if (next.length) this.updateFilters({ ...this.filters, [facet]: next });
+    else this.clearFacet(facet);
+  }
+
+  private menu(id: string, label: string, options: TemplateResult[], glyph?: keyof typeof GLYPHS) {
+    return html`<button type="button" class="icon" popovertarget=${id} aria-label=${label}>
+      ${glyph ? icon(glyph) : html`${label} ${icon("back")}`}</button>
+      <div id=${id} class="menu" popover>${options}</div>`;
+  }
+
+  private menuOption(id: string, label: string, active: boolean, action: () => void, disabled = false) {
+    return html`<button type="button" popovertarget=${id} popovertargetaction="hide"
+      aria-pressed=${active} ?disabled=${disabled} @click=${action}>${label}</button>`;
+  }
+
+  private expandGroups(open: boolean): void {
+    this.renderRoot.querySelectorAll<HTMLDetailsElement>(".inventory details").forEach((group) => group.open = open);
   }
 
   private groupLabel(key: string, item: Item): string {
@@ -1351,7 +1359,8 @@ class DeviceBatteryPanel extends LitElement {
     const plural = new Intl.PluralRules(this.locale).select(total);
     const count = (this.messages[`count_${plural}`] ?? this.messages.count_other)
       .replace("{count}", number.format(total));
-    const active = Object.keys(this.filters).length;
+    const active = FACETS.reduce((sum, facet) => sum + (this.filters[facet]?.length ?? 0), 0) +
+      Number(this.filters.minimum != null || this.filters.maximum != null);
     const summary = this.snapshot?.summary;
     const inventory = summary?.inventory ?? total;
 
@@ -1365,17 +1374,13 @@ class DeviceBatteryPanel extends LitElement {
             ${this.narrow ? html`<a href="/">${this.t("home")}</a>` : nothing}
             <h1>${this.t("title")}</h1>
             ${this.iconButton("settings", this.t("presentation"), () => this.showDialog("presentation"))}
-            <button type="button" class="icon" popovertarget="views" aria-label=${this.t("view")}>⋮</button>
-            <div id="views" popover>${(["cards", "table"] as const).map((view) => html`
-              <button type="button" popovertarget="views" popovertargetaction="hide"
-                aria-pressed=${this.preferences.view === view}
-                @click=${() => this.setPreferences({ view })}>${this.t(view)}</button>`)}</div>
+            ${this.menu("views", this.t("view"), (["cards", "table"] as const).map((view) =>
+              this.menuOption("views", this.t(view), this.preferences.view === view, () => this.setPreferences({ view }))), "more")}
           </header>
         <header class="controls top">
-          <button id="open-filters" type="button" class="icon" aria-haspopup="dialog"
-            aria-label=${active ? `${this.t("filters")} (${number.format(active)})` : this.t("filters")}
-            title=${this.t("filters")} @click=${() => this.openFilters()}>
-            ${icon("filters")}${active ? number.format(active) : nothing}</button>
+          <button id="open-filters" type="button" class="icon" aria-controls="filters" aria-pressed=${!!active}
+            @click=${this.openFilters}>
+            ${icon("filters")}${this.t("filters")}${active || nothing}</button>
           <div class="search">${icon("search")}<input type="search" maxlength="128"
             aria-label=${this.t("search")} placeholder=${this.t("search")} .value=${this.searchDraft}
             @input=${(event: Event) => this.setSearch((event.target as HTMLInputElement).value)}>
@@ -1384,45 +1389,29 @@ class DeviceBatteryPanel extends LitElement {
               this.renderRoot.querySelector<HTMLInputElement>("input[type=search]")?.focus();
             }) : nothing}
           </div>
-          <select aria-label=${this.t("groupCards")}
-            @change=${(event: Event) => this.setPreferences({
-              grouping: (event.target as HTMLSelectElement).value as Grouping,
-            })}>${GROUPINGS.map((grouping) => html`<option value=${grouping} ?selected=${grouping === this.preferences.grouping}>
-              ${this.t(grouping === "none" ? "noGrouping" : grouping)}</option>`)}</select>
-          <select aria-label=${this.t("sorting")} @change=${(event: Event) => {
-            const [column, direction] = (event.target as HTMLSelectElement).value.split(":");
-            this.setOrder(column as Column, direction === "desc");
-          }}>${COLUMNS.flatMap((column) => [false, true].map((descending) => html`
-            <option value=${column + (descending ? ":desc" : "")}
-              ?selected=${column === this.orderBy && descending === this.descending}>
-              ${this.t(column)} · ${this.t(descending ? "reverse" : "ascending")}
-            </option>`))}</select>
+          ${this.menu("groups", this.t("groupCards"), [
+            ...GROUPINGS.map((grouping) => this.menuOption("groups", this.t(grouping === "none" ? "noGrouping" : grouping),
+              this.preferences.grouping === grouping, () => this.setPreferences({ grouping }))),
+            ...[false, true].map((open) => this.menuOption("groups", this.t(open ? "expandAll" : "collapseAll"),
+              false, () => this.expandGroups(open), this.preferences.grouping === "none")),
+          ])}
+          ${this.menu("sorting", this.t("sorting"), COLUMNS.map((column) => {
+            const active = this.orderBy === column;
+            return this.menuOption("sorting", this.t(column) + (active ? " · " + this.t(this.descending ? "reverse" : "ascending") : ""),
+              active, () => this.setOrder(column));
+          }))}
         </header>
         </div>
+        <div class="layout">${this.renderFilters(total)}<section class="inventory">
         <p class="summary" role="status" aria-busy=${!this.snapshot && !this.failed}>${this.failed ? this.t("loadError") : !this.snapshot
             ? this.t("loading") : !this.snapshot.available ? this.t("offline")
             : !inventory ? this.t("noInventory") : !total ? this.t(active ? "empty" : "emptySearch")
             : total === inventory ? count : `${count} ${this.t("ofTotal").replace("{total}", number.format(inventory))}`}</p>
-        ${active ? html`<section class="controls chips" aria-label=${this.t("filters")}><strong>${this.t("filters")}:</strong>
-          ${FACETS.flatMap((facet) => (this.filters[facet] ?? []).map((value) =>
-          html`<button type="button" aria-label=${this.t("removeFilter") + " " + this.filterLabel(facet, value)}
-            @click=${() => this.removeFilter(facet, value)}>${this.filterLabel(facet, value)} ×</button>`))}
-          ${this.filters.minimum != null || this.filters.maximum != null ? html`<button type="button"
-            aria-label=${this.t("removeFilter") + " " + this.t("range")} @click=${() => {
-              const filters = { ...this.filters };
-              delete filters.minimum;
-              delete filters.maximum;
-              this.filters = filters;
-              this.refreshQuery();
-              this.focusAfterUpdate("#open-filters");
-            }}>${number.format(this.filters.minimum ?? 0)}–${number.format(this.filters.maximum ?? 100)} % ×</button>` : nothing}
-          <button class="link" type="button" @click=${() => this.clearFilters()}>${this.t("clearFilters")}</button>
-        </section>` : nothing}
         ${this.preferences.view === "cards" ? this.preferences.grouping === "none" ? html`
           <div class="grid">${items.map((item) => this.card(item))}</div>` : html`
-          <div class="areas">${[...rooms].map(([key, group]) => html`<section class="area">
-            <h2><span>${this.groupLabel(key, group[0])}</span>${this.countBadge(summary?.groups?.[key])}</h2>
-            <div class="grid">${group.map((item) => this.card(item))}</div></section>`)}</div>` : items.length ? html`
+          <div class="areas">${[...rooms].map(([key, group]) => html`<details class="area" open>
+            <summary><span><span>${this.groupLabel(key, group[0])}</span>${this.countBadge(summary?.groups?.[key])}</span></summary>
+            <div class="grid">${group.map((item) => this.card(item))}</div></details>`)}</div>` : items.length ? html`
           <div class="table" @click=${(event: MouseEvent) => {
             const target = event.target as Element;
             if (target.closest("button,a,input,select,textarea,summary") || getSelection()?.type === "Range") return;
@@ -1439,7 +1428,7 @@ class DeviceBatteryPanel extends LitElement {
             ${[...rooms].map(([key, group]) => html`<tbody>
               ${this.preferences.grouping === "none" ? nothing : html`
                 <tr><th colspan=${this.preferences.columns.length}><details open>
-                  <summary><span>${this.groupLabel(key, group[0])}${this.countBadge(summary?.groups?.[key])}</span></summary>
+                  <summary><span><span>${this.groupLabel(key, group[0])}</span>${this.countBadge(summary?.groups?.[key])}</span></summary>
                 </details></th></tr>`}
               ${group.map((item) => html`<tr>${this.preferences.columns.map((column) => this.cell(item, column))}</tr>`)}
             </tbody>`)}
@@ -1449,8 +1438,9 @@ class DeviceBatteryPanel extends LitElement {
             <button ?disabled=${this.offset === 0} @click=${() => this.go(-LIMIT)}>${this.t("previous")}</button>
             <button ?disabled=${this.snapshot?.next_offset == null} @click=${() => this.go(LIMIT)}>${this.t("next")}</button>
           </nav>` : nothing}
+        </section></div>
         <div id="name-tip" popover="manual" aria-hidden="true"></div>
-        ${this.renderFilters()}${this.renderPreferences()}${this.renderDetails(selected)}
+        ${this.renderPreferences()}${this.renderDetails(selected)}
       </main>`;
   }
 }

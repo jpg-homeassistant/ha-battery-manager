@@ -23,7 +23,12 @@ const item = {
   device_id: "one", name: "Sensor", original_name: "Sensor", area: null, level: 20,
   status: "normal", availability: "complete", sets: [], unassigned: [],
 };
-const groupKey = { room: "", status: "normal", level: "20" };
+const groupKey = { room: "lab", status: "normal", level: "20" };
+const longRoom = "Laboratorio de mantenimiento y supervisión de baterías";
+const choose = (root, id, index) => {
+  root.querySelector(`button[popovertarget="${id}"]`).click();
+  root.querySelectorAll(`#${id} button`)[index].click();
+};
 const settle = async () => {
   await panel.updateComplete;
   await panel.updateComplete;
@@ -37,9 +42,11 @@ const attach = async () => {
       async subscribeMessage(handler, query) {
         request = query;
         const group = groupKey[query.group_by];
-        handler({ available: true, items: [{ ...item, group }], total: 1, next_offset: null,
-          summary: { inventory: 1, options: { states: ["normal"] }, attention: { normal: 1 },
-            groups: { [group]: 1 } },
+        handler({ available: true, items: [{ ...item, group, area: { id: "lab", name: longRoom } },
+          { ...item, device_id: "two", group: ({ room: "second", status: "low", level: "50" })[query.group_by],
+            area: { id: "second", name: "Otra área" } }], total: 2, next_offset: null,
+          summary: { inventory: 2, options: { states: ["normal"], availability: ["complete"] }, attention: { normal: 1 },
+            groups: { [group]: 1, second: 1 } },
         });
         return async () => {};
       },
@@ -47,7 +54,7 @@ const attach = async () => {
   };
   document.body.append(panel);
   const deadline = performance.now() + 4000;
-  while (!panel.shadowRoot?.querySelector("header select")) {
+  while (!panel.shadowRoot?.querySelector("#groups")) {
     if (performance.now() > deadline) throw new Error("Panel translations did not load");
     await new Promise(requestAnimationFrame);
   }
@@ -57,10 +64,8 @@ const attach = async () => {
 try {
   localStorage.setItem(key, JSON.stringify({ cards: "level", grouping: "room" }));
   await attach();
-  for (const grouping of ["level", "status", "none", "room"]) {
-    const select = panel.shadowRoot.querySelector("header select");
-    select.value = grouping;
-    select.dispatchEvent(new Event("change"));
+  for (const [index, grouping] of ["room", "status", "level", "none"].entries()) {
+    choose(panel.shadowRoot, "groups", index);
     await settle();
     for (const view of ["List", "Cards", "List", "Cards"]) {
       const root = panel.shadowRoot;
@@ -72,7 +77,7 @@ try {
       await settle();
       check(option.getAttribute("aria-pressed") === "true" &&
         !root.querySelector("#views").matches(":popover-open"), "View selection did not close the menu");
-      check(select.value === grouping && request.group_by === grouping, "View switch lost the grouping");
+      check(root.querySelectorAll("#groups button")[index].getAttribute("aria-pressed") === "true" && request.group_by === grouping, "View switch lost the grouping");
       if (view === "List" && grouping !== "none") {
         const heading = root.querySelector("tbody summary");
         const row = root.querySelector("tbody tr:last-child");
@@ -83,7 +88,7 @@ try {
       }
     }
     await attach();
-    check(panel.shadowRoot.querySelector("header select").value === grouping,
+    check(panel.shadowRoot.querySelectorAll("#groups button")[index].getAttribute("aria-pressed") === "true",
       `Saved preference did not restore ${grouping}`);
     check(request.group_by === grouping && request.order_by === "level",
       "Grouping and ordering query lost the stored preferences");
@@ -92,19 +97,42 @@ try {
   const search = root.querySelector(".top input");
   search.value = "Sensor";
   search.dispatchEvent(new Event("input"));
-  root.querySelector("#open-filters").click();
-  root.querySelector("#filters input[name=states]").click();
-  root.querySelector("#filters button[type=submit]").click();
+  await new Promise((resolve) => setTimeout(resolve, 250));
+  const opener = root.querySelector("#open-filters");
+  opener.focus();
+  opener.click();
+  const filters = root.querySelector("#filters");
+  filters.querySelector("input[name=states]").click();
+  check(request.filters.states[0] === "normal", "Changing a filter must query immediately");
+  filters.querySelector("input[name=availability]").click();
   await settle();
-  root.querySelector('[popovertarget="views"]').click();
-  root.querySelector("#views button:last-child").click();
+  const category = filters.querySelector("input[name=states]").closest("details");
+  category.querySelector("button").click();
+  check(!request.filters.states && request.filters.availability[0] === "complete",
+    "Clearing a category must preserve other filters");
+  filters.querySelector("header button:last-child").click();
+  check(!Object.keys(request.filters).length, "Global clear did not remove filters");
   await settle();
-  const order = root.querySelector(".top select:last-child");
-  order.value = "level:desc";
-  order.dispatchEvent(new Event("change"));
+  filters.querySelector("input[name=states]").click();
+  filters.querySelector("header .close").click();
+  await settle();
+  choose(root, "views", 1);
+  choose(root, "sorting", 2);
+  check(request.sort === "asc", "Selecting a different sort field should start ascending");
+  choose(root, "sorting", 2);
+  choose(root, "groups", 0);
   await settle();
   check(request.search === "Sensor" && request.filters.states[0] === "normal" &&
     request.sort === "desc" && request.order_by === "level", "Toolbar lost search, filters or ordering");
+  const headings = [...root.querySelectorAll("tbody summary")];
+  check(headings.length === 2 && headings[0].textContent.includes(longRoom), "Multiple named groups were lost");
+  const badge = headings[0].querySelector(".count");
+  check(badge.getBoundingClientRect().width <= 40 &&
+    headings[0].getBoundingClientRect().height <= 100, "Group header or counter is oversized");
+  choose(root, "groups", 4);
+  check(headings.every((heading) => !heading.parentElement.open), "Collapse all did not close every group");
+  choose(root, "groups", 5);
+  check(headings.every((heading) => heading.parentElement.open), "Expand all did not open every group");
   check(document.documentElement.scrollWidth <= innerWidth, "Toolbar overflows a narrow viewport");
   const main = root.querySelector("main");
   const header = root.querySelector(".inventory-header");
@@ -125,33 +153,56 @@ try {
   window.scrollTo(0, 200);
   check(header.getBoundingClientRect().top === 0, "Inventory controls scroll out of reach");
   window.scrollTo(0, 0);
-  const opener = root.querySelector("#open-filters");
+  const trigger = root.querySelector('[popovertarget="views"]');
+  const idle = getComputedStyle(trigger).backgroundColor;
+  trigger.click();
+  const menu = root.querySelector("#views");
+  const bounds = menu.getBoundingClientRect();
+  check(bounds.left >= 0 && bounds.right <= innerWidth && bounds.bottom <= innerHeight,
+    "The view menu must stay in the viewport");
+  check(getComputedStyle(trigger).backgroundColor !== idle, "Open menu should highlight its trigger");
+  if (CSS.supports("position-area", "block-end span-inline-start")) {
+    const anchor = trigger.getBoundingClientRect();
+    check(bounds.top >= anchor.bottom - 2 || bounds.bottom <= anchor.top + 2,
+      "The view menu must sit above or below its trigger");
+  } else {
+    check(bounds.top >= 0, "The fallback placement must stay visible");
+  }
+  trigger.click();
+  const inventory = root.querySelector(".inventory");
+  const before = inventory.getBoundingClientRect().width;
   opener.focus();
   opener.click();
-  const filters = root.querySelector("#filters");
-  const fullscreen = innerWidth <= 450 || innerHeight <= 500;
-  check(!fullscreen || Math.abs(filters.getBoundingClientRect().width - innerWidth) < 2,
-    "The narrow dialog must use the viewport width");
+  const mobile = innerWidth < 760;
+  check(filters.matches(":modal") === mobile, "Filter mode differs from the viewport");
+  check(mobile ? Math.abs(filters.getBoundingClientRect().bottom - innerHeight) < 2
+    : inventory.getBoundingClientRect().width < before, "Filter panel did not dock or resize the inventory");
   check(filters.querySelector("header .close").getBoundingClientRect().height >= 48,
     "The dialog close target is smaller than 48 pixels");
+  const minimum = filters.querySelector("[name=minimum]");
+  const previous = request;
+  minimum.value = "110";
+  minimum.dispatchEvent(new Event("change"));
+  check(request === previous, "An invalid range must not issue a request");
+  minimum.value = "10";
+  minimum.dispatchEvent(new Event("change"));
+  check(request.filters.minimum === 10, "A valid range must apply immediately");
+  check(filters.querySelector("input[name=states]").checked, "Reopening lost active filters");
   for (const dir of ["ltr", "rtl"]) {
     main.dir = dir;
     const rect = filters.getBoundingClientRect();
-    const start = dir === "ltr" ? rect.left : innerWidth - rect.right;
-    check(innerWidth >= 760 && !fullscreen ? start < 32 : Math.abs(rect.left + rect.right - innerWidth) < 2,
-      "Filter dialog is misplaced in " + dir);
+    const host = panel.getBoundingClientRect();
+    check(mobile ? Math.abs(rect.width - innerWidth) < 2
+      : Math.abs(dir === "ltr" ? rect.left - host.left : rect.right - host.right) < 2,
+      "Filter panel is misplaced in " + dir);
   }
-  const body = filters.querySelector(".dialog-body");
-  body.style.height = "8rem";
-  body.firstElementChild.style.minHeight = "20rem";
-  const footer = filters.querySelector("footer");
-  const footerTop = footer.getBoundingClientRect().top;
-  body.scrollTop = 100;
-  check(body.scrollTop > 0 && footer.getBoundingClientRect().top === footerTop,
-    "Filter actions move with the dialog body");
-  [...footer.querySelectorAll("button")].find((button) => button.textContent === "Cancel").click();
-  await settle();
-  check(root.activeElement?.id === "open-filters", "Cancel did not restore filter focus");
+  check(Math.abs(header.getBoundingClientRect().width - panel.getBoundingClientRect().width) < 2,
+    "Main header must span the panel");
+  check(root.querySelector(".top .search").getBoundingClientRect().width >= 100,
+    "Toolbar search lost its flexible width");
+  filters.querySelector("header .close").click();
+  await new Promise(requestAnimationFrame);
+  check(root.activeElement?.id === "open-filters", "Closing filters did not restore focus");
   output.dataset.assertions = String(assertions);
   output.textContent = "Passed";
 } catch (error) {

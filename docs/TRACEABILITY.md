@@ -100,3 +100,9 @@ All ten requirements were expressly ratified on 2026-12-07 ([ADR-0014](adr/0014-
 The [2026-12-07 corrective review](HA_UI_COMPLIANCE.md#corrective-candidate--2026-12-07)
 maps the work packages, exact source references and outstanding runtime
 evidence. The final candidate has separate [focused build and synthetic evidence](HA_UI_COMPLIANCE.md#final-focused-validation--2026-12-07). Real HA evidence remains pending.
+
+
+The [structural correction](HA_UI_COMPLIANCE.md#structural-correction)
+supersedes the UX-055 presentation and draft interaction described above.
+It also updates UX-050 and UX-053. The earlier synthetic evidence remains
+historical; owner visual acceptance of df17cee failed.

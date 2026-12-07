@@ -604,3 +604,52 @@ the same alternate environment. The final asset is 64,958 B raw
 (42 B of headroom) and 20,810 B gzip. Verify publication from the live
 branch tip. Official Python 3.14 frontend validation, candidate CI,
 full WSL2 and real Home Assistant acceptance remain pending.
+
+
+## Structural correction
+
+Core 2026.12.0 / frontend 20261125.4. The following tagged source is
+visual and interaction evidence. The custom panel continues to use its
+documented registration and inputs, native dialog, popover and details,
+and CSS fallbacks. It imports no host frontend components.
+
+- WP1 / Media header: [ha-panel-media-browser.ts](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/media-browser/ha-panel-media-browser.ts), [ha-top-app-bar-fixed.ts](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-top-app-bar-fixed.ts).
+- WP2 / Devices toolbar and dropdowns: [ha-config-devices-dashboard.ts](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/config/devices/ha-config-devices-dashboard.ts), [hass-tabs-subpage-data-table.ts](https://github.com/home-assistant/frontend/blob/20261125.4/src/layouts/hass-tabs-subpage-data-table.ts), [ha-dropdown.ts](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-dropdown.ts), [ha-dropdown-item.ts](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-dropdown-item.ts).
+- WP3 / Filter pane and sheet: [ha-filter-pane.ts](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-filter-pane.ts), [ha-filter-pane-chip.ts](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-filter-pane-chip.ts), [ha-filter-floor-areas.ts](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-filter-floor-areas.ts), [ha-filter-integrations.ts](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-filter-integrations.ts), [ha-bottom-sheet.ts](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/ha-bottom-sheet.ts).
+- WP4 / Grouped list: [ha-data-table.ts](https://github.com/home-assistant/frontend/blob/20261125.4/src/components/data-table/ha-data-table.ts).
+
+The grouped-list root cause was a descendant selector that applied
+the heading width to nested count spans. The local heading wrapper
+now owns its width and the badge keeps its independent dimensions.
+The inventory uses one filter state, retains the existing permission
+projection and uses generation checks for superseded subscriptions.
+The filter sheet breakpoint is evaluated when opening. Resizing across
+the breakpoint with the panel already open still requires owner review.
+Category-specific iconography and full keyboard/assistive-technology
+comparisons with Devices remain unverified.
+
+Owner baseline evidence and failed visual acceptance are recorded in
+[STATUS](STATUS.md#owner-validation-of-df17cee-and-structural-follow-up).
+The structural candidate requires a new comparison with Media and
+Devices in the isolated lab.
+
+
+### Structural candidate validation
+
+Strict TypeScript and the pinned Vite build passed. The tracked bundle
+matches the build and measures 64,977 B raw and 20,925 B gzip, with 23 B
+below the 65,000 B cap. License parity, the repository package function
+and the panel translation unit check passed. The same synthetic runner
+on installed Playwright 1.62.1 and Chromium 156 passed at both 1280 px
+and 320 px: grouping 97, lab-corrections 30, localization 7 and
+preference-switches 51 at each width. Python 3.14 and the pinned browser
+were unavailable. Official frontend-ci, full, CI and real HA were not
+run for this candidate.
+
+In the owner lab, compare the header and view menu against Media, and
+the toolbar, grouping, sorting, pane and bottom sheet against Devices.
+Use stock light and dark plus a custom theme. Verify English, Spanish
+and RTL, keyboard focus, escape/outside dismissal, 320 px reflow, resize
+with the pane open, long grouped labels, tab order and announcements.
+Check filter counts, range validation and paging with restricted users,
+and repeat the existing editing and persistence scenarios.

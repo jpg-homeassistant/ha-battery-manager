@@ -156,3 +156,19 @@ functional acceptance of that candidate remain pending.
 ## DOC-001 independent review
 
 The v2 external candidate received APTO CON CORRECCIONES. Owner ratification on 2026-12-07 is recorded in [ADR-0014](adr/0014-common-toolbar-and-haui-priority.md). V3 is external and unapproved for application. No new integration evidence.
+
+
+## Owner validation of df17cee and structural follow-up
+
+Owner-reported on 2026-12-07 for
+`df17ceefd2d11c1a9690314a472f6a27bca31524`: official frontend run
+`9abf4746d20f43beab3000445fac5085` passed (four browser cases).
+Full WSL2 run `5a059af1dfd94221b7473709abe57319` passed (77 cases,
+all stages), Python 3.14.4, Core 2026.12.0, Node 24.22.3 and npm 11.19.1.
+Inputs SHA-256 `f8918c0286bfb10d456c4082310c9581d53c9e45abf355fc8b6a56753f85ac1f`.
+Integration coverage was 866/945 lines and 264/332 branches; scripts
+658/962 lines and 232/392 branches. Windows/Rancher Desktop started Core
+2026.12.0 on the exact candidate. **Visual acceptance failed** due to
+grouped-table geometry and significant native panel differences.
+This evidence belongs to df17cee. The structural follow-up is local and
+requires separate owner acceptance.

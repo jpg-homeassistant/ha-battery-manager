@@ -74,10 +74,7 @@ Grouping is shared and uses the existing authorized server query for
 both views. List group disclosure is local to the rendered page, with
 totals supplied by the server before pagination. Ordering and direction
 are changed in the toolbar and retain separate saved values for cards
-and list. The filter form opens as a side-positioned modal on wide screens
-and as a centered modal on narrow screens. This preserves the existing
-Apply, Cancel and draft Reset semantics. Active chips reflect applied
-filters. The same field list handles optional visibility and bidirectional movement for card fields and table columns, while preserving required columns. Native HTML checkbox and switch semantics and theme variables avoid depending on the internal `ha-*` controls. The battery outline, fill and binary mark share one SVG template. Inserting a nested HTML template for the fill produced XHTML nodes inside SVG, which browsers did not paint.
+and list. The structural candidate docks the filter form at the logical start on wide screens and presents it as a modal bottom sheet on narrow screens. Valid filter changes query immediately, with one shared filter state. Generation-checked subscriptions reject superseded responses. The selection persists across panel close and view changes. The same field list handles optional visibility and bidirectional movement for card fields and table columns, while preserving required columns. Native HTML checkbox and switch semantics and theme variables avoid depending on the internal `ha-*` controls. The battery outline, fill and binary mark share one SVG template. Inserting a nested HTML template for the fill produced XHTML nodes inside SVG, which browsers did not paint.
 
 ## Current module map
 

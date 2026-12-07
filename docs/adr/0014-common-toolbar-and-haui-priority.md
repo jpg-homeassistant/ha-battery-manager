@@ -11,3 +11,12 @@ The owner also expressly ratified HAUI-REQ-001–010 and the sequence: DOC-001 a
 ## Authorization record
 
 Source: explicit owner ratification dated 2026-12-07, recorded here retrospectively from the direct instruction; no independent signed approval artifact is available. The owner authorized external preparation of candidate v3 addressing H-01–H-10 only. Application, commits, push and functional changes were expressly excluded. No private conversation is reproduced. See [Frontend](../FRONTEND.md) and [traceability](../TRACEABILITY.md).
+
+
+## Structural correction follow-up
+
+The owner separately authorized a structural correction on the df17cee
+baseline. For inventory filters it supersedes the earlier Apply, Cancel
+and Reset interaction: valid edits apply immediately; closing presentation
+does not revert them. Desktop uses an inline pane, and mobile uses a
+modal bottom sheet. Unrelated configuration drafts remain guarded.

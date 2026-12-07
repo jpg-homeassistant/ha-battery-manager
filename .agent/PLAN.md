@@ -49,3 +49,12 @@ This commit is the publication checkpoint; confirm the remote tip using
 [HANDOVER](HANDOVER.md). The official Python 3.14 frontend run, candidate
 CI evidence, owner full WSL2 and isolated Home Assistant acceptance remain
 open. No subsequent increment is authorized by this record.
+
+
+## HAUI structural follow-up
+
+Owner validation of df17cee passed the official automated gates but
+failed visual acceptance. The structural source and alternate focused
+checks are complete. Review the local diff and resolve open presentation
+and interaction checks before promotion. Preserve official candidate
+validation and owner lab acceptance as separate gates.

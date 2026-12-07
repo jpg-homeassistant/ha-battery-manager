@@ -1,4 +1,7 @@
 {
+  "showResults": "Show {count} results",
+  "expandAll": "Expand all",
+  "collapseAll": "Collapse all",
   "title": "Batteries",
   "cards": "Cards",
   "view": "View",

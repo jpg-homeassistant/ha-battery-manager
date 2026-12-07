@@ -174,7 +174,7 @@ try {
   check(root().querySelector("#details h2").textContent.trim() === "Original" &&
     !root().querySelector("#details h2 + small"), "Original name appeared twice");
   click("#details header button.close");
-  check(root().querySelector(".area h2 .count").textContent === "12", "Group uses the server total");
+  check(root().querySelector(".area summary > span .count").textContent === "12", "Group uses the server total");
   const search = root().querySelector(".top input[type=search]");
   const width = search.getBoundingClientRect().width;
   change(search, "Original");
@@ -187,7 +187,7 @@ try {
   await panel.updateComplete;
   check(!search.value && root().activeElement === search &&
     search.getBoundingClientRect().width === width, "Clearing must preserve focus and width");
-  const heading = root().querySelector(".area h2");
+  const heading = root().querySelector(".area summary > span");
   const groupBadge = heading.querySelector(".count");
   heading.firstElementChild.textContent = "A long area title ".repeat(9);
   for (const dir of ["ltr", "rtl"]) {
