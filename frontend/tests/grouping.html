@@ -210,6 +210,38 @@ try {
   check(rtlBounds.left >= 0 && rtlBounds.right <= innerWidth, "RTL menu must stay within the viewport");
   menu.hidePopover();
   main.dir = "";
+  const dropdownTheme = {
+    "--ha-border-radius-lg": "14px",
+    "--ha-border-radius-sm": "6px",
+    "--ha-dropdown-font-size": "15px",
+    "--ha-box-shadow-m": "0 2px 6px rgb(1, 2, 3)",
+    "--card-background-color": "rgb(24, 35, 46)",
+  };
+  for (const [token, value] of Object.entries(dropdownTheme)) panel.style.setProperty(token, value);
+  for (const dir of ["ltr", "rtl"]) {
+    main.dir = dir;
+    for (const id of ["views", "groups", "sorting"]) {
+      root.querySelector(`[popovertarget="${id}"]`).click();
+      const dropdown = root.getElementById(id);
+      const style = getComputedStyle(dropdown);
+      const rect = dropdown.getBoundingClientRect();
+      check(rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight,
+        `${id} must stay in the viewport (${dir})`);
+      check(style.borderRadius === "14px" && style.fontSize === "15px" &&
+        style.backgroundColor === "rgb(24, 35, 46)" && style.boxShadow.includes("rgb(1, 2, 3)"),
+        `${id} must inherit the shared dropdown surface theme`);
+      const selected = dropdown.querySelector('[aria-pressed="true"]');
+      const options = [...dropdown.querySelectorAll("button")];
+      check(getComputedStyle(selected).backgroundColor !== "rgba(0, 0, 0, 0)" &&
+        options.every((option) => getComputedStyle(option).borderRadius === "6px" &&
+          getComputedStyle(option).borderTopWidth === "0px" &&
+          option.getBoundingClientRect().height === selected.getBoundingClientRect().height),
+        `${id} must distinguish selection and use consistent, borderless rows (${dir}): ${options.map((option) => [option.textContent.trim(), option.getBoundingClientRect().height, getComputedStyle(option).borderRadius, getComputedStyle(option).borderTopWidth])}, selected background ${getComputedStyle(selected).backgroundColor}`);
+      dropdown.hidePopover();
+    }
+  }
+  main.dir = "";
+  for (const token of Object.keys(dropdownTheme)) panel.style.removeProperty(token);
   const inventory = root.querySelector(".inventory");
   const before = inventory.getBoundingClientRect().width;
   opener.focus();

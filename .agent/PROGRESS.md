@@ -356,3 +356,21 @@ Partial visual acceptance leaves the outstanding validation gates open.
 Next priority is shared dropdown styling, followed by the Devices-style
 toolbar. Filters, H-03 and later visual blocks remain pending. This
 documentation checkpoint adds no research or validation runs.
+
+### Shared dropdown styling
+
+Prepared the local candidate on published baseline `547bb3b`. The three
+popovers share theme-driven styling with native behavior preserved.
+Strict typing, production build, package verification and four alternate
+synthetic fixtures passed. See the
+[dropdown evidence](../docs/HA_UI_COMPLIANCE.md#shared-dropdown-styling-candidate)
+for exact coverage and pending gates. The 64,884 B bundle retains 116 B
+of headroom. Candidate review is pending. No commit or push authorized.
+
+### Shared dropdown publication checkpoint
+
+Recorded the owner's mobile observation as a pending HAUI-01 requirement.
+Native Home and Media show the sidebar hamburger and notification
+indicator. Batteries shows an underlined Home link that displaces the
+title. The external contract remains unverified. Reused the focused
+validation evidence for the unchanged runtime.

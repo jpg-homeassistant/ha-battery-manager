@@ -783,3 +783,43 @@ remaining real-HA checklist, H-03, official frontend, matching CI and full
 WSL2 validation of this runtime open. Shared native-aligned dropdown
 styling is the next priority, followed by the Devices-style toolbar.
 Filters and later visual blocks remain pending.
+
+#### Pending HAUI-01 requirement — native mobile sidebar navigation
+
+The owner observed that native Home and Media show the sidebar hamburger
+and notification indicator on mobile. Batteries shows an underlined Home
+link that displaces the title. Native sidebar navigation remains pending
+for HAUI-01. A public external-panel contract for invoking the native
+sidebar and presenting the indicator remains unverified. Keep this
+owner observation separate from contract evidence. At the real-HA gate,
+compare the three headers on the same narrow viewport and check sidebar
+access, indicator placement and title alignment.
+
+### Shared dropdown styling candidate
+
+View, grouping and sorting now share one themed popover and row treatment.
+The Media and Devices references above motivate a content-sized surface,
+compact rows and explicit selection treatment. The panel uses optional
+inherited radius, spacing, typography, focus and shadow hooks with local
+fallbacks. The menu no longer inherits dialog styling. Rows retain native
+button semantics, with no border and a transparent resting background.
+The existing popover anchors, fallback placement, icons and pressed
+states remain. Native private names on panel rendering helpers let the
+production minifier recover space without changing the controls.
+
+Focused alternate validation passed strict TypeScript, Vite, distributed
+bundle and license parity, and the repository package verification
+function. The four synthetic fixtures passed at both 1280 and 320 px
+(221 assertions per width). The grouping fixture added 18 checks for
+LTR/RTL bounds, theme overrides, row geometry and selected styling across
+all three menus. It caught an RTL wrapping issue on desktop before the
+final content-sizing rule was applied. The bundle is 64,884 B raw and
+21,161 B gzip, with 116 B of raw headroom.
+
+The standard frontend command requires Python 3.14. Alternate validation
+used the package function with Python 3.12 and the synthetic runner with
+existing Playwright 1.57.0 and system Chromium 156.0.8078.79.
+Official tooling, matching CI and full WSL2 validation remain pending.
+Verify actual Media/Devices visual parity, dark and custom themes,
+long localized labels, edge collision and legacy anchor fallback in
+the owner lab. H-03, the Devices-style toolbar and later blocks stay open.
