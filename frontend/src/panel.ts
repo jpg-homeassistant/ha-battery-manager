@@ -114,28 +114,31 @@ const itemKey = (item: Item) => item.device_id ?? item.unassigned[0]?.id ?? "";
 
 const sharedKey = (item: Item) => item.device_id ?? `source:${itemKey(item)}`;
 
+const internalState = { state: true };
+
 class DeviceBatteryPanel extends LitElement {
   static override properties = {
     hass: { attribute: false },
     narrow: { type: Boolean },
-    snapshot: { state: true },
-    failed: { state: true },
-    preferences: { state: true },
-    filters: { state: true },
-    searchDraft: { state: true },
-    editing: { state: true },
-    confirming: { state: true },
-    showOrigin: { state: true },
-    cardDraft: { state: true },
-    informationOptions: { state: true },
-    informationSearch: { state: true },
-    saved: { state: true },
-    configuring: { state: true },
-    editorChoice: { state: true },
-    offset: { state: true },
-    selected: { state: true },
-    saving: { state: true },
-    saveFailed: { state: true },
+    snapshot: internalState,
+    queryState: internalState,
+    filtersOpen: internalState,
+    preferences: internalState,
+    filters: internalState,
+    searchDraft: internalState,
+    editing: internalState,
+    confirming: internalState,
+    showOrigin: internalState,
+    cardDraft: internalState,
+    informationOptions: internalState,
+    informationSearch: internalState,
+    saved: internalState,
+    configuring: internalState,
+    editorChoice: internalState,
+    offset: internalState,
+    selected: internalState,
+    saving: internalState,
+    saveFailed: internalState,
   };
 
   static override styles = css`
@@ -159,17 +162,18 @@ class DeviceBatteryPanel extends LitElement {
     }
     button { min-height: max(2.75rem, var(--ha-button-height, 0px)); }
     button:disabled { color: var(--disabled-text-color, GrayText);  }
-    button[aria-pressed=true] { border-color: currentColor; font-weight: 700; }
+    button[aria-pressed=true], button[aria-expanded=true], [data-active] { border-color: currentColor; font-weight: 700; }
     :focus-visible { outline: 2px solid var(--ha-color-focus, currentColor); outline-offset: -2px; }
     .controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space); }
-    .inventory-header { position: sticky; inset-block-start: 0; z-index: 2; background: var(--ha-panel-toolbar-background, var(--surface)); }
+    .inventory-header, thead th { position: sticky; inset-block-start: 0; }
+    .inventory-header { z-index: 2; background: var(--ha-panel-toolbar-background, var(--surface)); }
     .heading, .inventory { padding-inline: var(--ha-space-4, 1rem); }
     .heading { min-block-size: var(--header-height, 56px); border-block-end: var(--line); }
     .top { padding: var(--space); }
     .layout { display: flex; }
     .inventory { flex: 1; min-inline-size: 0; }
     .top .search { max-inline-size: none; }
-    .menu button { display: block; inline-size: 100%; text-align: start; }
+
     .top [popovertarget] svg { rotate: -90deg; }
     .inventory-header button:has(+ :popover-open) { background: var(--hover); }
     .menu { inset: 3.5rem 1rem auto; margin: 0; margin-inline-start: auto; }
@@ -223,8 +227,8 @@ class DeviceBatteryPanel extends LitElement {
     .battery-parts { padding-block: .6rem; border-block-end: var(--line); }
     .battery-parts h3 { margin: 0 0 .35rem; }
     .information-row, .information-picker { padding: .5rem; border-block-end: var(--line); }
-    .information-actions { display: flex; flex: none; }
-    .information-picker button { inline-size: 100%; text-align: start; }
+    .information-actions { display: flex; }
+    .information-picker button, .menu button { inline-size: 100%; text-align: start; }
     .dialog-header button, .heading button, .information-actions button, .field-row button, .top .search button { background: none; border-color: transparent; }
     button.delete { color: var(--error-color, currentColor); }
     .detail-level svg { width: 1.3rem; height: 1.3rem; }
@@ -244,8 +248,9 @@ class DeviceBatteryPanel extends LitElement {
     @media (min-width: 601px) and (hover: hover) {
       .compact .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     }
-    .table { --table: var(--ha-data-table-background, var(--surface)); overflow: auto; max-height: 72vh; background: var(--table); }
-    thead th { position: sticky; inset-block-start: 0; z-index: 1; background: var(--table); }
+    .table { overflow: auto; max-height: 72vh; }
+    .table, thead th { background: var(--ha-data-table-background, var(--surface)); }
+    thead th { z-index: 1; }
     th { max-inline-size: 22rem; }
     th[aria-sort] svg { rotate: 90deg; }
     th[aria-sort=descending] svg { rotate: -90deg; }
@@ -262,7 +267,7 @@ class DeviceBatteryPanel extends LitElement {
     .top .search button { position: absolute; inset-inline-end: 0; }
     .search input::-webkit-search-cancel-button { appearance: none; }
     .icon { justify-content: center; min-width: 2.75rem; }
-    svg { flex: none; }
+    svg, .information-actions { flex: none; }
     .link { border-color: transparent; background: transparent; padding-inline: .2rem; text-align: start; }
     [data-status=low] svg { color: var(--warning-color, currentColor); }
     [data-status=critical] svg { color: var(--error-color, currentColor); }
@@ -311,7 +316,8 @@ class DeviceBatteryPanel extends LitElement {
   declare hass?: Hass;
   declare narrow: boolean;
   private declare snapshot?: Snapshot;
-  private declare failed: boolean;
+  private declare queryState?: "loading" | "loadError";
+  private declare filtersOpen?: boolean;
   private declare preferences: Preferences;
   private declare filters: Filters;
   private declare searchDraft: string;
@@ -354,7 +360,7 @@ class DeviceBatteryPanel extends LitElement {
     this.configuring = false;
     this.offset = 0;
     this.selected = "";
-    this.failed = false;
+    this.queryState = "loading";
     this.saving = false;
     this.saveFailed = false;
   }
@@ -408,10 +414,11 @@ class DeviceBatteryPanel extends LitElement {
     this.stop();
     this.connection = this.hass.connection;
     const generation = this.generation;
-    this.failed = false;
+    this.queryState = "loading";
     void this.connection.subscribeMessage<Snapshot>(
       (snapshot) => {
         if (generation !== this.generation) return;
+        this.queryState = undefined;
         this.snapshot = snapshot;
         const item = snapshot.items.find((row) => itemKey(row) === this.selected);
         if (!item && this.selected) {
@@ -430,19 +437,17 @@ class DeviceBatteryPanel extends LitElement {
       if (generation === this.generation) this.unsubscribe = unsubscribe;
       else void unsubscribe().catch(() => undefined);
     }).catch(() => {
-      if (generation === this.generation) this.failed = true;
+      if (generation === this.generation) this.queryState = "loadError";
     });
   }
 
   private go(delta: number): void {
-    this.offset = Math.max(0, this.offset + delta);
-    this.snapshot = undefined;
-    this.subscribe();
+    this.refreshQuery(Math.max(0, this.offset + delta));
   }
 
-  private refreshQuery(keepSnapshot = false): void {
-    this.offset = 0;
-    if (!keepSnapshot) this.snapshot = undefined;
+  private refreshQuery(offset = 0): void {
+    this.offset = offset;
+    this.snapshot = undefined;
     this.subscribe();
   }
 
@@ -512,7 +517,8 @@ class DeviceBatteryPanel extends LitElement {
 
   private updateFilters(filters: Filters): void {
     this.filters = filters;
-    this.refreshQuery(true);
+    this.offset = 0;
+    this.subscribe();
   }
 
   private messageLanguage?: string;
@@ -673,14 +679,20 @@ class DeviceBatteryPanel extends LitElement {
     </details>`;
   }
 
-  private countBadge(count?: number) {
-    return count == null ? nothing : html`<span class="count" role="img"
-      aria-label=${this.t("resultCount").replace("{count}", count.toLocaleString(this.locale))}>${count.toLocaleString(this.locale)}</span>`;
+  private countBadge(count?: number, message: Message = "resultCount") {
+    if (count == null) return nothing;
+    const value = count.toLocaleString(this.locale);
+    return html`<span class="count" role="img"
+      aria-label=${this.t(message).replace("{count}", value)}>${value}</span>`;
   }
 
-  private renderFilters(total: number) {
+  private renderFilters(action: string) {
     return html`<dialog id="filters" aria-label=${this.t("filters")}
-      @close=${() => this.focusAfterUpdate("#open-filters")}>
+      @close=${(event: Event) => {
+        if ((event.currentTarget as HTMLDialogElement).open) return;
+        this.filtersOpen = false;
+        this.focusAfterUpdate("#open-filters");
+      }}>
       ${this.dialogHeader(this.t("filters"), Object.keys(this.filters).length
         ? html`<button class="link" @click=${() => this.clearRange(true)}>${this.t("clearFilters")}</button>` : nothing)}
       <form @submit=${(event: Event) => event.preventDefault()}>
@@ -699,8 +711,8 @@ class DeviceBatteryPanel extends LitElement {
         ${this.preferences.advanced || FACETS.slice(3).some((key) => this.filters[key]?.length) ? html`<details>
           <summary>${this.t("moreFilters")}</summary>${FACETS.slice(3).map((facet) => this.filterGroup(facet))}
         </details>` : nothing}</div>
-        <footer class="controls"><button type="button" class="primary" @click=${this.closeDialog}>
-          ${this.t("showResults").replace("{count}", total.toLocaleString(this.locale))}</button></footer>
+        <footer class="controls" role="status"><button type="button" class="primary"
+          ?disabled=${this.queryState === "loading"} @click=${this.closeDialog}>${action}</button></footer>
       </form>
     </dialog>`;
   }
@@ -742,6 +754,7 @@ class DeviceBatteryPanel extends LitElement {
     if (pane.open) pane.close();
     else if (matchMedia("(max-width: 759px)").matches) pane.showModal();
     else pane.show();
+    this.filtersOpen = pane.open;
   }
 
   private renderSource(source: Source, item: Item, assignment: string | null) {
@@ -1363,6 +1376,8 @@ class DeviceBatteryPanel extends LitElement {
       Number(this.filters.minimum != null || this.filters.maximum != null);
     const summary = this.snapshot?.summary;
     const inventory = summary?.inventory ?? total;
+    const feedback = this.queryState ? this.t(this.queryState)
+      : this.snapshot?.available ? "" : this.t("offline");
 
     return html`
       <main @pointerover=${this.showNameTip} @pointerout=${this.leaveNameTip}
@@ -1378,9 +1393,9 @@ class DeviceBatteryPanel extends LitElement {
               this.menuOption("views", this.t(view), this.preferences.view === view, () => this.setPreferences({ view }))), "more")}
           </header>
         <header class="controls top">
-          <button id="open-filters" type="button" class="icon" aria-controls="filters" aria-pressed=${!!active}
+          <button id="open-filters" type="button" class="icon" ?data-active=${active} aria-controls="filters" aria-expanded=${!!this.filtersOpen}
             @click=${this.openFilters}>
-            ${icon("filters")}${this.t("filters")}${active || nothing}</button>
+            ${icon("filters")}${this.t("filters")}${this.countBadge(active || undefined, "activeFilters")}</button>
           <div class="search">${icon("search")}<input type="search" maxlength="128"
             aria-label=${this.t("search")} placeholder=${this.t("search")} .value=${this.searchDraft}
             @input=${(event: Event) => this.setSearch((event.target as HTMLInputElement).value)}>
@@ -1402,11 +1417,9 @@ class DeviceBatteryPanel extends LitElement {
           }))}
         </header>
         </div>
-        <div class="layout">${this.renderFilters(total)}<section class="inventory">
-        <p class="summary" role="status" aria-busy=${!this.snapshot && !this.failed}>${this.failed ? this.t("loadError") : !this.snapshot
-            ? this.t("loading") : !this.snapshot.available ? this.t("offline")
-            : !inventory ? this.t("noInventory") : !total ? this.t(active ? "empty" : "emptySearch")
-            : total === inventory ? count : `${count} ${this.t("ofTotal").replace("{total}", number.format(inventory))}`}</p>
+        <div class="layout">${this.renderFilters(feedback || this.t("showResults").replace("{count}", number.format(total)))}<section class="inventory">
+        <p class="summary" role="status">${feedback || (!inventory ? this.t("noInventory") : !total ? this.t(active ? "empty" : "emptySearch")
+            : total === inventory ? count : `${count} ${this.t("ofTotal").replace("{total}", number.format(inventory))}`)}</p>
         ${this.preferences.view === "cards" ? this.preferences.grouping === "none" ? html`
           <div class="grid">${items.map((item) => this.card(item))}</div>` : html`
           <div class="areas">${[...rooms].map(([key, group]) => html`<details class="area" open>

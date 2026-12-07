@@ -307,3 +307,13 @@ selects, repaired the heading selector and moved panel padding to the
 appropriate surfaces. TypeScript, Vite, package helper, translation
 check and 185 synthetic assertions each at 1280 px and 320 px passed.
 Raw 64,977 B, gzip 20,925 B, headroom 23 B. Candidate remains local.
+
+
+### H-01/H-02 structural review on 99552c6
+
+Verified a clean baseline and matching remote. Implemented independent
+filter disclosure and count, and generation-guarded pending feedback.
+Alternate frontend checks passed, including 196 assertions at each of
+1280 and 320 px. Bundle 64,964 B raw, 21,000 B gzip, 36 B headroom.
+Source whitespace clean; generated Lit literal flag recorded.
+H-03 was left unchanged and added to owner lab verification.

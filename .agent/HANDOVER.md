@@ -1,16 +1,16 @@
-# Active handover — HAUI structural correction
+# Active handover — HAUI structural review corrections
 
-Local and remote baseline verified at df17ceefd2d11c1a9690314a472f6a27bca31524
-on feature/initial-integration. The starting detached worktree was clean.
-Owner official frontend and full WSL2 passed for that SHA, and owner visual
-acceptance failed. See [STATUS](../docs/STATUS.md#owner-validation-of-df17cee-and-structural-follow-up).
+Verified the local and remote baseline 99552c6fa97969a049398d8702fa430c1aefc9f3
+and direct parent df17ceefd2d11c1a9690314a472f6a27bca31524. The starting
+tree was clean. The structural baseline is a published review checkpoint.
 
-The structural candidate is uncommitted. No publication, CI dispatch,
-dependency installation or real HA operation is authorized. No operation
-is in flight. Strict typing, build, package, translations and all four
-fixtures passed in the alternate installed environment. Bundle: 64,977 B
-raw and 20,925 B gzip; 23 B under the raw cap. Python 3.14 and the pinned
-browser pair are unavailable here. See [structural correction](../docs/HA_UI_COMPLIANCE.md#structural-correction).
+H-01 and H-02 are local and uncommitted. The owner authorized corrective
+preparation and alternate focused verification. No commit, push, install,
+CI dispatch or real HA operation is authorized. No operation is in flight.
+Strict types, production build, package, translations and all fixtures at
+1280 and 320 px passed. Final bundle 64,964 B raw and 21,000 B gzip.
+Source whitespace check passed. The full check flags a Lit literal on the
+changed minified line. No new candidate CI or owner acceptance evidence.
 
 ## Recover current state
 
@@ -30,7 +30,8 @@ validation copies. A prior push approval does not cover subsequent work.
 
 ## Next safe action
 
-Review the complete local diff against df17cee, verify the current
-remote if authorization is granted, and obtain separate owner approval
-before any commit or push. Use the existing owner lab for the Media and
-Devices comparison after publication and record the exact candidate SHA.
+Review the complete local diff against 99552c6 and obtain separate
+authorization for any commit or push. Verify the official frontend
+environment, then exercise the H-03 resize checklist and compare against
+Media and Devices in the owner lab. All real HA and visual acceptance
+gates remain open.

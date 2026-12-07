@@ -172,3 +172,9 @@ Integration coverage was 866/945 lines and 264/332 branches; scripts
 grouped-table geometry and significant native panel differences.
 This evidence belongs to df17cee. The structural follow-up is local and
 requires separate owner acceptance.
+
+
+The structural source was published as review checkpoint
+`99552c6fa97969a049398d8702fa430c1aefc9f3`. The uncommitted H-01/H-02
+follow-up passed alternate focused checks. No functional or visual
+acceptance is recorded. H-03 remains pending in the owner laboratory.

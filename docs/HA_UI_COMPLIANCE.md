@@ -653,3 +653,35 @@ and RTL, keyboard focus, escape/outside dismissal, 320 px reflow, resize
 with the pane open, long grouped labels, tab order and announcements.
 Check filter counts, range validation and paging with restricted users,
 and repeat the existing editing and persistence scenarios.
+
+
+### Structural review corrections H-01–H-03
+
+The published structural baseline is 99552c6. H-01 separates the
+trigger's expanded state from its localized active-filter badge.
+Opening or closing it changes disclosure state without changing the
+filters. Native dialog close restores focus to the trigger. H-02 keeps
+existing rows visible during an immediate filter request but replaces
+the result total with live loading feedback. The mobile action cannot
+confirm a count while the request is pending. A superseded response
+cannot settle the current request, and a current rejection replaces
+loading with the existing error message. A later filter edit can recover.
+Authorization, request schema and subscription generation are unchanged.
+
+Strict types, Vite, package verification and the panel translation unit
+check passed using the installed alternate environment. Four synthetic
+fixtures passed at each of 1280 and 320 px (108 grouping, 30 lab fixes,
+7 localization and 51 preference-switch assertions). The grouping
+fixture covers delayed, superseded, rejected and recovered subscriptions,
+native close, focus return and independent active-count semantics.
+The bundle is 64,964 B raw and 21,000 B gzip, 36 B under the raw cap.
+Source diff whitespace passed. The full diff check flagged existing
+whitespace in a Lit literal on the regenerated minified line. The asset
+matches the verified build byte for byte. Official Python 3.14 frontend
+validation, CI, full and real HA are pending for this candidate.
+
+H-03 remains pending. In the owner lab, open Filters on desktop, narrow
+the viewport below 760 px with the pane still open, then repeat in
+reverse from the mobile modal. Record pane geometry, modality, focus,
+and retained selections both before and after closing and reopening.
+Compare the same candidate against Media and Devices in real HA.

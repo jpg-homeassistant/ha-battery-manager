@@ -106,3 +106,9 @@ The [structural correction](HA_UI_COMPLIANCE.md#structural-correction)
 supersedes the UX-055 presentation and draft interaction described above.
 It also updates UX-050 and UX-053. The earlier synthetic evidence remains
 historical; owner visual acceptance of df17cee failed.
+
+
+H-01 and H-02 refine UX-055 with independent accessible disclosure state,
+active counts and pending-result feedback. See the [structural review
+corrections](HA_UI_COMPLIANCE.md#structural-review-corrections-h-01h-03).
+H-03 and owner visual acceptance remain open.

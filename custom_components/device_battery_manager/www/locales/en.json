@@ -1,4 +1,5 @@
 {
+  "activeFilters": "Active filters: {count}",
   "showResults": "Show {count} results",
   "expandAll": "Expand all",
   "collapseAll": "Collapse all",

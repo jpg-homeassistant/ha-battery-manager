@@ -58,3 +58,11 @@ failed visual acceptance. The structural source and alternate focused
 checks are complete. Review the local diff and resolve open presentation
 and interaction checks before promotion. Preserve official candidate
 validation and owner lab acceptance as separate gates.
+
+
+## H-01/H-02 structural review
+
+The structural checkpoint is published at 99552c6. The follow-up fixes
+trigger semantics and pending totals and has alternate synthetic
+evidence. Review the uncommitted diff before any publication approval.
+Keep the official checks, H-03 and real HA acceptance pending.

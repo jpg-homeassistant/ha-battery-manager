@@ -19,6 +19,8 @@ function check(condition, message) {
 
 let panel;
 let request;
+let delay = false;
+const pending = [];
 const item = {
   device_id: "one", name: "Sensor", original_name: "Sensor", area: null, level: 20,
   status: "normal", availability: "complete", sets: [], unassigned: [],
@@ -42,12 +44,22 @@ const attach = async () => {
       async subscribeMessage(handler, query) {
         request = query;
         const group = groupKey[query.group_by];
-        handler({ available: true, items: [{ ...item, group, area: { id: "lab", name: longRoom } },
+        const snapshot = { available: true, items: [{ ...item, group, area: { id: "lab", name: longRoom } },
           { ...item, device_id: "two", group: ({ room: "second", status: "low", level: "50" })[query.group_by],
             area: { id: "second", name: "Otra área" } }], total: 2, next_offset: null,
           summary: { inventory: 2, options: { states: ["normal"], availability: ["complete"] }, attention: { normal: 1 },
             groups: { [group]: 1, second: 1 } },
+        };
+        if (delay) return new Promise((resolve, reject) => {
+          pending.push({
+            respond(total) {
+              handler({ ...snapshot, total });
+              resolve(async () => {});
+            },
+            reject,
+          });
         });
+        handler(snapshot);
         return async () => {};
       },
     },
@@ -203,6 +215,53 @@ try {
   filters.querySelector("header .close").click();
   await new Promise(requestAnimationFrame);
   check(root.activeElement?.id === "open-filters", "Closing filters did not restore focus");
+  const activeCount = () => opener.querySelector(".count")?.getAttribute("aria-label");
+  check(opener.getAttribute("aria-expanded") === "false" && activeCount() === "Active filters: 2",
+    "A closed pane must report its active filters independently");
+  opener.click();
+  await settle();
+  check(opener.getAttribute("aria-expanded") === "true" && opener.getAttribute("aria-controls") === filters.id &&
+    activeCount() === "Active filters: 2", "Opening must expose the pane without changing its active count");
+
+  delay = true;
+  const status = root.querySelector(".summary[role=status]");
+  const showResults = filters.querySelector("footer button");
+  const checkbox = filters.querySelector("input[name=states]");
+  checkbox.click();
+  await settle();
+  check(pending.length === 1 && !request.filters.states, "Filter edit must subscribe immediately");
+  check(root.querySelector("tbody tr") && status.textContent.trim() === "Loading batteries…" &&
+    showResults.disabled && showResults.textContent.trim() === "Loading batteries…",
+    "Pending results must retain rows without announcing the previous total");
+  checkbox.click();
+  await settle();
+  check(pending.length === 2 && request.filters.states[0] === "normal", "New filter edit must supersede the pending query");
+  pending[0].respond(9);
+  await settle();
+  check(status.textContent.trim() === "Loading batteries…" && showResults.disabled,
+    "Superseded response must not settle the current query");
+  pending[1].respond(1);
+  await settle();
+  check(status.textContent.trim().startsWith("1 result") && !showResults.disabled &&
+    showResults.textContent.trim() === "Show 1 results", "Current response must confirm the new total");
+
+  checkbox.click();
+  pending[2].reject(new Error("Synthetic subscription failure"));
+  await new Promise(requestAnimationFrame);
+  check(status.textContent.trim() !== "Loading batteries…" && !showResults.disabled &&
+    status.textContent.trim() === showResults.textContent.trim() && !showResults.textContent.includes("Show"),
+    "A subscription failure must end pending without announcing the stale count");
+  checkbox.click();
+  await settle();
+  check(showResults.disabled && status.textContent.trim() === "Loading batteries…", "Filter edits must recover after failure");
+  pending[3].respond(2);
+  await settle();
+  check(!showResults.disabled && showResults.textContent.trim() === "Show 2 results",
+    "The recovered query must confirm its result count");
+  filters.requestClose();
+  await new Promise(requestAnimationFrame);
+  check(opener.getAttribute("aria-expanded") === "false" && root.activeElement === opener &&
+    activeCount() === "Active filters: 2" && checkbox.checked, "Native close must preserve filters and restore focus");
   output.dataset.assertions = String(assertions);
   output.textContent = "Passed";
 } catch (error) {
