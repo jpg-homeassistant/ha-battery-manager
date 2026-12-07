@@ -10,22 +10,29 @@
 | Frontend presentation and accessibility | Owner previously confirmed grouping retention and full-row detail activation in an isolated lab. UX-001 switch alignment has synthetic LTR/RTL/long-label checks, **owner acceptance pending**; themes, keyboard/screen reader and real navigation remain lab gates |
 | Offline Battery Notes catalog, joint automatic/custom type/quantity, orphan overrides, shared custom battery names and contextual information | Implemented and covered by Core/synthetic checks; physical device matches, orphan reassociation, legacy partial persistence and real storage need lab evidence |
 | Panel translations | EN/ES JSON loaded on demand, localized per individual user; native flow/action translations remain. Sidebar title uses server language. Full official HA locales, linguistic review and actual language-change lab evidence pending; see [ADR-0013](adr/0013-panel-localization.md) |
-| JavaScript budget | Current runtime baseline 0ea2ab2: **64,964 B raw / 21,000 B gzip**, cap **65,000 B raw**, margin **36 B**; historical CI artifact at 667d289: 61,798 B raw / 19,720 B gzip, margin 3,202 B; local locale JSON resources outside JS |
+| JavaScript budget | Published HAUI-01 runtime c281ba0: **64,963 B raw / 21,160 B gzip**, cap **65,000 B raw**, margin **37 B**; prior 0ea2ab2: 64,964 B raw / 21,000 B gzip; historical CI artifact at 667d289: 61,798 B raw / 19,720 B gzip, margin 3,202 B; local locale JSON resources outside JS |
 | Native `device_battery_manager.get_batteries` | Authenticated response action with read-permission projection, confirmed sets and pending readings separate; in-memory Core tests. Unattended calls with no user fail closed |
 | Native unattended attention trigger, global event and three Blueprints | **Blocked, not implemented**, pending owner-approved secure principal/scope/revocation model; see [AUTOMATIONS](AUTOMATIONS.md) |
 | Inclusion of manual devices, attribute/source mappings, notification policy | Planned separately; not implemented |
 | Compatibility | Matrix/workflows prepared but not activated; exact Core 2026.10.4 fixture still pending; declared minimum 2026.12.0 unchanged; technical floor not independently established |
 | Initial merge, Marketplace, release, production | Not authorized; real HA and owner gates remain |
 
-**Current priority.** The HAUI documentation consolidation is published at
-`9f25c1933806d77f29c152f90d3d067ecc4a8d4f`. The documentation-only
-GOV-001 refinement is under review. The next technical investigation is
-the Media header and overflow contract, subject to owner approval. Published runtime baseline
-`0ea2ab292893fc35aeb220719e77d58b849f5ba2` implements H-01/H-02 and passed
-the owner's official frontend and full WSL2 runs. The owner rejected
-real-HA visual acceptance. H-03, matching CI and complete functional
-acceptance remain pending. See [validation and findings](VALIDATION.md#owner-validation-of-0ea2ab2),
-[component catalog](HA_UI_COMPONENTS.md) and [Roadmap](ROADMAP.md#ha-ui-work-sequence).
+**Current priority.** HAUI-01 is published at
+`c281ba04874355ffac3746f8ee8671dda6f1ddf4`. The owner reported improved
+header alignment, typography, compact view menu and icons. Visual
+acceptance is partial because dropdown corners and item styling still
+diverge from native Home Assistant. Shared native-aligned dropdown styling
+comes first, then the Devices-style toolbar. Filters and later visual
+blocks remain pending. See the [HAUI-01 evidence](HA_UI_COMPLIANCE.md#haui-01-header-and-view-overflow)
+and [roadmap](ROADMAP.md#ha-ui-work-sequence).
+
+Published runtime `0ea2ab292893fc35aeb220719e77d58b849f5ba2` implements
+H-01/H-02 and passed the owner's official frontend and full WSL2 runs.
+The owner rejected visual acceptance of that earlier runtime. Official
+frontend, matching CI and full WSL2 evidence for HAUI-01 remain pending,
+along with H-03 and the remaining real-HA acceptance checks. See
+[historical validation and findings](VALIDATION.md#owner-validation-of-0ea2ab2)
+and the [component catalog](HA_UI_COMPONENTS.md).
 
 **Evidence and limitations:** Codex reported 40 quality tests per platform, 12 Core in-memory tests, strict frontend compilation and synthetic Chromium scenarios. The seven GitHub jobs were checked separately, but the latest functionality was **not** independently exercised in real Home Assistant. The previous [focused documentation audit](VALIDATION.md#independent-documentation-audit--2026-12-06) found the former document set suitable; it does not certify the newer code or this continuity correction. Permanent knowledge transfer, actual interrupted-execution recovery and the final post-`.agent/` tree review remain pending. No new dependencies, protected-branch changes, maintenance schedules or production changes are authorized by this status page.
 

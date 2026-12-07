@@ -12,7 +12,7 @@ The permanent [Status](../docs/STATUS.md) and [Roadmap](../docs/ROADMAP.md) gove
 ## Next tasks — no new functional authorization implied
 
 1. **P0 continuity:** reconcile permanent docs and branch checkpoint, confirm that a new agent can resume using only repo+branch, and preserve evidence as a protected Git checkpoint. Do not equate self-review with an independent cold-context test.
-2. **HAUI and DOC-001, then correction and acceptance:** the documentation consolidation is published at 9f25c19. The owner passed official validation on 0ea2ab2 and rejected visual acceptance. Investigate the Media header and overflow only after separate authorization. Verify UX-001 switch alignment, modal/persistence/permissions/EN-ES/fallback/orphan reassociation, dark/light, mobile, accessibility, reload/restart and bounded resource use. Obtain authorization before local commands.
+2. **HAUI and DOC-001, then correction and acceptance:** the documentation consolidation is published at 9f25c19. The owner passed official validation on 0ea2ab2 and rejected visual acceptance. HAUI-01 is published and partially accepted. See the current priorities below. Verify UX-001 switch alignment, modal/persistence/permissions/EN-ES/fallback/orphan reassociation, dark/light, mobile, accessibility, reload/restart and bounded resource use. Obtain authorization before local commands.
 3. **Security decision pending:** unattended automation action/trigger/Blueprint access requires an approved principal, explicit scope and revocation model; see [AUTOMATIONS](../docs/AUTOMATIONS.md). No global attention event or own attention sensor.
 4. **Later separately authorized work:** complete officially supported HA locales and linguistic validation **before** the prolonged functional pause; reconcile the full stable scope and lab gates. Do not implement on resume alone.
 5. **Initial branch promotion:** only after real-HA evidence, independent cold-read audit, permanent knowledge transfer, explicit approval and a final tree excluding `.agent/`. Compatibility activation, main/develop changes and production/release stay separate.
@@ -60,10 +60,10 @@ and interaction checks before promotion. Preserve official candidate
 validation and owner lab acceptance as separate gates.
 
 
-## Current governance checkpoint
+## Current HAUI priorities
 
-The HAUI consolidation is published at 9f25c19. Review the local
-documentation-only GOV-001 policy and publication-state reconciliation.
-Stop before commit or publication. The Media header and overflow
-investigation is next only with owner approval. Preserve H-03 and all
-real-HA acceptance gates.
+GOV-001 is published at `1d11272`. HAUI-01 is published at `c281ba0`
+with partial owner visual acceptance. With separate authorization, address
+shared native-aligned dropdown styling, then the Devices-style toolbar.
+Filters and later blocks remain pending. Preserve H-03 and all outstanding
+official, CI, WSL2 and real-HA acceptance gates.

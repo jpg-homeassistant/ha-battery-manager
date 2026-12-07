@@ -346,3 +346,13 @@ and prepared the authorized header-only candidate. Focused alternate
 type, build, package, translation and synthetic checks passed. Bundle:
 64,963 B raw and 21,160 B gzip. Owner lab, commit and push remain pending
 separate authorization.
+
+### HAUI-01 publication and owner visual review
+
+Published at `c281ba04874355ffac3746f8ee8671dda6f1ddf4`. The owner reported
+improved header alignment, typography, compact view menu and icons.
+Dropdown corners and item styling still diverge from native Home Assistant.
+Partial visual acceptance leaves the outstanding validation gates open.
+Next priority is shared dropdown styling, followed by the Devices-style
+toolbar. Filters, H-03 and later visual blocks remain pending. This
+documentation checkpoint adds no research or validation runs.

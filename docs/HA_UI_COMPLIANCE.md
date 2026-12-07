@@ -696,7 +696,7 @@ Compare the same candidate against Media and Devices in real HA.
 
 ### HAUI-01 header and view overflow
 
-The approved local candidate follows the single-row geometry of
+The published implementation follows the single-row geometry of
 [Media](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/media-browser/ha-panel-media-browser.ts#L94)
 and [Map](https://github.com/home-assistant/frontend/blob/20261125.4/src/panels/map/ha-panel-map.ts#L22).
 The 56 px border-box fallback, title normal weight and ellipsis,
@@ -772,3 +772,14 @@ view selection in light LTR and dark RTL. The fixture checks custom
 header colors and sizing. Raw 64,963 B, gzip 21,160 B, 37 B headroom.
 Official Python 3.14 frontend validation with the pinned browser, CI
 and real HA acceptance were not run for this candidate.
+
+#### Publication and owner visual review
+
+HAUI-01 was published at `c281ba04874355ffac3746f8ee8671dda6f1ddf4`.
+The owner reported improved header alignment, typography, compact view
+menu and icons. Dropdown corners and item styling still diverge from
+native Home Assistant. This partial visual acceptance leaves the
+remaining real-HA checklist, H-03, official frontend, matching CI and full
+WSL2 validation of this runtime open. Shared native-aligned dropdown
+styling is the next priority, followed by the Devices-style toolbar.
+Filters and later visual blocks remain pending.

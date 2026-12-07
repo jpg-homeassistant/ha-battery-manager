@@ -24,11 +24,12 @@ Owner ratification of current ordering: [ADR-0014](adr/0014-common-toolbar-and-h
 
 Proposed sequence for owner approval, informed by the [visual findings](VALIDATION.md#owner-visual-rejection):
 
-1. Header and overflow with Media as reference. Align outer geometry, native title weight, overflow icon and selection treatment.
-2. Toolbar and dropdowns with Devices as reference. Review text button shape, menu width and option borders, selected criteria and group-action separation, and search result-count placement.
-3. Desktop and mobile filters. Review category expansion, icons, checkbox alignment, spacing, clearing, range overflow, horizontal scrolling, H-03 resize, query failures and coexistence with other dialogs.
-4. List and grouping. Review lateral margins, row typography and grouped heading geometry without regressing the existing repair.
-5. Cards and shared presentation consistency. Check theme inheritance, visual consistency and both selectable views.
+1. Header and overflow with Media as reference. Published at `c281ba0` with partial owner visual acceptance. The owner reported improved alignment, typography, compact view menu and icons.
+2. Shared native-aligned dropdown styling. Address the remaining divergence in menu corners and item styling.
+3. Devices-style toolbar. Review text button shape, menu width and option borders, selected criteria and group-action separation, and search result-count placement.
+4. Desktop and mobile filters. Review category expansion, icons, checkbox alignment, spacing, clearing, range overflow, horizontal scrolling, H-03 resize, query failures and coexistence with other dialogs.
+5. List and grouping. Review lateral margins, row typography and grouped heading geometry without regressing the existing repair.
+6. Cards and shared presentation consistency. Check theme inheritance, visual consistency and both selectable views.
 
 Before implementing any block, complete the relevant [component contract
 investigation](HA_UI_COMPONENTS.md), present a justified approach, and
